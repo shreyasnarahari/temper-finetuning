@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from ...core.answers import Answers, AsksFor, Says, mentions
+from ...core.answers import Answers, AsksFor, Ordered, Says, mentions
 from ...core.domain import Call, Case, Facts, Near, SandboxDomain, call
 from ...core.verifier import Where, containing
 from .backend import FIXTURES, build_world
@@ -320,14 +320,16 @@ def request_test(facts: Facts) -> Case:
 
 @template("parallel")
 def read_two_files(facts: Facts) -> Case:
-    pr_id = facts.pick("prs")
-    files = facts.table("prs")[pr_id]["files"]
+    def starts(row: dict[str, Any]) -> list[int]:
+        return [min(int(n) for n in row["files"][path]) for path in _sources(row)]
+
+    pr_id = facts.pick("prs", lambda r: len(set(starts(r))) == 2)
     first, second = _sources(facts.table("prs")[pr_id])
-    a, b = (min(int(n) for n in files[path]) for path in (first, second))
+    a, b = starts(facts.table("prs")[pr_id])
     return Case(
         ask=[
-            f"In {pr_id}, at which line does the change start in {first}, and at which in {second}?",
-            f"Give me the first changed line of {first} and of {second} in {pr_id}.",
+            f'In {pr_id}, at which line does the change start in {first}, and at which in {second}? End with "Answer: <line>, <line>".',
+            f'Give me the first changed line of {first} and then of {second} in {pr_id}. End with "Answer: <line>, <line>".',
         ],
         plan=[
             [
@@ -335,8 +337,8 @@ def read_two_files(facts: Facts) -> Case:
                 call("get_file", pr_id=pr_id, path=second),
             ]
         ],
-        rules={"first": Says(a, a + 1), "second": Says(b, b + 1)},
-        reply="They start at lines {first} and {second}.",
+        rules={"lines": Ordered((a, b))},
+        reply="Answer: {lines}",
     )
 
 

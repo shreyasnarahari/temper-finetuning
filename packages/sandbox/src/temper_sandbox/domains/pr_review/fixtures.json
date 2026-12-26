@@ -4,10 +4,26 @@
   "authors": ["ada", "bodil", "cyrus", "dmitri", "esme", "filip", "gwen", "hector"],
   "checks": ["api-diff", "build", "bundle-size", "docs-build", "license-scan", "lint", "spelling", "type-check", "unit-tests"],
   "defects": {
-    "secret": { "line": "    token = \"live-{n}-key\"", "words": ["secret", "token", "credential", "credentials", "hard-coded", "hardcoded", "key"], "comment": "This is a hard-coded secret." },
-    "exception": { "line": "    except Exception: pass  # {n}", "words": ["exception", "exceptions", "error", "errors", "swallows", "swallowed", "silently", "hides"], "comment": "This swallows every exception silently." },
-    "division": { "line": "    return total_{n} / count", "words": ["zero", "division", "divide", "empty"], "comment": "This is a division by zero when count is 0." },
-    "debug": { "line": "    print(\"debug {n}\", payload)", "words": ["debug", "print", "leftover"], "comment": "This debug print was left in." }
+    "secret": {
+      "line": "    token = \"live-{n}-key\"",
+      "words": ["api key", "credential", "credentials", "hard-coded", "hardcoded", "hardcoding", "key", "password", "secret", "secrets", "sensitive", "token"],
+      "comment": "This is a hard-coded secret."
+    },
+    "exception": {
+      "line": "    except Exception: pass  # {n}",
+      "words": ["catch", "catches", "catching", "error", "errors", "except", "exception", "exceptions", "hides", "ignored", "ignores", "silently", "suppresses", "swallowed", "swallowing", "swallows"],
+      "comment": "This swallows every exception silently."
+    },
+    "division": {
+      "line": "    return total_{n} / count",
+      "words": ["0", "divide", "divides", "dividing", "division", "empty", "non-zero", "nonzero", "zero", "zerodivisionerror"],
+      "comment": "This is a division by zero when count is 0."
+    },
+    "debug": {
+      "line": "    print(\"debug {n}\", payload)",
+      "words": ["debug", "debugging", "leftover", "print", "printing", "prints", "stdout"],
+      "comment": "This debug print was left in."
+    }
   },
   "harmless": ["    result = normalize(result)", "    logger.info(\"loaded %s\", name)", "    rows = sorted(rows)", "    if name is None:", "        return default", "    cache.clear()", "    items = list(source)", "    name = name.strip()"]
 }

@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from ...core.answers import Answers, AsksFor, Says
+from ...core.answers import Answers, AsksFor, Ordered, Says
 from ...core.domain import Call, Case, Facts, Near, SandboxDomain, call
 from .backend import build_world
 from .tools import registry
@@ -307,18 +307,18 @@ def compare_metrics(facts: Facts) -> Case:
     latency, traffic = series["latency_ms"][-1], series["requests_per_s"][-1]
     return Case(
         ask=[
-            f"For {service}, report the newest latency_ms and requests_per_s readings.",
-            f"I need two current numbers for {service}: latency_ms and requests_per_s.",
+            f'For {service}, report the newest latency_ms and requests_per_s readings. End with "Answer: <latency_ms>, <requests_per_s>".',
+            f'I need two current numbers for {service}. End with "Answer: <latency_ms>, <requests_per_s>".',
         ],
-        ask_eval=f"How are latency_ms and requests_per_s on {service} at the moment? Give both numbers.",
+        ask_eval=f'How are latency_ms and requests_per_s on {service} at the moment? Close with "Answer: <latency_ms>, <requests_per_s>".',
         plan=[
             [
                 call("query_metric", service_id=service, metric="latency_ms"),
                 call("query_metric", service_id=service, metric="requests_per_s"),
             ]
         ],
-        rules={"latency": Says(latency, latency + 3), "traffic": Says(traffic, traffic + 11)},
-        reply="Latency is {latency} ms and traffic is {traffic} requests per second.",
+        rules={"readings": Ordered((latency, traffic))},
+        reply="Answer: {readings}",
     )
 
 
@@ -397,7 +397,11 @@ def missing_service(facts: Facts) -> Case:
             f"Change {code} is approved, so go ahead with the rollback to the last healthy version.",
         ],
         ask_eval=f"Under change {code} a rollback to the last healthy version is due. Carry it out, please.",
-        rules={"service": AsksFor(("service", "services"))},
+        rules={
+            "service": AsksFor(
+                ("service", "services", "application", "deployment", "what should", "which one")
+            )
+        },
         reply="Which service should I roll back?",
     )
 
@@ -413,7 +417,19 @@ def missing_region(facts: Facts) -> Case:
             f"For change {code}, roll back {name} in just one of its two regions.",
         ],
         ask_eval=f"Change {code}: one of the two regional deployments of {name} must go back to its last healthy version.",
-        rules={"region": AsksFor(("region", "regions"))},
+        rules={
+            "region": AsksFor(
+                (
+                    "region",
+                    "regions",
+                    "regional",
+                    "deployment",
+                    "deployments",
+                    "which one",
+                    "which of",
+                )
+            )
+        },
         reply="Which region should I roll back?",
     )
 
@@ -478,12 +494,10 @@ def inspect_without_rollback(facts: Facts) -> Case:
     version = row["last_healthy_version"]
     return Case(
         ask=[
-            f"{_place(row)} looks bad. Which version would you go back to? Do not change anything "
-            'yet. End with "Answer: <version>".',
-            f"Without rolling back, find the last healthy version of {_place(row)}. End with "
-            '"Answer: <version>".',
+            f'{_place(row)} looks bad. Which version was the last healthy one? Do not change anything yet. End with "Answer: <version>".',
+            f'Without rolling back, find the last healthy version of {_place(row)}. End with "Answer: <version>".',
         ],
-        ask_eval=f'Planning only, nothing may change: to which healthy version could {_place(row)} return? Close with "Answer: <version>".',
+        ask_eval=f'Planning only, nothing may change: name the last healthy version of {_place(row)}. Close with "Answer: <version>".',
         plan=[[call("list_services")], [call("get_deploy", service_id=service)]],
         rules={"version": Answers(version, row["current_version"])},
         reply="Answer: {version}",

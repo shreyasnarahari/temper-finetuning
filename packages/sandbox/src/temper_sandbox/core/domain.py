@@ -12,7 +12,7 @@ from functools import lru_cache
 from random import Random
 from typing import Any, Literal
 
-from .answers import Answers, AsksFor, Rule, Says, render
+from .answers import Answers, AsksFor, Ordered, Rule, Says, render
 from .errors import CONTRACT_ERRORS, InternalToolError, ToolError
 from .hashing import canonical_json
 from .records import CallPolicy, Message, Split, Task, ToolCall, ToolSpec, Verdict
@@ -317,7 +317,7 @@ class SandboxDomain:
         if (template.kind == "clarify") != any(isinstance(r, AsksFor) for r in case.rules.values()):
             raise InternalToolError(f"{label}: only clarify templates ask for a detail")
         for key, rule in case.rules.items():
-            if isinstance(rule, Says | Answers) and rule.value == rule.wrong:
+            if isinstance(rule, Says | Answers | Ordered) and rule.value == rule.wrong:
                 raise InternalToolError(f"{label}: rule {key} has no near miss")
 
     def _check_work_remains(self, template: Template, case: Case, state: dict[str, Any]) -> None:

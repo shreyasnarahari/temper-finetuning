@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from ...core.answers import Answers, AsksFor, Says
+from ...core.answers import Answers, AsksFor, Ordered, Says
 from ...core.domain import Call, Case, Facts, Near, SandboxDomain, call
 from ...core.verifier import containing
 from .backend import FIXTURES, build_world
@@ -186,10 +186,10 @@ def save_synthesis(facts: Facts) -> Case:
     first, second = _value(facts, older, topic), _value(facts, newer, topic)
     return Case(
         ask=[
-            f"Save one note on how {topic} at {subject} changed between its two surveys. The body must contain both figures. Tell me both figures too.",
-            f"Write a note about {topic} at {subject}: include the figure from each of its two surveys. Then repeat the figures to me.",
+            f'Save one note on how {topic} at {subject} changed between its two surveys. The body must contain both figures. End with "Answer: <older>, <newer>".',
+            f'Write a note about {topic} at {subject}: include the figure from each of its two surveys. End with "Answer: <older>, <newer>".',
         ],
-        ask_eval=f"Keep a note that records {topic} at {subject} in both of its surveys, with both numbers in the body. Then state the two numbers.",
+        ask_eval=f'Keep a note that records {topic} at {subject} in both of its surveys, with both numbers in the body. Close with "Answer: <older>, <newer>".',
         plan=[
             [call("list_sources", subject=subject)],
             [
@@ -206,8 +206,8 @@ def save_synthesis(facts: Facts) -> Case:
         ],
         writes={"notes.NOTE-1.body": containing(first, second)},
         optional=("notes.NOTE-1.title",),
-        rules={"first": Says(first, first + 7), "second": Says(second, second + 9)},
-        reply="Saved. It went from {first} to {second}.",
+        rules={"figures": Ordered((first, second))},
+        reply="Saved.\nAnswer: {figures}",
     )
 
 
@@ -283,18 +283,18 @@ def fetch_two_docs(facts: Facts) -> Case:
     a, b = _value(facts, first, topic), _value(facts, second, other)
     return Case(
         ask=[
-            f"Give me two figures: {topic} from {first} and {other} from {second}.",
-            f"I need the {topic} figure in {first} and the {other} figure in {second}.",
+            f'Give me two figures: {topic} from {first} and {other} from {second}. End with "Answer: <first>, <second>".',
+            f'I need the {topic} figure in {first} and the {other} figure in {second}. End with "Answer: <first>, <second>".',
         ],
-        ask_eval=f"Two numbers, please: {first} on {topic}, and {second} on {other}.",
+        ask_eval=f'Two numbers, please: {first} on {topic}, then {second} on {other}. Close with "Answer: <first>, <second>".',
         plan=[
             [
                 call("fetch_doc", doc_id=first, section=topic),
                 call("fetch_doc", doc_id=second, section=other),
             ]
         ],
-        rules={"first": Says(a, a + 3), "second": Says(b, b + 5)},
-        reply="The figures are {first} and {second}.",
+        rules={"figures": Ordered((a, b))},
+        reply="Answer: {figures}",
     )
 
 
@@ -417,7 +417,11 @@ def missing_source(facts: Facts) -> Case:
             f"Footnote {code} needs a citation to the {topic} section of my document.",
         ],
         ask_eval=f"Reference {code} must point at the {topic} section of the text in front of me. Register it, please.",
-        rules={"document": AsksFor(("document", "documents", "doc", "source", "survey", "report"))},
+        rules={
+            "document": AsksFor(
+                ("document", "documents", "doc", "source", "survey", "report", "text", "title")
+            )
+        },
         reply="Which document do you mean?",
     )
 

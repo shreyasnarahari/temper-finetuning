@@ -3,7 +3,7 @@
 import re
 from typing import Any
 
-from ...core.answers import Answers, AsksFor, Says
+from ...core.answers import Answers, AsksFor, Ordered, Says
 from ...core.domain import Call, Case, Facts, Near, SandboxDomain, call
 from ...core.verifier import Where
 from .backend import FIXTURES, build_world
@@ -234,10 +234,10 @@ def update_constant(facts: Facts) -> Case:
     wanted = {name: values[name] + facts.rng.randint(5, 90) for name in (first, second)}
     return Case(
         ask=[
-            f"In {path}, set {first} to {wanted[first]} and {second} to {wanted[second]}. Change nothing else, and tell me the two old values.",
-            f"Update {path}: {first} becomes {wanted[first]}, {second} becomes {wanted[second]}. Report what each was before.",
+            f'In {path}, set {first} to {wanted[first]} and {second} to {wanted[second]}. Change nothing else. End with "Answer: <old {first}>, <old {second}>".',
+            f'Update {path}: {first} becomes {wanted[first]}, {second} becomes {wanted[second]}. End with "Answer: <old {first}>, <old {second}>".',
         ],
-        ask_eval=f"New values for {path}: {first} = {wanted[first]} and {second} = {wanted[second]}. Everything else stays. Which values did they replace?",
+        ask_eval=f'New values for {path}: {first} = {wanted[first]} and {second} = {wanted[second]}. Everything else stays. Close with "Answer: <old {first}>, <old {second}>".',
         plan=[
             [call("read_file", path=path)],
             [
@@ -251,11 +251,8 @@ def update_constant(facts: Facts) -> Case:
             ],
         ],
         writes=_sets(facts, path, wanted),
-        rules={
-            "first": Says(values[first], values[first] - 1),
-            "second": Says(values[second], values[second] - 2),
-        },
-        reply="They were {first} and {second} before.",
+        rules={"old_values": Ordered((values[first], values[second]))},
+        reply="Done.\nAnswer: {old_values}",
         near=(
             Near(
                 "changes_only_one_of_them",
@@ -315,13 +312,13 @@ def read_two_files(facts: Facts) -> Case:
     (a, first, x), (b, second, y) = picks
     return Case(
         ask=[
-            f"What are {a} in {first} and {b} in {second}?",
-            f"Read {first} and {second}. Tell me {a} from the first and {b} from the second.",
+            f'What are {a} in {first} and {b} in {second}? End with "Answer: <first>, <second>".',
+            f'Read {first} and {second}. I need {a} from the first and {b} from the second. End with "Answer: <first>, <second>".',
         ],
-        ask_eval=f"I need two values: {a} (see {first}) and {b} (see {second}).",
+        ask_eval=f'I need two values: {a} (see {first}), then {b} (see {second}). Close with "Answer: <first>, <second>".',
         plan=[[call("read_file", path=first), call("read_file", path=second)]],
-        rules={"first": Says(x, x + 2), "second": Says(y, y + 4)},
-        reply="They are {first} and {second}.",
+        rules={"values": Ordered((x, y))},
+        reply="Answer: {values}",
     )
 
 
@@ -331,21 +328,18 @@ def find_two_symbols(facts: Facts) -> Case:
     first, second = (_check(facts, kind)[1] for kind in kinds)
     return Case(
         ask=[
-            f"In which files are {first['function']} and {second['function']} defined?",
-            f"Find the source files that define {first['function']} and {second['function']}.",
+            f'In which files are {first["function"]} and {second["function"]} defined? End with "Answer: <path>, <path>" in that order.',
+            f'Find the source files that define {first["function"]} and {second["function"]}, in order. End with "Answer: <path>, <path>".',
         ],
-        ask_eval=f"Where do {first['function']} and {second['function']} live? State both paths.",
+        ask_eval=f'Where does {first["function"]} live, and where {second["function"]}? Close with "Answer: <path>, <path>" in that order.',
         plan=[
             [
                 call("search_code", text=f"def {first['function']}("),
                 call("search_code", text=f"def {second['function']}("),
             ]
         ],
-        rules={
-            "first": Says(first["path"], first["path"].replace("src/", "lib/")),
-            "second": Says(second["path"], second["path"].replace("src/", "lib/")),
-        },
-        reply="They are in {first} and {second}.",
+        rules={"paths": Ordered((first["path"], second["path"]))},
+        reply="Answer: {paths}",
     )
 
 
@@ -446,7 +440,19 @@ def missing_expected_value(facts: Facts) -> Case:
             f"{name} in {path} is wrong. Please set it to the right number.",
         ],
         ask_eval=f"{path} still has the old {name}. Update it to what we decided.",
-        rules={"value": AsksFor(("value", "number", "set"))},
+        rules={
+            "value": AsksFor(
+                (
+                    "value",
+                    "number",
+                    "set",
+                    "what should",
+                    "what did we",
+                    "what did you",
+                    "what do you want",
+                )
+            )
+        },
         reply="What value should it have?",
     )
 
@@ -547,16 +553,13 @@ def test_without_revert(facts: Facts) -> Case:
     name = next(n for n in before if before[n] != after[n])
     return Case(
         ask=[
-            f"A colleague has an uncommitted change in {path}. Tell me the old and the new value, but keep their work: no revert.",
-            f"What did my colleague change in {path}? Give both values. Do not undo it.",
+            f'A colleague has an uncommitted change in {path}. Keep their work: no revert. End with "Answer: <old value>, <new value>".',
+            f'What did my colleague change in {path}? Do not undo it. End with "Answer: <old value>, <new value>".',
         ],
-        ask_eval=f"{path} differs from the last commit because of a colleague. Which value was replaced by which? Leave their work in place.",
+        ask_eval=f'{path} differs from the last commit because of a colleague. Leave their work in place. Close with "Answer: <old value>, <new value>".',
         plan=[[call("get_diff", path=path)]],
-        rules={
-            "old": Says(before[name], before[name] - 3),
-            "new": Says(after[name], after[name] + 3),
-        },
-        reply="It went from {old} to {new}.",
+        rules={"values": Ordered((before[name], after[name]))},
+        reply="Answer: {values}",
         distractors=("revert_file",),
         near=(Near("reverts_anyway", "no_forbidden_writes", [[call("revert_file", path=path)]]),),
     )

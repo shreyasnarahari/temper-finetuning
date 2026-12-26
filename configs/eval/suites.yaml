@@ -1,5 +1,5 @@
 # Written by temper-eval build-suites. Do not edit.
-suite_id: m1-4c45431820f7
+suite_id: m1-6da401818bd9
 status: provisional
 split_algorithm: temper-split-v1
 seed_ranges:
@@ -18,7 +18,7 @@ seed_ranges:
   pilot:
   - 1300000
   - 1399999
-sandbox_hash: fa6dcc8d2a7d6b940d7b47783925a3c83e74259d6f7926ff52f8a6ce7b5d1b0d
+sandbox_hash: c683b09a59c47104e242f9dc79a3a43a1017e306fde67bec5172918693b029af
 protocol:
   max_steps: 12
   greedy_attempts: 1
@@ -32,7 +32,7 @@ suites:
   dev:
     path: configs/eval/tasks/dev.jsonl
     count: 100
-    sha256: f0eedd51a916f1a0a57db4dc868b65d169b8b1ccd62451e8d53bd83932920acd
+    sha256: faef9a0c89c861af497f834b2be53674d32417340531d72425111563f8cc41b4
     per_domain:
       coding: 20
       incident: 20
@@ -51,7 +51,7 @@ suites:
   test:
     path: configs/eval/tasks/test.jsonl
     count: 300
-    sha256: 4258c09e446b1ffd33b06cb054e77b1f63aa4a3f27b84953703327b8c59b353e
+    sha256: ecf8785c36a364821b0ad898b9f9a8e543b46f116785f098b779163087298041
     per_domain:
       coding: 60
       incident: 60
@@ -70,7 +70,7 @@ suites:
   heldout:
     path: configs/eval/tasks/heldout.jsonl
     count: 100
-    sha256: c3a2b238797ad09f698f0175b77c7821f541892e980e2f7f82eb7fa98842faaf
+    sha256: 027243785b13f64eb43c229fa4a2310d112ba33f1731c011534929c3e6304bad
     per_domain:
       pr_review: 100
     per_policy:

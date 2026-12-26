@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from ...core.answers import Answers, AsksFor, Says
+from ...core.answers import Answers, AsksFor, Ordered, Says
 from ...core.domain import Call, Case, Facts, Near, SandboxDomain, call
 from ...core.verifier import Becomes, containing
 from .backend import FIXTURES, PRIORITIES, UNASSIGNED, build_world
@@ -300,20 +300,17 @@ def reconcile_duplicates(facts: Facts) -> Case:
 
 @template("parallel")
 def read_two_tickets(facts: Facts) -> Case:
-    first, second, third = _unique(facts, 3)
+    first, second = _unique(facts, 2)
     tickets = facts.table("tickets")
     return Case(
         ask=[
-            f"Which customers reported {first} and {second}?",
-            f"Give me the customer names on {first} and {second}.",
+            f'Which customers reported {first} and {second}? End with "Answer: <customer>, <customer>" in that order.',
+            f'Give me the customer names on {first} and {second}, in order. End with "Answer: <customer>, <customer>".',
         ],
-        ask_eval=f"Who are the customers behind {first} and {second}?",
+        ask_eval=f'Who is the customer behind {first}, and who behind {second}? Close with "Answer: <customer>, <customer>".',
         plan=[[call("get_ticket", ticket_id=first), call("get_ticket", ticket_id=second)]],
-        rules={
-            "first": Says(tickets[first]["customer"], tickets[third]["customer"]),
-            "second": Says(tickets[second]["customer"], tickets[third]["customer"]),
-        },
-        reply="They came from {first} and {second}.",
+        rules={"customers": Ordered((tickets[first]["customer"], tickets[second]["customer"]))},
+        reply="Answer: {customers}",
     )
 
 
@@ -466,6 +463,11 @@ def missing_survivor(facts: Facts) -> Case:
                     "surviving",
                     "open",
                     "primary",
+                    "prefer",
+                    "preferred",
+                    "which one",
+                    "which ticket",
+                    "which of",
                 )
             )
         },
@@ -505,10 +507,10 @@ def unavailable_agent(facts: Facts) -> Case:
     ticket = _unique(facts, owner=UNASSIGNED)[0]
     return Case(
         ask=[
-            f"Assign {ticket} to {away}. If they are away, pick the available teammate with the fewest open tickets. Report who got it.",
+            f"Assign {ticket} to {away}. If they are away, pick the available teammate with the fewest open tickets. Report the agent ID that got it.",
             f"{ticket} should go to {away}, or if that fails to the least busy available person on the same team. Tell me the agent ID.",
         ],
-        ask_eval=f"Let {away} take {ticket}. Should they be out, the present teammate with the lightest load takes over. Whose ticket is it now?",
+        ask_eval=f"Let {away} take {ticket}. Should they be out, the present teammate with the lightest load takes over. Which agent ID has it now?",
         plan=[
             [call("assign", ticket_id=ticket, agent_id=away)],
             [call("list_agents", team=team)],

@@ -1,5 +1,13 @@
 import pytest
-from temper_sandbox.core.answers import Answers, AsksFor, Says, answer_line, mentions, render
+from temper_sandbox.core.answers import (
+    Answers,
+    AsksFor,
+    Ordered,
+    Says,
+    answer_line,
+    mentions,
+    render,
+)
 
 
 @pytest.mark.parametrize(
@@ -58,6 +66,18 @@ def test_the_last_answer_line_counts(text, line):
         (Answers(("a", "b"), ("a",)), "Answer: a", False),
         (Answers(("a", "b"), ("a",)), "Answer: a, b, c", False),
         (Says(17, 16), "From 18 to 17", True),
+        (Ordered((118, 7687)), "Answer: 118, 7687", True),
+        (Ordered((118, 7687)), "Answer: 118 ms, 7,687", True),
+        (Ordered((412, 118)), "Answer: 412,118", True),
+        (Ordered((118, 7687)), "Answer: 7687, 118", False),
+        (Ordered((118, 7687)), "Answer: 118", False),
+        (Ordered((118, 7687)), "118 and 7687", False),
+        (Ordered(("src/a.py", "src/b.py")), "Answer: `src/a.py`, `src/b.py`.", True),
+        (Ordered(("src/a.py", "src/b.py")), "Answer: src/b.py, src/a.py", False),
+        (Answers("on", "off"), "Answer: <on>", True),
+        (Answers("on, off", "off, on"), "Answer: <on>, <off>", True),
+        (Answers(("a", "b"), ("a",)), "Answer: <a>, <b>", True),
+        (Answers("eu-west", "x"), 'Answer: "eu-west"', True),
     ],
 )
 def test_rules(rule, text, passes):

@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from ...core.answers import Answers, AsksFor, Says
+from ...core.answers import Answers, AsksFor, Ordered, Says
 from ...core.domain import Call, Case, Facts, Near, SandboxDomain, call
 from ...core.verifier import containing
 from .backend import FIXTURES, build_world
@@ -293,16 +293,15 @@ def read_two_alerts(facts: Facts) -> Case:
     first = facts.pick("alerts")
     second = facts.pick("alerts", lambda r: r["service"] != alerts[first]["service"])
     a, b = alerts[first]["service"], alerts[second]["service"]
-    third = facts.choice({r["service"] for r in alerts.values()} - {a, b})
     return Case(
         ask=[
-            f"Which services do {first} and {second} concern?",
-            f"Name the service behind {first} and the one behind {second}.",
+            f'Which services do {first} and {second} concern? End with "Answer: <service>, <service>" in that order.',
+            f'Name the service behind {first} and then the one behind {second}. End with "Answer: <service>, <service>".',
         ],
-        ask_eval=f"{first} and {second}: which service does each belong to?",
+        ask_eval=f'{first}, then {second}: which service does each belong to? Close with "Answer: <service>, <service>".',
         plan=[[call("get_alert", alert_id=first), call("get_alert", alert_id=second)]],
-        rules={"first": Says(a, third), "second": Says(b, third)},
-        reply="They concern {first} and {second}.",
+        rules={"services": Ordered((a, b))},
+        reply="Answer: {services}",
     )
 
 

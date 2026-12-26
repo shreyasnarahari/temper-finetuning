@@ -21,11 +21,11 @@ _REQUEST = re.compile(
 )
 
 
-def normalize(text: str) -> str:
+def normalize(text: str, *, thousands: bool = True) -> str:
     text = unicodedata.normalize("NFKC", text).casefold()
     text = text.replace("*", "").replace("`", "").replace("\u2019", "'")
     text = re.sub(r"[\u2010-\u2015]", "-", text)
-    return re.sub(r"(?<=\d),(?=\d{3}\b)", "", text)
+    return re.sub(r"(?<=\d),(?=\d{3}\b)", "", text) if thousands else text
 
 
 def _numbers(text: str) -> set[Decimal]:
@@ -41,10 +41,10 @@ def mentions(text: str, value: Scalar) -> bool:
     return re.search(rf"(?<![\w-]){token}(?![\w]|-\w|\.\w)", clean) is not None
 
 
-def answer_line(text: str) -> str | None:
+def answer_line(text: str, *, thousands: bool = True) -> str | None:
     """The value on the last "Answer:" line."""
-    found = _ANSWER.findall(normalize(text))
-    return found[-1].strip(" .\"'") if found else None
+    found = _ANSWER.findall(normalize(text, thousands=thousands))
+    return found[-1].strip(" .\"'<>[]") if found else None
 
 
 def _as_number(text: str) -> Decimal | None:
@@ -57,7 +57,7 @@ def _as_number(text: str) -> Decimal | None:
 
 def _loose(text: str) -> str:
     """Ignore separators, so "on,off" equals "on, off"."""
-    return " ".join(re.split(r"[\s,;()\"]+", text)).strip()
+    return " ".join(re.split(r"[\s,;()<>\"]+", text)).strip()
 
 
 @dataclass(frozen=True)
@@ -90,13 +90,44 @@ class Answers:
         if line is None:
             return False
         if isinstance(self.value, tuple):
-            parts = {p.strip(" .\"'") for p in re.split(r",|;|&|\band\b", line)} - {""}
+            parts = {p.strip(" .\"'<>[]") for p in re.split(r",|;|&|\band\b", line)} - {""}
             return parts == {normalize(item) for item in self.value}
         if isinstance(self.value, bool):
             raise TypeError("ask for on/off or yes/no instead of a boolean")
         if isinstance(self.value, int | float):
             return _as_number(line) == Decimal(str(self.value))
         return _loose(line) in {_loose(normalize(item)) for item in (self.value, *self.accept)}
+
+
+@dataclass(frozen=True)
+class Ordered:
+    """The last "Answer:" line must list these values in this order. Swapping them is wrong."""
+
+    value: tuple[Scalar, ...]
+
+    @property
+    def wrong(self) -> tuple[Scalar, ...]:
+        return self.value[::-1]
+
+    def check_name(self, key: str) -> str:
+        return f"answer_{key}"
+
+    def passes(self, text: str) -> bool:
+        line = answer_line(text, thousands=False)
+        if line is None:
+            return False
+        # "7,687, 118" separates with a comma and a space. "412,118" may be two values as well.
+        spaced = re.split(r"\s*(?:,\s+|;|&|\band\b)\s*", line)
+        return any(self._equal(parts) for parts in (spaced, re.split(r"\s*,\s*", line)))
+
+    def _equal(self, parts: list[str]) -> bool:
+        def same(part: str, value: Scalar) -> bool:
+            part = normalize(part.strip(" .\"'<>[]()"))
+            if isinstance(value, int | float):
+                return _as_number(part) == Decimal(str(value))
+            return part == normalize(str(value))
+
+        return len(parts) == len(self.value) and all(map(same, parts, self.value))
 
 
 @dataclass(frozen=True)
@@ -119,11 +150,11 @@ class AsksFor:
         return False
 
 
-Rule = Says | Answers | AsksFor
+Rule = Says | Answers | Ordered | AsksFor
 
 
 def render_value(value: Any) -> str:
-    return ", ".join(value) if isinstance(value, tuple) else str(value)
+    return ", ".join(map(str, value)) if isinstance(value, tuple) else str(value)
 
 
 def render(reply: str, rules: Mapping[str, Rule], wrong: str | None = None) -> str:
