@@ -1,0 +1,11 @@
+{
+  "services": ["account-api", "account-gateway", "account-store", "account-worker", "archive-api", "archive-gateway", "archive-store", "archive-worker", "booking-api", "booking-gateway", "booking-store", "booking-worker", "chat-api", "chat-gateway", "chat-store", "chat-worker", "courier-api", "courier-gateway", "courier-store", "courier-worker", "feed-api", "feed-gateway", "feed-store", "feed-worker", "invoice-api", "invoice-gateway", "invoice-store", "invoice-worker", "mail-api", "mail-gateway", "mail-store", "mail-worker", "quote-api", "quote-gateway", "quote-store", "quote-worker", "rating-api", "rating-gateway", "rating-store", "rating-worker", "upload-api", "upload-gateway", "upload-store", "upload-worker"],
+  "teams": ["amber", "birch", "cedar", "dune", "elm", "flint", "grove", "heath", "iris", "juniper", "kelp", "linden", "moss", "nettle", "opal", "pine", "quartz", "reed"],
+  "people": ["Abel", "Bruna", "Chidi", "Dana", "Emre", "Freya", "Gil", "Hana", "Ines", "Jamal", "Keiko", "Luca", "Mina", "Noor", "Otis", "Priya"],
+  "components": {
+    "cache": { "symptom": "evictions above limit", "action": "flush the oldest shard" },
+    "database": { "symptom": "connection pool exhausted", "action": "recycle idle connections" },
+    "network": { "symptom": "packet loss on uplink", "action": "shift traffic to the spare link" },
+    "queue": { "symptom": "consumer lag growing", "action": "add two consumers" }
+  }
+}

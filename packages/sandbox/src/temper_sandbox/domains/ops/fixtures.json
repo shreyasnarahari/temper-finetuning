@@ -1,0 +1,13 @@
+{
+  "service_names": ["account", "analytics", "billing", "cart", "catalog", "checkout", "delivery", "email", "fraud", "gateway", "identity", "invoice", "ledger", "loyalty", "media", "notify", "orders", "payments", "pricing", "profile", "refunds", "reports", "search", "session", "shipping", "stock", "support", "webhook"],
+  "regions": ["ap-north", "ap-south", "ca-west", "eu-north", "eu-west", "sa-east", "us-east", "us-west"],
+  "teams": ["atlas", "beacon", "cobalt", "delta", "ember", "falcon"],
+  "flag_verbs": ["allow", "batch", "cache", "defer", "enforce", "expose", "hide", "limit", "mirror", "prefer", "retry", "skip"],
+  "flag_nouns": ["avatars", "coupons", "exports", "imports", "previews", "quotas", "receipts", "redirects", "sessions", "summaries", "tokens", "uploads"],
+  "pinned": {
+    "101": {
+      "degraded": { "name": "checkout", "region": "us-east", "current_version": 18, "last_healthy_version": 17 },
+      "healthy": { "name": "billing", "region": "us-east", "current_version": 43, "last_healthy_version": 43 }
+    }
+  }
+}

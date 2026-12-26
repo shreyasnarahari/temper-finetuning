@@ -31,6 +31,7 @@ engine = [
   "langchain-core==1.9.4",
   "langgraph==1.3.3",
   "langgraph-checkpoint-sqlite==3.2.0",
+  "pyarrow==27.0.0",
 ]
 # Default CPU environment: fake flows and the smoke trainer.
 cpu = [
@@ -139,6 +140,9 @@ extend-exclude = ["project-plan", "plan"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "S602", "S301", "DTZ"]
 ignore = ["RUF001", "RUF002", "SIM115"]
+
+[tool.ruff.lint.per-file-ignores]
+"packages/sandbox/src/temper_sandbox/domains/*/tasks.py" = ["E501"] # prose
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["typer.Argument", "typer.Option"]

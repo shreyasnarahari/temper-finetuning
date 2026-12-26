@@ -1,0 +1,33 @@
+{
+  "subjects": ["Alderbridge", "Alderbrook", "Alderfell", "Alderford", "Aldergate", "Alderholm", "Aldermere", "Aldermoor", "Alderwick", "Briarbridge", "Briarbrook", "Briarfell", "Briarford", "Briargate", "Briarholm", "Briarmere", "Briarmoor", "Briarwick", "Coldbridge", "Coldbrook", "Coldfell", "Coldford", "Coldgate", "Coldholm", "Coldmere", "Coldmoor", "Coldwick", "Dunbridge", "Dunbrook", "Dunfell", "Dunford", "Dungate", "Dunholm", "Dunmere", "Dunmoor", "Dunwick", "Eastbridge", "Eastbrook", "Eastfell", "Eastford", "Eastgate", "Eastholm", "Eastmere", "Eastmoor", "Eastwick", "Fernbridge", "Fernbrook", "Fernfell", "Fernford", "Ferngate", "Fernholm", "Fernmere", "Fernmoor", "Fernwick", "Greybridge", "Greybrook", "Greyfell", "Greyford", "Greygate", "Greyholm", "Greymere", "Greymoor", "Greywick", "Hartbridge", "Hartbrook", "Hartfell", "Hartford", "Hartgate", "Hartholm", "Hartmere", "Hartmoor", "Hartwick", "Ironbridge", "Ironbrook", "Ironfell", "Ironford", "Irongate", "Ironholm", "Ironmere", "Ironmoor", "Ironwick", "Kingsbridge", "Kingsbrook", "Kingsfell", "Kingsford", "Kingsgate", "Kingsholm", "Kingsmere", "Kingsmoor", "Kingswick", "Larkbridge", "Larkbrook", "Larkfell", "Larkford", "Larkgate", "Larkholm", "Larkmere", "Larkmoor", "Larkwick", "Millbridge", "Millbrook", "Millfell", "Millford", "Millgate", "Millholm", "Millmere", "Millmoor", "Millwick", "Northbridge", "Northbrook", "Northfell", "Northford", "Northgate", "Northholm", "Northmere", "Northmoor", "Northwick", "Oakbridge", "Oakbrook", "Oakfell", "Oakford", "Oakgate", "Oakholm", "Oakmere", "Oakmoor", "Oakwick", "Ravenbridge", "Ravenbrook", "Ravenfell", "Ravenford", "Ravengate", "Ravenholm", "Ravenmere", "Ravenmoor", "Ravenwick", "Silverbridge", "Silverbrook", "Silverfell", "Silverford", "Silvergate", "Silverholm", "Silvermere", "Silvermoor", "Silverwick", "Thornbridge", "Thornbrook", "Thornfell", "Thornford", "Thorngate", "Thornholm", "Thornmere", "Thornmoor", "Thornwick", "Westbridge", "Westbrook", "Westfell", "Westford", "Westgate", "Westholm", "Westmere", "Westmoor", "Westwick"],
+  "publishers": ["Basin Council", "Coastal Survey", "Field Institute", "Harbour Trust", "River Agency", "Water Board"],
+  "sections": {
+    "storage": {
+      "heading": "Storage",
+      "unit": "megalitres",
+      "low": 1200,
+      "high": 9800,
+      "text": "Usable storage at {subject} was measured at {value} megalitres."
+    },
+    "inflow": {
+      "heading": "Inflow",
+      "unit": "cubic metres per hour",
+      "low": 110,
+      "high": 980,
+      "text": "Mean inflow at {subject} reached {value} cubic metres per hour."
+    },
+    "depth": {
+      "heading": "Depth",
+      "unit": "centimetres",
+      "low": 210,
+      "high": 990,
+      "text": "Median depth at {subject} was {value} centimetres."
+    }
+  },
+  "old_headings": {
+    "storage": "capacity",
+    "inflow": "supply",
+    "depth": "sounding"
+  },
+  "months": ["March", "June", "September", "December"]
+}

@@ -1,0 +1,11 @@
+{
+  "modules": ["accounts", "audit", "batching", "billing", "booking", "cache", "catalog", "delivery", "discount", "filters", "invoices", "ledger", "matching", "orders", "paging", "parcels", "quotas", "ranking", "refunds", "reports", "routing", "schedule", "sessions", "shipping", "stock", "transfers", "alerts", "archive", "backup", "basket", "coupons", "digest", "exports", "feeds", "geocode", "holidays", "imports", "journal", "labels", "mailer", "notes", "outbox", "payouts", "queue", "receipts", "search", "tariffs", "uploads", "vouchers", "wallet"],
+  "constants": ["BATCH_SIZE", "CACHE_TTL_S", "GRACE_DAYS", "MAX_ATTEMPTS", "MAX_DEPTH", "MAX_RETRIES", "MIN_WORKERS", "PAGE_LIMIT", "POOL_SIZE", "QUEUE_LIMIT", "RETRY_DELAY_MS", "TIMEOUT_S"],
+  "amounts": ["clicks", "cost", "distance", "energy", "errors", "minutes", "revenue", "views", "weight"],
+  "divisors": ["batch", "customer", "hour", "item", "order", "page", "parcel", "session", "trip"],
+  "orders": ["earliest", "final", "fresh", "latest", "newest", "recent", "top"],
+  "collections": ["bids", "entries", "events", "invoices", "logins", "orders", "rows", "scores", "visits"],
+  "sizes": ["amount", "count", "limit", "size", "window"],
+  "measures": ["age", "distance", "duration", "order_total", "score", "units", "weight"],
+  "demands": ["approval", "deposit", "escort", "inspection", "insurance", "review", "signature"]
+}
