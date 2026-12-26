@@ -40,10 +40,10 @@ M3 arithmetic and CPU fixtures can run alongside M2. Schedule GPU work serially 
 
 ## 1.1 Establish the workspace before renting hardware
 
-- [ ] Create the root `pyproject.toml`, `uv.lock`, Python 3.12 pin, `AGENTS.md`, `.gitignore`, `tests/`, `configs/{jobs,train}/`, `infra/docker/`, `docs/{adr,results}/` and `.github/workflows/cpu.yml`. Ignore raw data, credentials, caches, SQLite files, checkpoints and build outputs. Ensure the implementation has a Git commit to identify images before building them.
-- [ ] Use five installable workspace members as below. The source tree also lists `packages/export/`. Start that directory as scripts using the training environment with a separate export dependency group. Revisit packaging only if conversion dependencies conflict.
-- [ ] Put determinism, provenance, provider isolation, model exclusions and evaluation split rules in `AGENTS.md`. Include the session convention there. Read the matching plan and incoming handoff at startup, then update the matching file under `plan/handoffs/` with evidence before ending a session. Add a test that scans imports and provider REST hostnames outside cloud code. Reject provider-specific fields in job YAML. Test one intentionally failing fixture for each check.
-- [ ] Separate default CPU, training, serving, evaluation and export requirements. CPU CI must import CLI help and execute fake-model flows without CUDA, remote credentials or model downloads. Keep resource-heavy tests explicitly marked. Make a CPU PyTorch group available for M3.
+- [x] Create the root `pyproject.toml`, `uv.lock`, Python 3.12 pin, `AGENTS.md`, `.gitignore`, `tests/`, `configs/{jobs,train}/`, `infra/docker/`, `docs/{adr,results}/` and `.github/workflows/cpu.yml`. Ignore raw data, credentials, caches, SQLite files, checkpoints and build outputs. Ensure the implementation has a Git commit to identify images before building them.
+- [x] Use five installable workspace members as below. The source tree also lists `packages/export/`. Start that directory as scripts using the training environment with a separate export dependency group. Revisit packaging only if conversion dependencies conflict.
+- [x] Put determinism, provenance, provider isolation, model exclusions and evaluation split rules in `AGENTS.md`. Include the session convention there. Read the matching plan and incoming handoff at startup, then update the matching file under `plan/handoffs/` with evidence before ending a session. Add a test that scans imports and provider REST hostnames outside cloud code. Reject provider-specific fields in job YAML. Test one intentionally failing fixture for each check.
+- [x] Separate default CPU, training, serving, evaluation and export requirements. CPU CI must import CLI help and execute fake-model flows without CUDA, remote credentials or model downloads. Keep resource-heavy tests explicitly marked. Make a CPU PyTorch group available for M3.
 
 | Member under `packages/` | Import | First executable test |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ M3 arithmetic and CPU fixtures can run alongside M2. Schedule GPU work serially 
 
 ### Lock and image qualification
 
-- [ ] Transcribe the source's pinned versions table in full into the appropriate groups. Start with torch 2.14.0, Transformers 5.18.0, Unsloth 2026.12.8, zoo 2026.12.6, TRL 1.19.0, PEFT 0.22.0, datasets 4.8.5 and vLLM 0.36.0. Check LangGraph 1.3.3 and SQLite checkpoint 3.2.0 together. Use W&B for the planned logging tables. Treat every version as a candidate until resolved and imported on the target platform.
+- [x] Transcribe the source's pinned versions table in full into the appropriate groups. Start with torch 2.14.0, Transformers 5.18.0, Unsloth 2026.12.8, zoo 2026.12.6, TRL 1.19.0, PEFT 0.22.0, datasets 4.8.5 and vLLM 0.36.0. Check LangGraph 1.3.3 and SQLite checkpoint 3.2.0 together. Use W&B for the planned logging tables. Treat every version as a candidate until resolved and imported on the target platform.
 - [ ] Resolve and freeze the dependency graph. If a wheel or combination is unavailable, capture the solver error, isolate the smallest conflicting group and test a compatible substitution in a clean environment. Record the actual pins and rerun compatibility probes. Never upgrade automatically during a run.
 - [ ] Build `train.Dockerfile` and `serve.Dockerfile` from CUDA bases compatible with the resolved torch wheel. Install from the lock, include the workspace code and cloud entrypoint, and assert the selected groups import. Test a tensor operation, adapter save/load and a small generation on the target GPU. Capture CUDA, driver, package inventory and peak memory.
 - [ ] Push qualified images to a private registry tagged by Git SHA. Save digests and lock hash in `configs/cloud.yaml` or an immutable referenced manifest. Resolve image names to digests at submission. Confirm both providers can pull them.
@@ -79,8 +79,8 @@ cache_dir: /cache
 ```
 
 - [ ] Create private `temper-ckpt` model and `temper-data` dataset repositories for the intended namespace. Configure matching secret names on both providers, registry access and an authenticated inference endpoint. Keep provider credentials in cloud code and redact headers, command logs and exceptions. Test the redactor with sentinel values.
-- [ ] Add `cli.py` commands `doctor`, `run`, `serve`, `logs`, `stop` and `cost`. Resolve explicit provider flag before config default. Add `--dry-run` for sanitized payloads, `--run-id` for stable recovery and an attempt ID for each launch. Persist the handle immediately. Disambiguate repeated names by run ID.
-- [ ] Implement `providers/base.py` with submit, serve, status, logs and idempotent stop. Normalize states to queued, running, done, failed or stopped. On a submission timeout reconcile by attempt ID before creating another resource.
+- [x] Add `cli.py` commands `doctor`, `run`, `serve`, `logs`, `stop` and `cost`. Resolve explicit provider flag before config default. Add `--dry-run` for sanitized payloads, `--run-id` for stable recovery and an attempt ID for each launch. Persist the handle immediately. Disambiguate repeated names by run ID.
+- [x] Implement `providers/base.py` with submit, serve, status, logs and idempotent stop. Normalize states to queued, running, done, failed or stopped. On a submission timeout reconcile by attempt ID before creating another resource.
 
 | Adapter | Translate | Failure test |
 | --- | --- | --- |
@@ -122,9 +122,9 @@ Recompute the forecast as the sum of remaining episodes divided by the measured 
 
 ## 1.4 Implement portable checkpoints and prove continuity
 
-- [ ] Build `temper_train/hub_ckpt.py` with `HubCheckpointCallback` and `find_latest(run_id)`. Store adapter, optimizer, scheduler, scaler if active, trainer state, all RNG states, sampler position, consumed row count and stage-specific state. Save early at step 50, every 200 updates thereafter, every 100 for GRPO, at explicit milestones and at orderly shutdown.
-- [ ] Write to a unique step directory on branch `run/<run_id>`. Publish a checksummed completion manifest last. Verify download before pruning. Retain two latest complete recovery points and pin selected evaluation artifacts separately. Reject concurrent writers using a branch revision check.
-- [ ] On `--resume` validate training identity, ignore partial uploads, restore sampler and randomness before fetching the next batch and pass the checkpoint to the trainer. Fail clearly if a known run has no valid recovery point. Test partial upload, corrupt latest, incompatible data and repeated resume.
+- [x] Build `temper_train/hub_ckpt.py` with `HubCheckpointCallback` and `find_latest(run_id)`. Store adapter, optimizer, scheduler, scaler if active, trainer state, all RNG states, sampler position, consumed row count and stage-specific state. Save early at step 50, every 200 updates thereafter, every 100 for GRPO, at explicit milestones and at orderly shutdown.
+- [x] Write to a unique step directory on branch `run/<run_id>`. Publish a checksummed completion manifest last. Verify download before pruning. Retain two latest complete recovery points and pin selected evaluation artifacts separately. Reject concurrent writers using a branch revision check.
+- [x] On `--resume` validate training identity, ignore partial uploads, restore sampler and randomness before fetching the next batch and pass the checkpoint to the trainer. Fail clearly if a known run has no valid recovery point. Test partial upload, corrupt latest, incompatible data and repeated resume.
 - [ ] Implement a 50-update deterministic LoRA fixture with explicit step-30 save. Run uninterrupted controls, then interrupt a distinct run after the committed step 30 on RunPod. Start the same run ID on Modal with identical training config. Compare row IDs, LR and losses for every step 31–50. Save maximum absolute loss error and first divergence. Check dropout, sampler skip, device and kernel settings first if it exceeds `1e-4`.
 
 ## 1.5 Implementation sequence and test cases
@@ -133,9 +133,9 @@ Use the IDs below as restart points. Each one has a local proof that can run wit
 
 ### 01A. Create a reproducible CPU checkout
 
-- [ ] Start with `tests/test_workspace.py`. Install each member from its own `pyproject.toml` and import it in a clean subprocess from a temporary working directory. Assert imports resolve inside the checkout. Remove accidental dependence on running from a package's source folder.
-- [ ] Add entry points `temper-cloud`, `temper-engine`, `temper-train` and `temper-eval`. Require `--help` to succeed with empty provider and Hub configuration. In M0, help for future commands may describe planned work. Never emit a success result for an unimplemented command.
-- [ ] Declare allowed dependencies. Sandbox imports none of the other members. Engine can import sandbox. Training and evaluation can use sandbox and shared engine parsers. Cloud invokes workloads as subprocesses. Keep trainer imports inside the command that needs them.
+- [x] Start with `tests/test_workspace.py`. Install each member from its own `pyproject.toml` and import it in a clean subprocess from a temporary working directory. Assert imports resolve inside the checkout. Remove accidental dependence on running from a package's source folder.
+- [x] Add entry points `temper-cloud`, `temper-engine`, `temper-train` and `temper-eval`. Require `--help` to succeed with empty provider and Hub configuration. In M0, help for future commands may describe planned work. Never emit a success result for an unimplemented command.
+- [x] Declare allowed dependencies. Sandbox imports none of the other members. Engine can import sandbox. Training and evaluation can use sandbox and shared engine parsers. Cloud invokes workloads as subprocesses. Keep trainer imports inside the command that needs them.
 - [ ] Make CPU CI restore the lock, run lint, formatting and tests, and upload test timings on failure. Add a test that disables outbound network calls during the fake suite. Record the interpreter version, lock digest, exact sync command and count of skipped tests with reasons in `docs/results/m0/cpu.md`.
 
 ### 01B. Resolve a job without side effects
@@ -156,10 +156,10 @@ Use integer currency subunits or decimal arithmetic. With a fixture rate of $2/h
 
 ### 01C. Exercise each provider lifecycle
 
-- [ ] Write `tests/cloud/test_provider_contract.py` against a fake transport. Replay queued → running → done, queued → failed, interrupted → stopped and repeated stop after an already terminal result. Keep provider detail alongside normalized state. A missing handle on first lookup requires reconciliation before retry.
-- [ ] For serving, script three readiness replies in sequence. Return connection refused, then a model list missing the requested ID, then a matching ID. Only the third may produce an endpoint. Simulate a permanently wrong model and verify teardown and a bounded failure.
-- [ ] For Modal load two different specs in separate interpreter processes. Assert the second GPU, timeout and volume reflect its own spec. For RunPod capture the exact sanitized request path, image, volume mount, exposed ports and stop request. Save snapshots under `tests/cloud/snapshots/`.
-- [ ] Test an accepted request whose response is lost. Force reconciliation to return an existing handle. Assert exactly one allocation and attach subsequent log and stop calls to that handle.
+- [x] Write `tests/cloud/test_provider_contract.py` against a fake transport. Replay queued → running → done, queued → failed, interrupted → stopped and repeated stop after an already terminal result. Keep provider detail alongside normalized state. A missing handle on first lookup requires reconciliation before retry.
+- [x] For serving, script three readiness replies in sequence. Return connection refused, then a model list missing the requested ID, then a matching ID. Only the third may produce an endpoint. Simulate a permanently wrong model and verify teardown and a bounded failure.
+- [x] For Modal load two different specs in separate interpreter processes. Assert the second GPU, timeout and volume reflect its own spec. For RunPod capture the exact sanitized request path, image, volume mount, exposed ports and stop request. Save snapshots under `tests/cloud/snapshots/`.
+- [x] Test an accepted request whose response is lost. Force reconciliation to return an existing handle. Assert exactly one allocation and attach subsequent log and stop calls to that handle.
 
 ### 01D. Prove durable run state
 
@@ -177,9 +177,9 @@ selected/<milestone>/manifest.json
 
 The completion manifest must enumerate relative paths, byte lengths and SHA-256 digests. Include global update, next input offset, epoch, training identity, parent checkpoint revision and RNG state locations. Pin selected artifacts to a durable revision independent of rolling retention. Avoid retaining a pointer to a deleted recovery directory.
 
-- [ ] Simulate a network break after uploading weights but before committing the manifest. Restore the prior complete step. Corrupt one optimizer file after upload and prove its size or digest check fails. If no compatible checkpoint exists for an interrupted run, exit before a training update.
-- [ ] Save two distinct attempts at the same global step. Identical content can be acknowledged idempotently. Conflicting content must produce a diagnostic with both attempt IDs. Stop a stale writer from advancing the branch head.
-- [ ] On a fresh CPU process verify that the next five example IDs and next generated random tensor match the uninterrupted reference. Inspect the optimizer step counter and scheduler position, including interrupted accumulation. Replay any uncommitted microbatches from the preceding optimizer boundary.
+- [x] Simulate a network break after uploading weights but before committing the manifest. Restore the prior complete step. Corrupt one optimizer file after upload and prove its size or digest check fails. If no compatible checkpoint exists for an interrupted run, exit before a training update.
+- [x] Save two distinct attempts at the same global step. Identical content can be acknowledged idempotently. Conflicting content must produce a diagnostic with both attempt IDs. Stop a stale writer from advancing the branch head.
+- [x] On a fresh CPU process verify that the next five example IDs and next generated random tensor match the uninterrupted reference. Inspect the optimizer step counter and scheduler position, including interrupted accumulation. Replay any uncommitted microbatches from the preceding optimizer boundary.
 
 ### 01E. Qualify images and shutdown behavior
 

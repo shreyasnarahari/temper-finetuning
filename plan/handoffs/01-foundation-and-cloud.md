@@ -2,20 +2,20 @@
 
 [Execution plan](../01-foundation-and-cloud.md) · [Next plan](../02-sandbox-and-evaluation.md)
 
-**Status — NOT STARTED**
+**Status — BLOCKED on accounts and credentials. 01A–01D are complete with fakes and local runs. 01E and 01F need live providers.**
 
-**Last updated, session owner and time zone — pending**
+**Last updated 2026-12-26 (Asia/Kolkata), Claude Code session for shreyasnarahari**
 
-**Next action — begin 01A after the entry checks in the execution plan.**
+**Next action — the owner completes "Owner setup" below. Then push both images, record their digests in `configs/images.json` and run `temper-cloud doctor` on both providers.**
 
 This is the working record for this plan. Replace pending fields with observations as work proceeds. Use `IN PROGRESS`, `BLOCKED` or `COMPLETE` for execution status. Record scientific targets separately as met, missed or unmeasured. An unsuccessful experiment can still have a complete reproducible record. A dash means no evidence recorded.
 
 ## Checkout and input identity
 
-- Implementation commit or working-tree snapshot, branch and dirty paths — pending
-- Incoming evidence inspected, upstream revisions and any mismatch — pending
-- Environment restore command, Python, dependency lock and image digests — pending
-- Files added or changed, interface changes and decision records — pending
+- Branch `main`, local only, no remote. Implementation is in the commits listed by `git log`. The session ended with a clean tree.
+- The checkout held only `plan/` and `project-plan/`. Two source assumptions were wrong: RunPod REST v1 is retired, and the pinned `typer` and `huggingface-hub` cannot be installed with the training stack.
+- `uv sync --locked`, Python 3.12.16, `uv.lock` SHA-256 `96639e2cbfe4b053597032ba4ea86c05c97bc9fe0c7a81fc9226526479986164`. On this machine set `UV_PROJECT_ENVIRONMENT=$HOME/.cache/temper/venv-cpu` first. No registry digest exists yet.
+- Five packages, `infra/docker/`, `configs/`, `tests/`, CI. Decisions: [0001](../../docs/adr/0001-dependency-groups.md), [0002](../../docs/adr/0002-runpod-rest-v2.md), [0003](../../docs/adr/0003-launch-plans-and-checkpoints.md).
 
 ## Verify inherited inputs
 
@@ -23,7 +23,7 @@ Check each dependency before using it. Record the revision you actually loaded, 
 
 | Source | Input to verify | Actual identity and check |
 | --- | --- | --- |
-| [Source design](../../project-plan/Temper%20execution%20plan.md) | Workspace inventory, source assumptions, available tooling and unknown credentials by name only | Pending |
+| [Source design](../../project-plan/Temper%20execution%20plan.md) | Workspace inventory, source assumptions, available tooling and unknown credentials by name only | Read in full. All 25 pins exist on PyPI. RunPod and Modal prices match the source table. uv, Docker (no buildx) and `gh` are installed. A Modal profile exists and is accepted. `HF_TOKEN`, `WANDB_API_KEY`, `RUNPOD_API_KEY` and `VLLM_API_KEY` are not set. The `gh` token cannot push packages |
 
 ## Progress and evidence
 
@@ -31,12 +31,12 @@ For every row give the latest result, exact command or test selector, exit statu
 
 | Work item | Result | Command and exit status | Proof or failure detail |
 | --- | --- | --- | --- |
-| [01A](../01-foundation-and-cloud.md#01a-create-a-reproducible-cpu-checkout) · CPU workspace, deterministic CI and import boundaries | Pending | — | — |
-| [01B](../01-foundation-and-cloud.md#01b-resolve-a-job-without-side-effects) · Job resolution, cost arithmetic and dry-run payloads | Pending | — | — |
-| [01C](../01-foundation-and-cloud.md#01c-exercise-each-provider-lifecycle) · Provider lifecycle and endpoint readiness | Pending | — | — |
-| [01D](../01-foundation-and-cloud.md#01d-prove-durable-run-state) · Checkpoint recovery and concurrency faults | Pending | — | — |
-| [01E](../01-foundation-and-cloud.md#01e-qualify-images-and-shutdown-behavior) · Image qualification and shutdown proof | Pending | — | — |
-| [01F](../01-foundation-and-cloud.md#01f-execute-the-recovery-experiment) · 50-step controls and cross-provider continuity | Pending | — | — |
+| [01A](../01-foundation-and-cloud.md#01a-create-a-reproducible-cpu-checkout) · CPU workspace, deterministic CI and import boundaries | Complete locally. Hosted CI has not run | `uv run pytest -n auto`, `uv run ruff check .`, exit 0 | [cpu.md](../../docs/results/m0/cpu.md). The workflow needs a GitHub remote |
+| [01B](../01-foundation-and-cloud.md#01b-resolve-a-job-without-side-effects) · Job resolution, cost arithmetic and dry-run payloads | Complete | `uv run pytest tests/cloud/test_spec.py tests/cloud/test_resolve.py tests/cloud/test_ledger.py`, exit 0 | Every input variation in the table, the 85-minute deadline, and eight launches competing for three slots in threads and processes |
+| [01C](../01-foundation-and-cloud.md#01c-exercise-each-provider-lifecycle) · Provider lifecycle and endpoint readiness | Complete against fakes. No live request to allocate anything | `uv run pytest tests/cloud/test_provider_contract.py tests/cloud/test_runpod.py tests/cloud/test_modal.py`, exit 0 | `tests/cloud/snapshots/`. Modal functions are built by the real SDK in separate interpreters |
+| [01D](../01-foundation-and-cloud.md#01d-prove-durable-run-state) · Checkpoint recovery and concurrency faults | Complete on a local store and a fake Hub. No live Hub commit | `uv run pytest tests/train`, exit 0 in both environments | Also a real Hugging Face Trainer interrupted in mid-accumulation, in the parity environment |
+| [01E](../01-foundation-and-cloud.md#01e-qualify-images-and-shutdown-behavior) · Image qualification and shutdown proof | Partial. Shutdown is proven with local processes. IMAGES_RESULT | `uv run pytest tests/cloud/test_entrypoint.py`, exit 0 | IMAGES_PROOF |
+| [01F](../01-foundation-and-cloud.md#01f-execute-the-recovery-experiment) · 50-step controls and cross-provider continuity | Not run. Rehearsed locally | `uv run pytest tests/cloud/test_resume_trace.py`, exit 0, live check skipped | [Local rehearsal](../../docs/results/m0/resume-local-rehearsal.json): 20 of 20 errors are 0.0 against both controls. This says nothing about RunPod or Modal |
 
 ## Artifacts for the next session
 
@@ -44,31 +44,46 @@ The third column contains proposed locations. Fill the last column with the actu
 
 | Item | Record these details | Planned location | Actual evidence |
 | --- | --- | --- | --- |
-| CPU and CI | Python, uv, lock digest, sync command, suite URL, timings, skipped tests | `docs/results/m0/cpu.md` | — |
-| Images | Train and serve digests, platform, registry pull and probe results | `docs/results/m0/images.json` | — |
-| Provider contract | Payload fixture paths, active defaults and dry-run command per provider | `tests/cloud/snapshots/` | — |
-| Recovery | Control IDs, interrupted run ID, checkpoint revision, 20 errors and worst step | `docs/results/m0/resume.json` | — |
-| Persistent state | Private model and data repo IDs, branch convention, cache policy and secret names only | `configs/cloud.yaml` | — |
-| Spending | Observed rates, billable seconds, monthly balance and remote terminal states | `docs/results/compute.csv` | — |
+| CPU and CI | Python, uv, lock digest, sync command, suite URL, timings, skipped tests | `docs/results/m0/cpu.md` | Present |
+| Images | Train and serve digests, platform, registry pull and probe results | `docs/results/m0/images.json` | IMAGES_FILE |
+| Provider contract | Payload fixture paths, active defaults and dry-run command per provider | `tests/cloud/snapshots/` | Six files, batch and serve for each provider. `uv run temper-cloud run configs/jobs/smoke.yaml --provider runpod --dry-run` |
+| Recovery | Control IDs, interrupted run ID, checkpoint revision, 20 errors and worst step | `docs/results/m0/resume.json` | Absent until 01F runs. Put the four live traces in `docs/results/m0/traces/` and the skipped test will check them |
+| Persistent state | Private model and data repo IDs, branch convention, cache policy and secret names only | `configs/cloud.yaml` | Repository names are null. Branch `run/<run_id>`. Cache at `/cache/hf`. Secrets `HF_TOKEN`, `WANDB_API_KEY`, and `VLLM_API_KEY` for endpoints |
+| Spending | Observed rates, billable seconds, monthly balance and remote terminal states | `docs/results/compute.csv` | Forecast only. Zero billed seconds |
 
 ## Restore and verify
 
 Run `uv lock --check` and `uv run pytest tests/test_workspace.py tests/cloud` from the checkout. Confirm the smoke fixture can restore on CPU before invoking a provider. For an interrupted leg, verify the committed manifest and remote terminal state before submitting the same run ID. Never create a second live copy of the interrupted run.
 
-- Last successful command, working directory and expected output — pending
-- Last durable state, exact restart command and first expected new result — pending
-- Job IDs, provider, status, checkpoints, outstanding charges and cleanup verification — pending
-- Actual GPU hours, other charges, remaining budget and estimate to finish — pending
+- `uv run temper-cloud run configs/jobs/smoke.yaml --provider local` from the repository root ends with `"state": "done"`. `uv run temper-cloud reconcile` then exits 0.
+- No remote state exists. The first new result will be a RunPod control run with 50 trace rows.
+- No provider job was ever created. The only live call was a read-only credential and secret lookup on Modal. No outstanding charges.
+- 0 GPU hours, $0 spent, $150 monthly cap untouched. 01F should take under 1 GPU hour. Its two RunPod legs reserve at most $1.09 each and its two Modal legs at most $2.44 each.
 
 ## Decision for the next session
 
 Sandbox coding can proceed with working CPU imports and the local provider. Real model baselines depend on qualified serving images and endpoint readiness. Production training additionally depends on checkpoint recovery. Distinguish these three permissions to proceed in the disposition.
 
-- Verified outcomes and missed or unmeasured targets — pending
-- Safe work to start now and evidence that supports it — pending
-- Blocked work, failing input or command, likely cause and next diagnostic — pending
-- Deviations from the plan, affected consumers and any required reruns — pending
-- First unfinished step, exact file to open and completion check — pending
+- **Sandbox coding may start.** CPU imports, the fake policy interface (`temper_sandbox.core.records.Policy`, `temper_engine.policy.FakePolicy`) and the local provider work.
+- **Real model baselines may not start.** They need a pushed serving image and a live readiness check.
+- **Production training may not start.** The cross-provider recovery target (error at most 1e-4) is unmeasured.
+- Plan 02 sandbox work. `tests/test_fake_flow.py` and `tests/test_engine_stack.py` pass.
+- 01E registry pulls and GPU probes, and all of 01F. `temper-cloud doctor --provider runpod` and `--provider modal` list exactly what is missing.
+- Unverified assumptions to check on the first live run: the pod-scoped RunPod key may change `stopAt`; `restarts.lastExitCode` carries codes 75 to 79; Modal delivers its eviction signal to the main thread with enough time to save (25 s are assumed); a real checkpoint upload fits in 180 s (`UPLOAD_SECONDS`).
+- RunPod v2 instead of v1. Training uses huggingface-hub 1.33.0, everything uses typer 0.28.0. Adapters take a `SubmissionPlan`. The pod ends by exiting with `stopAt` as a backstop, not by stopping itself.
+- Modal costs $2.44 an hour with CPU and memory, not $1.99, so expect Modal work to cost about 22% more than the source forecast.
+- Not implemented: storage and transfer cost tracking, W&B heartbeats (heartbeats go to `events.jsonl`), the daily schedule for `reconcile`, and RunPod CPU prices for the M7 merge (a launch fails until one is added).
+- 01E. Open `configs/images.json`. It is complete when `temper-cloud doctor` passes on both providers and `docs/results/m0/images.json` holds a GPU probe from each.
+
+## Owner setup
+
+These steps need the owner's accounts. Names must match exactly.
+
+1. **Hugging Face.** Create the private repositories `<namespace>/temper-ckpt` (model) and `<namespace>/temper-data` (dataset), each with an initial commit. Put their names under `hub` in `configs/cloud.yaml`. Create a token that can write to both.
+2. **Image registry.** Run `gh auth refresh -s write:packages`, then log Docker in to `ghcr.io`. Create a separate read-only token for the providers to pull with.
+3. **RunPod.** Create an API key and export it as `RUNPOD_API_KEY`. Add secrets `HF_TOKEN`, `WANDB_API_KEY` and `VLLM_API_KEY`. Add the registry credential and put its ID in `runpod.registry_id`.
+4. **Modal.** Create the secret `temper` with the same three keys, and `temper-registry` with `REGISTRY_USERNAME` and `REGISTRY_PASSWORD`.
+5. **GitHub.** Create a private repository and push, so that the CPU workflow runs.
 
 ## Session history
 
@@ -76,7 +91,7 @@ Append one entry per session. Keep the summary above current and preserve earlie
 
 | Date and owner | Revision | Steps attempted | Outcomes and evidence | Next action |
 | --- | --- | --- | --- | --- |
-| Pending | — | — | — | — |
+| 2026-12-26, Claude Code | See `git log` | 01A–01D, 01E in part, 01F rehearsal | 304+ CPU tests and 55 parity tests pass. IMAGES_HISTORY No provider job, no spend | Owner setup, then push the images |
 
 ## Prompt for a fresh session
 

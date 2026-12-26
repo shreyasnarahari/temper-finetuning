@@ -27,7 +27,10 @@ COPY pyproject.toml uv.lock .python-version ./
 COPY packages packages
 COPY configs configs
 COPY infra/docker/write_image_json.py /opt/temper/
-RUN uv sync --locked --no-default-groups --group train --no-editable
+# Modal requires pip next to python in a registry image. uv environments leave it out.
+RUN uv sync --locked --no-default-groups --group train --no-editable \
+ && uv pip install --python /opt/venv pip==26.3.1 \
+ && python -m pip --version
 
 ARG CODE_SHA
 RUN python /opt/temper/write_image_json.py train "${CODE_SHA}" \
