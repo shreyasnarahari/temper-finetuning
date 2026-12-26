@@ -6,7 +6,7 @@
 
 **Last updated 2026-12-26 (Asia/Kolkata), Claude Code session for shreyasnarahari**
 
-**Next action — the owner completes "Owner setup" below. Then push both images, record their digests in `configs/images.json` and run `temper-cloud doctor` on both providers.**
+**Next action — the owner completes "Owner setup" below. Then push both images (`infra/docker/build.sh train` and `serve`, then `docker push`), record their digests in `configs/images.json` and run `temper-cloud doctor` on both providers.**
 
 This is the working record for this plan. Replace pending fields with observations as work proceeds. Use `IN PROGRESS`, `BLOCKED` or `COMPLETE` for execution status. Record scientific targets separately as met, missed or unmeasured. An unsuccessful experiment can still have a complete reproducible record. A dash means no evidence recorded.
 
@@ -14,7 +14,7 @@ This is the working record for this plan. Replace pending fields with observatio
 
 - Branch `main`, local only, no remote. Implementation is in the commits listed by `git log`. The session ended with a clean tree.
 - The checkout held only `plan/` and `project-plan/`. Two source assumptions were wrong: RunPod REST v1 is retired, and the pinned `typer` and `huggingface-hub` cannot be installed with the training stack.
-- `uv sync --locked`, Python 3.12.16, `uv.lock` SHA-256 `96639e2cbfe4b053597032ba4ea86c05c97bc9fe0c7a81fc9226526479986164`. On this machine set `UV_PROJECT_ENVIRONMENT=$HOME/.cache/temper/venv-cpu` first. No registry digest exists yet.
+- `uv sync --locked`, Python 3.12.16, `uv.lock` SHA-256 `96639e2cbfe4b053597032ba4ea86c05c97bc9fe0c7a81fc9226526479986164`. On this machine set `UV_PROJECT_ENVIRONMENT=$HOME/.cache/temper/venv-cpu` first. The images use Python 3.12.3. No registry digest exists yet.
 - Five packages, `infra/docker/`, `configs/`, `tests/`, CI. Decisions: [0001](../../docs/adr/0001-dependency-groups.md), [0002](../../docs/adr/0002-runpod-rest-v2.md), [0003](../../docs/adr/0003-launch-plans-and-checkpoints.md).
 
 ## Verify inherited inputs
@@ -35,7 +35,7 @@ For every row give the latest result, exact command or test selector, exit statu
 | [01B](../01-foundation-and-cloud.md#01b-resolve-a-job-without-side-effects) · Job resolution, cost arithmetic and dry-run payloads | Complete | `uv run pytest tests/cloud/test_spec.py tests/cloud/test_resolve.py tests/cloud/test_ledger.py`, exit 0 | Every input variation in the table, the 85-minute deadline, and eight launches competing for three slots in threads and processes |
 | [01C](../01-foundation-and-cloud.md#01c-exercise-each-provider-lifecycle) · Provider lifecycle and endpoint readiness | Complete against fakes. No live request to allocate anything | `uv run pytest tests/cloud/test_provider_contract.py tests/cloud/test_runpod.py tests/cloud/test_modal.py`, exit 0 | `tests/cloud/snapshots/`. Modal functions are built by the real SDK in separate interpreters |
 | [01D](../01-foundation-and-cloud.md#01d-prove-durable-run-state) · Checkpoint recovery and concurrency faults | Complete on a local store and a fake Hub. No live Hub commit | `uv run pytest tests/train`, exit 0 in both environments | Also a real Hugging Face Trainer interrupted in mid-accumulation, in the parity environment |
-| [01E](../01-foundation-and-cloud.md#01e-qualify-images-and-shutdown-behavior) · Image qualification and shutdown proof | Partial. Shutdown is proven with local processes. IMAGES_RESULT | `uv run pytest tests/cloud/test_entrypoint.py`, exit 0 | IMAGES_PROOF |
+| [01E](../01-foundation-and-cloud.md#01e-qualify-images-and-shutdown-behavior) · Image qualification and shutdown proof | Partial. Shutdown is proven with local processes. Both images build and pass on a local GTX 1650. Nothing is pushed, and no 48 GB card has been tried | `uv run pytest tests/cloud/test_entrypoint.py`, `temper-train probe` and `infra/docker/check_serving.py` in the images, all exit 0 | [images.json](../../docs/results/m0/images.json). GPU probing found missing gcc and `Python.h`, which Triton needs. Both are fixed |
 | [01F](../01-foundation-and-cloud.md#01f-execute-the-recovery-experiment) · 50-step controls and cross-provider continuity | Not run. Rehearsed locally | `uv run pytest tests/cloud/test_resume_trace.py`, exit 0, live check skipped | [Local rehearsal](../../docs/results/m0/resume-local-rehearsal.json): 20 of 20 errors are 0.0 against both controls. This says nothing about RunPod or Modal |
 
 ## Artifacts for the next session
@@ -45,7 +45,7 @@ The third column contains proposed locations. Fill the last column with the actu
 | Item | Record these details | Planned location | Actual evidence |
 | --- | --- | --- | --- |
 | CPU and CI | Python, uv, lock digest, sync command, suite URL, timings, skipped tests | `docs/results/m0/cpu.md` | Present |
-| Images | Train and serve digests, platform, registry pull and probe results | `docs/results/m0/images.json` | IMAGES_FILE |
+| Images | Train and serve digests, platform, registry pull and probe results | `docs/results/m0/images.json` | Present for local builds of `791fd4c`. Registry digests are null |
 | Provider contract | Payload fixture paths, active defaults and dry-run command per provider | `tests/cloud/snapshots/` | Six files, batch and serve for each provider. `uv run temper-cloud run configs/jobs/smoke.yaml --provider runpod --dry-run` |
 | Recovery | Control IDs, interrupted run ID, checkpoint revision, 20 errors and worst step | `docs/results/m0/resume.json` | Absent until 01F runs. Put the four live traces in `docs/results/m0/traces/` and the skipped test will check them |
 | Persistent state | Private model and data repo IDs, branch convention, cache policy and secret names only | `configs/cloud.yaml` | Repository names are null. Branch `run/<run_id>`. Cache at `/cache/hf`. Secrets `HF_TOKEN`, `WANDB_API_KEY`, and `VLLM_API_KEY` for endpoints |
@@ -69,6 +69,7 @@ Sandbox coding can proceed with working CPU imports and the local provider. Real
 - **Production training may not start.** The cross-provider recovery target (error at most 1e-4) is unmeasured.
 - Plan 02 sandbox work. `tests/test_fake_flow.py` and `tests/test_engine_stack.py` pass.
 - 01E registry pulls and GPU probes, and all of 01F. `temper-cloud doctor --provider runpod` and `--provider modal` list exactly what is missing.
+- Local GPU recovery on updates 31–50: CUDA resumed on CUDA differs by 0.0, CPU resumed on CUDA by at most 1.8e-07.
 - Unverified assumptions to check on the first live run: the pod-scoped RunPod key may change `stopAt`; `restarts.lastExitCode` carries codes 75 to 79; Modal delivers its eviction signal to the main thread with enough time to save (25 s are assumed); a real checkpoint upload fits in 180 s (`UPLOAD_SECONDS`).
 - RunPod v2 instead of v1. Training uses huggingface-hub 1.33.0, everything uses typer 0.28.0. Adapters take a `SubmissionPlan`. The pod ends by exiting with `stopAt` as a backstop, not by stopping itself.
 - Modal costs $2.44 an hour with CPU and memory, not $1.99, so expect Modal work to cost about 22% more than the source forecast.
@@ -91,7 +92,7 @@ Append one entry per session. Keep the summary above current and preserve earlie
 
 | Date and owner | Revision | Steps attempted | Outcomes and evidence | Next action |
 | --- | --- | --- | --- | --- |
-| 2026-12-26, Claude Code | See `git log` | 01A–01D, 01E in part, 01F rehearsal | 304+ CPU tests and 55 parity tests pass. IMAGES_HISTORY No provider job, no spend | Owner setup, then push the images |
+| 2026-12-26, Claude Code | See `git log` | 01A–01D, 01E in part, 01F rehearsal | 308 CPU tests and 55 parity tests pass. Both images pass on a local GPU. No provider job, no spend | Owner setup, then push the images |
 
 ## Prompt for a fresh session
 

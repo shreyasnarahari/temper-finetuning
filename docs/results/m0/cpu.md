@@ -1,13 +1,13 @@
 # M0 · CPU checkout and offline suite
 
-Local run on 2026-12-26 at commit `df15e8d` (WSL2, 8 cores). No hosted CI run exists yet, because the
+Local run on 2026-12-26 at commit `791fd4c` (WSL2, 8 cores). No hosted CI run exists yet, because the
 repository has no GitHub remote. `.github/workflows/cpu.yml` runs the same commands.
 
 | Item | Value |
 | --- | --- |
 | Python | 3.12.16 |
 | uv | 0.14.0 |
-| `uv.lock` SHA-256 | `3a268ab17bdde825f0a4fa26dd1b8b7cc5068a1d8fd494f61a2c59721eabb1b2` |
+| `uv.lock` SHA-256 | `96639e2cbfe4b053597032ba4ea86c05c97bc9fe0c7a81fc9226526479986164` |
 | CPU environment | `uv sync --locked` (torch 2.14.0+cpu, huggingface-hub 2.7.0) |
 | Parity environment | `uv sync --locked --no-default-groups --group dev --group parity` (huggingface-hub 1.33.0) |
 
@@ -15,12 +15,12 @@ repository has no GitHub remote. `.github/workflows/cpu.yml` runs the same comma
 | --- | --- | ---: |
 | `uv lock --check` | current | 0 |
 | `uv run ruff check .` | clean | 0 |
-| `uv run ruff format --check .` | 77 files | 0 |
-| `uv run pytest`, CPU environment | 302 passed, 2 skipped | 0 |
+| `uv run ruff format --check .` | 80 files | 0 |
+| `uv run pytest`, CPU environment | 308 passed, 2 skipped | 0 |
 | `pytest tests/train`, parity environment | 55 passed, 0 skipped | 0 |
-| Each member installed alone with `uv run --isolated --package` | 5 of 5 import, with only their declared members | 0 |
+| Each member installed alone with `uv run --isolated --package` | 5 of 5 import, with only their declared members. Checked at `3d01ee7`; the members' dependencies have not changed since | 0 |
 
-The CPU suite was run as three parallel parts (203 + 2 + 97). The parts cover every test once.
+The CPU suite was run as three parallel parts (207 + 2 + 99). The parts cover every test once.
 
 ## Skipped tests
 

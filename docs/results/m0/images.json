@@ -1,0 +1,102 @@
+{
+  "scope": "Built and probed on one local machine. Not pushed, and not run on RunPod or Modal. The IDs are local image IDs, not registry digests.",
+  "date": "2026-12-26",
+  "code_sha": "791fd4c2244f41a46fbcd34b8e9a1633431c2f12",
+  "lock_sha256": "96639e2cbfe4b053597032ba4ea86c05c97bc9fe0c7a81fc9226526479986164",
+  "base_image": "nvidia/cuda:13.0.3-base-ubuntu24.04@sha256:7c7413a56200486f71f181cad9310f6fd31b6bb21816ade15fc9c1e1e927a5c1",
+  "python": "3.12.3",
+  "train": {
+    "local_image_id": "sha256:cb0963b445620187187bd7be2ae4fdeab38b6fb30b3c62f67578e635749283a8",
+    "bytes": 3641112013,
+    "registry_digest": null,
+    "locked_packages": 115,
+    "probe_cpu": {
+      "checks": {
+        "adapter_round_trip": true,
+        "generated_tokens": 8,
+        "tensor_product": true
+      },
+      "cuda_runtime": "13.0",
+      "device": "cpu",
+      "passed": true,
+      "versions": {
+        "accelerate": "1.16.0",
+        "bitsandbytes": "0.51.0",
+        "datasets": "4.8.5",
+        "huggingface-hub": "1.33.0",
+        "peft": "0.22.0",
+        "torch": "2.14.0",
+        "transformers": "5.18.0",
+        "trl": "1.19.0",
+        "unsloth": "2026.12.8",
+        "unsloth-zoo": "2026.12.6",
+        "wandb": "0.31.3"
+      }
+    },
+    "probe_local_gpu": {
+      "checks": {
+        "adapter_round_trip": true,
+        "generated_tokens": 8,
+        "tensor_product": true
+      },
+      "cuda_runtime": "13.0",
+      "device": "cuda",
+      "gpu": "NVIDIA GeForce GTX 1650",
+      "passed": true,
+      "peak_memory_bytes": 17176064,
+      "versions": {
+        "accelerate": "1.16.0",
+        "bitsandbytes": "0.51.0",
+        "datasets": "4.8.5",
+        "huggingface-hub": "1.33.0",
+        "peft": "0.22.0",
+        "torch": "2.14.0",
+        "transformers": "5.18.0",
+        "trl": "1.19.0",
+        "unsloth": "2026.12.8",
+        "unsloth-zoo": "2026.12.6",
+        "wandb": "0.31.3"
+      }
+    }
+  },
+  "serve": {
+    "local_image_id": "sha256:1c94779191d187b0159ea91a5799003c74a88155bb06013e4a7f914fd9080992",
+    "bytes": 4476828416,
+    "registry_digest": null,
+    "check_local_gpu": {
+      "ready_seconds": 58.4,
+      "status_without_key": 401,
+      "generated_tokens": 8,
+      "activity": {
+        "before": [
+          false,
+          0.0
+        ],
+        "after_probes": [
+          false,
+          0.0
+        ],
+        "after_request": [
+          false,
+          1.0
+        ]
+      },
+      "passed": true
+    }
+  },
+  "local_gpu_recovery": {
+    "image_commit": "73687ba",
+    "gpu": "NVIDIA GeForce GTX 1650",
+    "updates": "31-50",
+    "cuda_resumed_on_cuda_max_error": 0.0,
+    "cpu_resumed_on_cuda_max_error": 1.7881393432617188e-07,
+    "tolerance": 0.0001
+  },
+  "still_open": [
+    "registry push and digests",
+    "private pulls from RunPod and Modal",
+    "a probe on a 48 GB card",
+    "cache miss and hit timing",
+    "teardown after a failed pull"
+  ]
+}

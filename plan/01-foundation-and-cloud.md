@@ -56,7 +56,7 @@ M3 arithmetic and CPU fixtures can run alongside M2. Schedule GPU work serially 
 ### Lock and image qualification
 
 - [x] Transcribe the source's pinned versions table in full into the appropriate groups. Start with torch 2.14.0, Transformers 5.18.0, Unsloth 2026.12.8, zoo 2026.12.6, TRL 1.19.0, PEFT 0.22.0, datasets 4.8.5 and vLLM 0.36.0. Check LangGraph 1.3.3 and SQLite checkpoint 3.2.0 together. Use W&B for the planned logging tables. Treat every version as a candidate until resolved and imported on the target platform.
-- [ ] Resolve and freeze the dependency graph. If a wheel or combination is unavailable, capture the solver error, isolate the smallest conflicting group and test a compatible substitution in a clean environment. Record the actual pins and rerun compatibility probes. Never upgrade automatically during a run.
+- [x] Resolve and freeze the dependency graph. If a wheel or combination is unavailable, capture the solver error, isolate the smallest conflicting group and test a compatible substitution in a clean environment. Record the actual pins and rerun compatibility probes. Never upgrade automatically during a run.
 - [ ] Build `train.Dockerfile` and `serve.Dockerfile` from CUDA bases compatible with the resolved torch wheel. Install from the lock, include the workspace code and cloud entrypoint, and assert the selected groups import. Test a tensor operation, adapter save/load and a small generation on the target GPU. Capture CUDA, driver, package inventory and peak memory.
 - [ ] Push qualified images to a private registry tagged by Git SHA. Save digests and lock hash in `configs/cloud.yaml` or an immutable referenced manifest. Resolve image names to digests at submission. Confirm both providers can pull them.
 
