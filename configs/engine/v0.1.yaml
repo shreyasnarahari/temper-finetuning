@@ -1,0 +1,43 @@
+# The production campaign. Any change below, except the operational lines, starts a new campaign.
+campaign: temper-v0.1
+version: v0.1
+split: train
+license: unlicensed-internal
+seed: 3407
+proposal_batch_size: 16
+sample_temperatures: [0.3, 0.7, 1.0]
+top_p: 0.95
+top_k: 64
+max_tokens_per_turn: 1024
+max_model_len: 16384
+rollout_deadline_seconds: 120
+target_verified: 6000
+quotas:
+  minimum: { no_call: 0.15, clarify: 0.10, parallel: 0.15, three_calls: 0.30, error_recovery: 0.10 }
+  template_share: 0.02
+audit_every: 500
+audit_sample: 20
+routing: { below: 0.30, after_scored: 30 }
+teacher:
+  served_name: teacher-gemma4-26b-fp8
+  model: google/gemma-4-26B-A4B-it
+  revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+  weights_sha256: 8e97f4aedc55826956a92687793e2cdfcc5e5327d9e910be8faf150904d6c5b3
+  family: gemma4
+  precision: fp8
+  serve_job: configs/jobs/teacher.yaml
+fallback:
+  served_name: teacher-gemma4-31b-fp8
+  model: google/gemma-4-31B-it
+  revision: 842da3794eaa0b77d5f08bae87a17459d91ff475
+  weights_sha256: 46dcb3dd1349e2076c8961e95f75111d2459f5b82755072f2566f1e872d1b952
+  family: gemma4
+  precision: fp8
+  serve_job: configs/jobs/teacher_fallback.yaml
+evaluation: configs/eval/suites.yaml
+require_frozen_evaluation: true
+# Operational: these never change which rows are produced.
+max_in_flight: 64
+infrastructure_retries: 1
+backup_interval_seconds: 600
+limits: { max_attempts: 40000, max_output_tokens: 24000000, stale_batches: 20 }

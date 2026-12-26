@@ -1,0 +1,34 @@
+# Public training data. Files are pinned by checksum and named below the --raw directory.
+version: imports-v1
+seed: 3407
+evaluation: configs/eval/suites.yaml
+curve_rows: 1000 # fixed When2Call rows for the M3 comparison
+when2call_train_sft:
+  cap: 3000
+  files:
+    when2call/when2call_train_sft.jsonl: 3eb20258557513579995ff55c09fcc33fabf2cd2004dea49dc3a0ba9880e631c
+when2call_train_pref:
+  cap: 3000
+  files:
+    when2call/when2call_train_pref.jsonl: d90637f108fabf1b097493c5818c3692e1d73140259d2f8e490536255e765bc4
+# Ten of the 87 allowed files, evenly spaced because the source orders its files by subset.
+toucan:
+  cap: 6000
+  files:
+    toucan/Kimi-K2/train-00000-of-00040.parquet: f5204ef699c468ebba526db58f38d37253c471a6b8f6591866613d9bbf3af332
+    toucan/Kimi-K2/train-00010-of-00040.parquet: f1835d4335be649f172708cfd5377bab656630b4f499e3e6ad3264c193666ebe
+    toucan/Kimi-K2/train-00020-of-00040.parquet: d2690c7ebcc6cfcf6ffa40656e8f8aba60cc4226580fac3b40d1df525212d1f4
+    toucan/Kimi-K2/train-00030-of-00040.parquet: 91cb4507ea084169ecd93764533db7eb5f22a5617ed70f1c05453323fbe55645
+    toucan/Kimi-K2/train-00039-of-00040.parquet: 9441c8233087da361a94c6176ef110f586e3c82980639418eeddb2690d6ee228
+    toucan/OSS/train-00000-of-00047.parquet: 82b638601253f4ae0ad796b5366c1cf0acb144ad6e3171918a90e687eb524b01
+    toucan/OSS/train-00011-of-00047.parquet: 243da5f679f294225c843f7acbeeaade513ddab483e9f2d556339b6df350be73
+    toucan/OSS/train-00023-of-00047.parquet: e4caf5a8472b757b772b4c8ac5d3dfebd51f1b025c2c4c407dd215fbfbcc3937
+    toucan/OSS/train-00034-of-00047.parquet: 7a92602b8f801eb776c617206c03f2a078ca10d1895ddfea654763bd0f929581
+    toucan/OSS/train-00046-of-00047.parquet: 663a5a582d5aa519d2670538cace2b74cb93bfa749911a475e7d7ed6f386e74d
+xlam:
+  cap: 3000
+  excluded: >-
+    The repository is gated and its card limits the release to research. No account has accepted the
+    terms, and the intended use of the trained models is not settled. To include it, accept the terms,
+    download xlam_function_calling_60k.json at revision 26d14ebfe18b1f7b524bd39b404b50af5dc97866 and
+    replace this reason with the pinned file.

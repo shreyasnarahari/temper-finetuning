@@ -1,0 +1,28 @@
+# The whole engine without a model: golden solutions, scripted mistakes and scripted outages.
+campaign: temper-fake
+version: fake
+namespace: fake
+split: train
+license: unlicensed-internal
+seed: 3407
+proposal_batch_size: 16
+sample_temperatures: [0.3, 0.7, 1.0]
+top_p: 0.95
+top_k: 64
+rollout_deadline_seconds: 120
+infrastructure_retries: 1
+target_verified: 100
+quotas:
+  minimum: { no_call: 0.15, clarify: 0.10, parallel: 0.15, three_calls: 0.30, error_recovery: 0.10 }
+  template_share: 0.02
+audit_every: 50
+audit_sample: 5
+reviewer: scripted
+limits: { max_attempts: 3000, max_output_tokens: 1000000, stale_batches: 10 }
+teacher:
+  kind: scripted
+  served_name: scripted-teacher
+  model: temper/scripted
+  revision: v1
+  precision: none
+require_frozen_evaluation: false

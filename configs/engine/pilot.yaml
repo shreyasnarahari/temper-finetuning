@@ -1,0 +1,50 @@
+# First live batch: one must-call, one no-call and one clarify task in each training domain.
+# 15 tasks with 3 samples each. No quotas, so every outcome can be read by hand.
+campaign: temper-pilot
+version: pilot
+namespace: pilot
+split: train
+license: unlicensed-internal
+seed: 3407
+proposal_batch_size: 15
+sample_temperatures: [0.3, 0.7, 1.0]
+top_p: 0.95
+top_k: 64
+max_tokens_per_turn: 1024
+max_model_len: 16384
+rollout_deadline_seconds: 120
+target_verified: 45
+quotas: null
+audit_every: 45
+audit_sample: 20
+tasks:
+  - ops/rollback_one/101
+  - ops/explain_status/102
+  - ops/missing_service/103
+  - triage/assign_urgent/104
+  - triage/summarize_given_ticket/105
+  - triage/missing_owner/106
+  - research/cite_value/107
+  - research/restate_fact/108
+  - research/missing_year/109
+  - incident/diagnose_latency/110
+  - incident/explain_severity/111
+  - incident/missing_incident/112
+  - coding/patch_guard/113
+  - coding/explain_snippet/114
+  - coding/missing_file/115
+teacher:
+  served_name: teacher-gemma4-26b-fp8
+  model: google/gemma-4-26B-A4B-it
+  revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+  weights_sha256: 8e97f4aedc55826956a92687793e2cdfcc5e5327d9e910be8faf150904d6c5b3
+  family: gemma4
+  precision: fp8
+  serve_job: configs/jobs/teacher.yaml
+evaluation: configs/eval/suites.yaml
+# The pilot trains nothing, so it does not have to wait for the frozen suite.
+require_frozen_evaluation: false
+max_in_flight: 64
+infrastructure_retries: 0
+backup_interval_seconds: 600
+limits: { max_attempts: 60, max_output_tokens: 600000, stale_batches: 3 }

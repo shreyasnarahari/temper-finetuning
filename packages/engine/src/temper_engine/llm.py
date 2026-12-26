@@ -2,9 +2,13 @@
 
 The server applies the model's own chat template, but the reply is parsed here. That keeps the raw
 text, and it means that training, evaluation and GRPO all agree on what counts as a valid call.
+
+Durations come from the event loop's monotonic clock. They are logged for tuning and never reach a
+record, an ID or a decision.
 """
 
 import asyncio
+import json
 import os
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
@@ -12,6 +16,7 @@ from typing import Any
 
 import httpx
 from temper_sandbox.core.errors import MalformedReplyError, PolicyTransportError
+from temper_sandbox.core.hashing import canonical_json
 from temper_sandbox.core.records import Message, ToolSpec
 
 from .parsers import Family, parse_reply
@@ -22,6 +27,27 @@ RETRY_STATUS = frozenset({408, 409, 425, 429, 500, 502, 503, 504})
 
 class EndpointError(RuntimeError):
     """The endpoint refused the request for a reason that a retry cannot fix."""
+
+
+class ContextOverflowError(PolicyTransportError):
+    """The conversation no longer fits. Truncating it could remove the tool contract."""
+
+
+@dataclass(frozen=True)
+class RequestLog:
+    """One HTTP attempt. A retried request leaves several of these."""
+
+    outcome: str  # "ok", an HTTP status or the transport error
+    queue_seconds: float
+    total_seconds: float
+    first_token_seconds: float | None = None
+    tokens_in: int = 0
+    tokens_out: int = 0
+    finish_reason: str | None = None
+    request_id: str | None = None
+
+
+Observer = Callable[[RequestLog], None]
 
 
 @dataclass(frozen=True)
@@ -52,6 +78,8 @@ class ChatEndpoint:
     timeout: float = 120.0
     transport: httpx.AsyncBaseTransport | None = None
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep
+    stream: bool = False  # needed to measure the time to the first token
+    context: int | None = None  # tokens for prompt and reply together; None disables the check
     _client: httpx.AsyncClient = field(init=False, repr=False)
     _slots: asyncio.Semaphore = field(init=False, repr=False)
 
@@ -79,33 +107,136 @@ class ChatEndpoint:
     async def __aexit__(self, *error: object) -> None:
         await self._client.aclose()
 
-    async def complete(self, body: dict[str, Any]) -> dict[str, Any]:
+    async def verify(self, expected: str | None = None) -> None:
+        """Stop before the first rollout if the key, the model or its context is wrong."""
+        listing = await self._send("GET", "models")
+        served = {row["id"]: row for row in listing["data"]}
+        name = expected or self.model
+        if name not in served or name != self.model:
+            raise EndpointError(f"the endpoint serves {sorted(served)}, not {name}")
+        limit = served[name].get("max_model_len")
+        if self.context and limit and limit < self.context:
+            raise EndpointError(f"{name} accepts {limit} tokens, the campaign needs {self.context}")
+
+    async def complete(
+        self, body: dict[str, Any], observe: Observer | None = None
+    ) -> dict[str, Any]:
         """Send one request. Repeats it unchanged after transient failures."""
+        if self.stream:
+            body = {**body, "stream": True, "stream_options": {"include_usage": True}}
+        return await self._send("POST", "chat/completions", body, observe)
+
+    async def ensure_fits(self, body: dict[str, Any]) -> None:
+        """Refuse a conversation that would leave no room for the reply."""
+        if self.context is None:
+            return
+        room = self.context - body["max_tokens"]
+        prompt = {key: body[key] for key in ("messages", "tools")}
+        # A token covers at least one byte, and the JSON keys outweigh the template's markers. Only
+        # a prompt that could be too long is worth a request to the tokenizer.
+        if len(canonical_json(prompt).encode("utf-8")) <= room:
+            return
+        options = {k: body[k] for k in ("model", "chat_template_kwargs") if k in body}
+        root = self.base_url.rstrip("/").removesuffix("/v1")
+        counted = await self._send("POST", f"{root}/tokenize", {**options, **prompt})
+        if counted["count"] > room:
+            raise ContextOverflowError(f"the prompt has {counted['count']} tokens, {room} fit")
+
+    async def _send(
+        self,
+        method: str,
+        path: str,
+        body: dict[str, Any] | None = None,
+        observe: Observer | None = None,
+    ) -> dict[str, Any]:
+        clock = asyncio.get_running_loop().time
         failure = "no attempt was made"
         for attempt in range(self.attempts):
             if attempt:
                 await self.sleep(min(30.0, 2.0**attempt))
+            asked = started = clock()
+            first: float | None = None
+            reply: dict[str, Any] = {}
             try:
                 async with self._slots:
-                    response = await self._client.post("chat/completions", json=body)
+                    started = clock()
+                    async with self._client.stream(method, path, json=body) as response:
+                        status = response.status_code
+                        if status == 200 and body and body.get("stream"):
+                            reply, first = await _read_stream(response, clock)
+                        else:
+                            await response.aread()
+                            reply = response.json() if status == 200 else {}
+                failure = "ok" if status == 200 else f"HTTP {status}"
             except httpx.TransportError as error:
-                failure = type(error).__name__
-                continue
-            if response.status_code == 200:
-                return response.json()
-            failure = f"HTTP {response.status_code}"
-            if response.status_code not in RETRY_STATUS:
+                status, failure = 0, type(error).__name__
+            except json.JSONDecodeError:
+                status, failure = 0, "unreadable reply"
+            if observe is not None:
+                usage = reply.get("usage") or {}
+                choices = reply.get("choices") or [{}]
+                observe(
+                    RequestLog(
+                        outcome=failure,
+                        queue_seconds=started - asked,
+                        total_seconds=clock() - started,
+                        first_token_seconds=None if first is None else first - started,
+                        tokens_in=usage.get("prompt_tokens", 0),
+                        tokens_out=usage.get("completion_tokens", 0),
+                        finish_reason=choices[0].get("finish_reason"),
+                        request_id=reply.get("id"),
+                    )
+                )
+            if status == 200:
+                return reply
+            if status and status not in RETRY_STATUS:
                 raise EndpointError(f"{failure}: {response.text[:300]}")
         raise PolicyTransportError(f"{failure} after {self.attempts} attempts")
+
+
+async def _read_stream(
+    response: httpx.Response, clock: Callable[[], float]
+) -> tuple[dict[str, Any], float | None]:
+    """Join server-sent events into the shape of an ordinary reply."""
+    text: list[str] = []
+    finish, usage, identifier, first = None, None, None, None
+    async for line in response.aiter_lines():
+        if not line.startswith("data:"):
+            continue
+        payload = line.removeprefix("data:").strip()
+        if payload == "[DONE]":
+            break
+        event = json.loads(payload)
+        if "error" in event:
+            raise httpx.RemoteProtocolError("the server reported an error in mid-stream")
+        identifier = identifier or event.get("id")
+        usage = event.get("usage") or usage
+        for choice in event.get("choices") or ():
+            piece = (choice.get("delta") or {}).get("content")
+            if piece:
+                first = clock() if first is None else first
+                text.append(piece)
+            finish = choice.get("finish_reason") or finish
+    if finish is None:
+        # A dropped connection must not look like a short answer.
+        raise httpx.RemoteProtocolError("the stream ended without a finish reason")
+    choice = {"message": {"content": "".join(text)}, "finish_reason": finish}
+    return {"id": identifier, "choices": [choice], "usage": usage or {}}, first
 
 
 class ChatPolicy:
     """One episode's view of an endpoint. Create a new one for every attempt."""
 
     def __init__(
-        self, endpoint: ChatEndpoint, family: Family, decoding: Decoding, seed: int = 0
+        self,
+        endpoint: ChatEndpoint,
+        family: Family,
+        decoding: Decoding,
+        seed: int = 0,
+        observe: Observer | None = None,
     ) -> None:
         self._endpoint = endpoint
+        self._observe = observe
         self._family = family
         self._decoding = decoding
         self._seed = seed
@@ -133,7 +264,9 @@ class ChatPolicy:
         return body
 
     async def act(self, messages: list[Message], tools: list[ToolSpec]) -> Message:
-        reply = await self._endpoint.complete(self.request(messages, tools))
+        body = self.request(messages, tools)
+        await self._endpoint.ensure_fits(body)
+        reply = await self._endpoint.complete(body, self._observe)
         choice, usage = reply["choices"][0], reply.get("usage") or {}
         text = choice["message"].get("content") or ""
         self.raw_turns.append(text)

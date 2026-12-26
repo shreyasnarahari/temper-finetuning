@@ -1,4 +1,4 @@
-"""An in-memory Hub model repository.
+"""An in-memory Hub repository.
 
 Every call is bound against the signature of the installed HfApi, so an argument that this
 huggingface-hub release does not accept fails here instead of on a rented GPU.
@@ -33,6 +33,7 @@ class FakeHub:
         self.branches = {"main": "c0"}
         self.tags: dict[str, str] = {}
         self.fail_commits: list[Exception] = []
+        self.private = True
         self._scratch = Path(tempfile.mkdtemp(prefix="fake-hub-"))
 
     def __getattribute__(self, name):
@@ -50,6 +51,9 @@ class FakeHub:
     def _tree(self, revision: str) -> dict[str, bytes]:
         oid = self.branches.get(revision) or self.tags.get(revision) or revision
         return self.commits[oid].tree
+
+    def repo_info(self, repo_id, repo_type):
+        return SimpleNamespace(private=self.private)
 
     def list_repo_refs(self, repo_id, repo_type):
         branches = [SimpleNamespace(name=n, target_commit=c) for n, c in self.branches.items()]

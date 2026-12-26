@@ -145,3 +145,126 @@ def test_thinking_is_not_sent_back():
 
     message = Message(role="assistant", content="hi", thinking="private")
     assert "private" not in json.dumps(wire_messages([message]))
+
+
+# Streaming, budgets and logs, which the data engine switches on
+
+
+def stream(*pieces, finish="stop", usage=(100, 10), done=True):
+    events = [{"id": "r1", "choices": [{"delta": {"content": piece}}]} for piece in pieces]
+    if finish:
+        events.append({"id": "r1", "choices": [{"delta": {}, "finish_reason": finish}]})
+    if usage:
+        counts = {"prompt_tokens": usage[0], "completion_tokens": usage[1]}
+        events.append({"id": "r1", "choices": [], "usage": counts})
+    lines = [f"data: {json.dumps(event)}\n\n" for event in events]
+    return httpx.Response(200, text="".join(lines) + ("data: [DONE]\n\n" if done else ""))
+
+
+def endpoint(server, **options):
+    async def sleep(seconds):
+        pass
+
+    transport = httpx.MockTransport(server)
+    return ChatEndpoint("http://host/v1", "m", "key", transport=transport, sleep=sleep, **options)
+
+
+def streamed(server, **options):
+    ops, logs = load_domain("ops"), []
+
+    async def run():
+        async with endpoint(server, stream=True, **options) as live:
+            policy = ChatPolicy(live, "gemma4", SAMPLED["gemma4"], 7, logs.append)
+            return await run_attempt(ops.task("flag_value", 101, "train"), ops, policy)
+
+    return asyncio.run(run()), logs
+
+
+def test_a_streamed_episode_equals_a_plain_one():
+    call, answer = flag_turns("gemma4")
+    server = Server(stream(call[:9], call[9:]), stream(*answer))
+    envelope, logs = streamed(server)
+    assert envelope.trajectory.verdict.success
+    assert envelope.raw_turns == [call, answer]
+    assert (envelope.trajectory.tokens_in, envelope.trajectory.tokens_out) == (200, 20)
+    sent = json.loads(server.requests[0].content)
+    assert (sent["stream"], sent["stream_options"]) == (True, {"include_usage": True})
+    assert [(log.outcome, log.finish_reason, log.request_id) for log in logs] == [
+        ("ok", "stop", "r1")
+    ] * 2
+    for log in logs:
+        assert 0 <= log.first_token_seconds <= log.total_seconds
+        assert log.queue_seconds >= 0
+
+
+@pytest.mark.parametrize(
+    "broken",
+    [
+        stream("The flag", finish=None, usage=None, done=False),
+        httpx.Response(200, text='data: {"error": {"message": "engine died"}}\n\n'),
+        httpx.Response(200, text="data: {half"),
+        httpx.Response(429),
+    ],
+)
+def test_a_cut_stream_is_sent_again_and_never_scored(broken):
+    call, answer = flag_turns("gemma4")
+    envelope, logs = streamed(Server(broken, stream(call), stream(answer)))
+    assert envelope.trajectory.verdict.success
+    assert [log.outcome == "ok" for log in logs] == [False, True, True]
+
+
+def test_a_long_prompt_is_counted_and_refused():
+    """Only a prompt that might not fit costs a tokenizer request."""
+    call, answer = flag_turns("gemma4")
+    server = Server(stream(call), stream(answer))
+    assert streamed(server, context=100_000)[0].status == "scored"
+
+    server = Server(httpx.Response(200, json={"count": 200}), stream(call))
+    server.replies += [httpx.Response(200, json={"count": 977})]
+    envelope, _ = streamed(server, context=2000)
+    assert [request.url.path for request in server.requests] == [
+        "/tokenize",
+        "/v1/chat/completions",
+        "/tokenize",
+    ]
+    counted = json.loads(server.requests[0].content)
+    assert counted["chat_template_kwargs"] == {"enable_thinking": False}
+    assert counted["tools"] and counted["messages"]
+    assert envelope.status == "incomplete"
+    assert envelope.failure == "ContextOverflowError: the prompt has 977 tokens, 976 fit"
+
+
+@pytest.mark.parametrize(
+    ("reply", "message"),
+    [
+        (httpx.Response(200, json={"data": [{"id": "other"}]}), r"serves \['other'\], not m"),
+        (httpx.Response(200, json={"data": [{"id": "m", "max_model_len": 99}]}), "accepts 99"),
+        (httpx.Response(401, text="no"), "401"),
+    ],
+)
+def test_a_wrong_endpoint_is_refused_before_the_first_rollout(reply, message):
+    async def run():
+        async with endpoint(Server(reply), context=100) as live:
+            await live.verify("m")
+
+    with pytest.raises(EndpointError, match=message):
+        asyncio.run(run())
+
+
+def test_the_shared_limit_bounds_requests_in_flight():
+    active, peak = 0, 0
+
+    async def server(request):
+        nonlocal active, peak
+        active += 1
+        peak = max(peak, active)
+        await asyncio.sleep(0.01)
+        active -= 1
+        return body("ok")
+
+    async def run():
+        async with endpoint(server, concurrency=3) as live:
+            await asyncio.gather(*(live.complete({"max_tokens": 1}) for _ in range(12)))
+
+    asyncio.run(run())
+    assert peak == 3

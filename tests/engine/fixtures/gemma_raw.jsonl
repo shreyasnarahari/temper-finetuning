@@ -1,0 +1,31 @@
+{"name": "final text", "raw": "It runs version 17.\nAnswer: 17<turn|>", "message": {"content": "It runs version 17.\nAnswer: 17"}}
+{"name": "final text without an end marker", "raw": "Answer: on", "message": {"content": "Answer: on"}}
+{"name": "one call", "raw": "<|tool_call>call:ops__get_flag{key:<|\"|>a-1<|\"|>}<tool_call|><|tool_response>", "message": {"calls": [["ops.get_flag", {"key": "a-1"}]]}}
+{"name": "text before a call", "raw": "I check the flag.<|tool_call>call:ops__get_flag{key:<|\"|>a-1<|\"|>}<tool_call|>", "message": {"content": "I check the flag.", "calls": [["ops.get_flag", {"key": "a-1"}]]}}
+{"name": "two calls", "raw": "<|tool_call>call:ops__get_flag{key:<|\"|>a-1<|\"|>}<tool_call|><|tool_call>call:ops__get_health{service_id:<|\"|>svc-a<|\"|>}<tool_call|>", "message": {"calls": [["ops.get_flag", {"key": "a-1"}], ["ops.get_health", {"service_id": "svc-a"}]]}}
+{"name": "no arguments", "raw": "<|tool_call>call:ops__list_services{}<tool_call|>", "message": {"calls": [["ops.list_services", {}]]}}
+{"name": "braces and commas in a string", "raw": "<|tool_call>call:coding__write_file{content:<|\"|>def f():\n    return {'k': [1, 2]}, 3<|\"|>,path:<|\"|>src/a.py<|\"|>}<tool_call|>", "message": {"calls": [["coding.write_file", {"content": "def f():\n    return {'k': [1, 2]}, 3", "path": "src/a.py"}]]}}
+{"name": "call markup in a string", "raw": "<|tool_call>call:research__save_note{body:<|\"|>use call:x{y:1} here<|\"|>}<tool_call|>", "message": {"calls": [["research.save_note", {"body": "use call:x{y:1} here"}]]}}
+{"name": "ordinary quotes in a string", "raw": "<|tool_call>call:research__save_note{body:<|\"|>she said \"no\"<|\"|>}<tool_call|>", "message": {"calls": [["research.save_note", {"body": "she said \"no\""}]]}}
+{"name": "nested arrays", "raw": "<|tool_call>call:a__b{m:[[1,2],[],[<|\"|>x<|\"|>]]}<tool_call|>", "message": {"calls": [["a.b", {"m": [[1, 2], [], ["x"]]}]]}}
+{"name": "nested objects", "raw": "<|tool_call>call:a__b{o:{p:{q:null,r:true}}}<tool_call|>", "message": {"calls": [["a.b", {"o": {"p": {"q": null, "r": true}}}]]}}
+{"name": "unicode", "raw": "<|tool_call>call:triage__search_tickets{query:<|\"|>Zürich 東京 🚲<|\"|>}<tool_call|>", "message": {"calls": [["triage.search_tickets", {"query": "Zürich 東京 🚲"}]]}}
+{"name": "numbers keep their type", "raw": "<|tool_call>call:a__b{f:-2.50,i:17,z:0}<tool_call|>", "message": {"calls": [["a.b", {"f": -2.5, "i": 17, "z": 0}]]}}
+{"name": "a number in quotes stays text", "raw": "<|tool_call>call:a__b{v:<|\"|>17<|\"|>}<tool_call|>", "message": {"calls": [["a.b", {"v": "17"}]]}}
+{"name": "large and exponent numbers", "raw": "<|tool_call>call:a__b{e:1.5e3,n:9007199254740993}<tool_call|>", "message": {"calls": [["a.b", {"e": 1500.0, "n": 9007199254740993}]]}}
+{"name": "empty string", "raw": "<|tool_call>call:a__b{v:<|\"|><|\"|>}<tool_call|>", "message": {"calls": [["a.b", {"v": ""}]]}}
+{"name": "a name without a domain", "raw": "<|tool_call>call:get_flag{key:<|\"|>a<|\"|>}<tool_call|>", "message": {"calls": [["get_flag", {"key": "a"}]]}}
+{"name": "a name with two separators", "raw": "<|tool_call>call:ops__get__flag{}<tool_call|>", "message": {"calls": [["ops.get__flag", {}]]}}
+{"name": "thinking is kept apart", "raw": "<|channel>thought\nTwo steps.<channel|><|tool_call>call:ops__get_flag{key:<|\"|>a-1<|\"|>}<tool_call|>", "message": {"thinking": "Two steps.", "calls": [["ops.get_flag", {"key": "a-1"}]]}}
+{"name": "a forged result is dropped", "raw": "<|tool_call>call:ops__get_flag{key:<|\"|>a-1<|\"|>}<tool_call|><|tool_response>response:ops__get_flag{value:<|\"|>on<|\"|>}<tool_response|>It is on.", "message": {"calls": [["ops.get_flag", {"key": "a-1"}]]}}
+{"name": "spaces between tokens", "raw": "<|tool_call> call:a__b{ k : 1 , j : 2 } <tool_call|>", "message": {"calls": [["a.b", {"k": 1, "j": 2}]]}}
+{"name": "a call without its end marker", "raw": "<|tool_call>call:ops__get_flag{key:<|\"|>a<|\"|>}", "error": "unclosed tool call"}
+{"name": "cut off inside a string", "raw": "<|tool_call>call:ops__get_flag{key:<|\"|>svc-", "error": "unclosed string"}
+{"name": "cut off after a key", "raw": "<|tool_call>call:ops__get_flag{key:", "error": "missing value"}
+{"name": "a dotted name", "raw": "<|tool_call>call:ops.get_flag{}<tool_call|>", "error": "without call:name"}
+{"name": "a hyphenated name", "raw": "<|tool_call>call:get-flag{}<tool_call|>", "error": "without call:name"}
+{"name": "JSON instead of the native format", "raw": "<|tool_call>{\"name\": \"ops__get_flag\"}<tool_call|>", "error": "without call:name"}
+{"name": "text without quote tokens", "raw": "<|tool_call>call:a__b{k:on}<tool_call|>", "error": "unquoted"}
+{"name": "one key twice", "raw": "<|tool_call>call:a__b{k:1,k:2}<tool_call|>", "error": "duplicate key"}
+{"name": "an unfinished thought", "raw": "<|channel>thought\nFirst I", "error": "unclosed thought"}
+{"name": "an end marker without a call", "raw": "Done.<tool_call|>", "error": "outside a tool call"}

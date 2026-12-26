@@ -4040,7 +4040,10 @@ version = "0.1.0"
 source = { editable = "packages/engine" }
 dependencies = [
     { name = "httpx" },
+    { name = "huggingface-hub", version = "1.33.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-6-temper-eval' or extra == 'group-6-temper-export' or extra == 'group-6-temper-parity' or extra == 'group-6-temper-train' or extra == 'group-6-temper-bfcl' and (extra == 'group-6-temper-cpu' or extra == 'group-6-temper-serve') or extra == 'group-6-temper-cpu' and extra == 'group-6-temper-serve' or extra != 'group-6-temper-bfcl' and extra != 'group-6-temper-cpu' and extra != 'group-6-temper-serve'" },
+    { name = "huggingface-hub", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-6-temper-bfcl' or extra == 'group-6-temper-cpu' or extra == 'group-6-temper-serve' or extra == 'group-6-temper-eval' and (extra == 'group-6-temper-export' or extra == 'group-6-temper-parity' or extra == 'group-6-temper-train') or extra == 'group-6-temper-export' and extra == 'group-6-temper-parity' or extra == 'group-6-temper-parity' and extra == 'group-6-temper-train'" },
     { name = "pydantic" },
+    { name = "pyyaml" },
     { name = "temper-sandbox" },
     { name = "typer" },
 ]
@@ -4048,7 +4051,9 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "httpx", specifier = ">=0.28" },
+    { name = "huggingface-hub", specifier = ">=1.33,<3" },
     { name = "pydantic", specifier = "==2.14.4" },
+    { name = "pyyaml", specifier = ">=6" },
     { name = "temper-sandbox", editable = "packages/sandbox" },
     { name = "typer", specifier = ">=0.19,<0.30" },
 ]
@@ -4098,6 +4103,7 @@ dependencies = [
     { name = "huggingface-hub", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-6-temper-bfcl' or extra == 'group-6-temper-cpu' or extra == 'group-6-temper-serve' or extra == 'group-6-temper-eval' and (extra == 'group-6-temper-export' or extra == 'group-6-temper-parity' or extra == 'group-6-temper-train') or extra == 'group-6-temper-export' and extra == 'group-6-temper-parity' or extra == 'group-6-temper-parity' and extra == 'group-6-temper-train'" },
     { name = "pydantic" },
     { name = "safetensors" },
+    { name = "temper-engine" },
     { name = "temper-sandbox" },
     { name = "typer" },
 ]
@@ -4107,6 +4113,7 @@ requires-dist = [
     { name = "huggingface-hub", specifier = ">=1.33,<3" },
     { name = "pydantic", specifier = "==2.14.4" },
     { name = "safetensors", specifier = ">=0.6" },
+    { name = "temper-engine", editable = "packages/engine" },
     { name = "temper-sandbox", editable = "packages/sandbox" },
     { name = "typer", specifier = ">=0.19,<0.30" },
 ]

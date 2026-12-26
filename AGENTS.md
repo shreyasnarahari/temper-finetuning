@@ -17,6 +17,7 @@ uv sync                      # CPU environment
 uv run pytest -n auto        # offline suite
 uv run ruff check . && uv run ruff format --check .
 uv run temper-cloud run configs/jobs/smoke.yaml --provider local
+uv run temper-engine run --config configs/engine/fake.yaml --resume  # the data engine, no model
 ```
 
 On a Windows drive under WSL, keep the environment on the Linux disk:

@@ -39,6 +39,50 @@ def test_fan_out_interrupt_and_resume_from_disk(tmp_path):
     assert sorted(resumed["done"]) == [10, 20, 30, 99]
 
 
+def test_a_reraised_error_loses_its_rollout_on_resume(tmp_path):
+    """Why the engine does not use LangGraph's node error handler.
+
+    If this test fails after an upgrade, the handler may have become safe to use.
+    """
+    import asyncio
+
+    from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
+    from langgraph.errors import NodeError
+
+    broken = [True]
+
+    async def rollout(payload):
+        if payload["task"] == 1 and broken[0]:
+            raise KeyError("a bug")
+        return {"done": [payload["task"]]}
+
+    async def handler(state, error: NodeError):
+        raise error.error
+
+    async def finish(state):
+        return {}
+
+    async def go(name, **options):
+        graph = StateGraph(State)
+        graph.add_node("rollout", rollout, **options)
+        graph.add_node("finish", finish)
+        fan_out = lambda state: [Send("rollout", {"task": task}) for task in state["tasks"]]  # noqa: E731
+        graph.add_conditional_edges(START, fan_out, ["rollout"])
+        graph.add_edge("rollout", "finish")
+        graph.add_edge("finish", END)
+        broken[0] = True
+        async with AsyncSqliteSaver.from_conn_string(str(tmp_path / name)) as saver:
+            compiled = graph.compile(checkpointer=saver)
+            thread = {"configurable": {"thread_id": "t"}}
+            with pytest.raises(KeyError):
+                await compiled.ainvoke({"tasks": [0, 1, 2], "done": []}, thread)
+            broken[0] = False
+            return sorted((await compiled.ainvoke(None, thread))["done"])
+
+    assert asyncio.run(go("plain")) == [0, 1, 2]
+    assert asyncio.run(go("handler", error_handler=handler)) == [0, 2]
+
+
 def test_minhash_recognizes_a_duplicate():
     first, second = MinHash(num_perm=64), MinHash(num_perm=64)
     for sketch in (first, second):

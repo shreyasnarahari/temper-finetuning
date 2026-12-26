@@ -1,0 +1,33 @@
+# The data engine's teacher. The served name must match configs/engine/v0.1.yaml.
+name: teacher
+kind: serve
+image: serve
+command:
+  - "vllm"
+  - "serve"
+  - "google/gemma-4-26B-A4B-it"
+  - "--revision"
+  - "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"
+  - "--tokenizer-revision"
+  - "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"
+  - "--served-model-name"
+  - "teacher-gemma4-26b-fp8"
+  - "--host"
+  - "0.0.0.0"
+  - "--port"
+  - "8000"
+  - "--max-model-len"
+  - "16384"
+  - "--gpu-memory-utilization"
+  - "0.92"
+  - "--max-num-seqs"
+  - "64"
+  - "--enable-prefix-caching"
+  - "--quantization"
+  - "fp8"
+gpu: 48gb-ada
+max_hours: 4
+max_cost_usd: 10
+secrets: ["HF_TOKEN"]
+port: 8000
+idle_minutes: 15

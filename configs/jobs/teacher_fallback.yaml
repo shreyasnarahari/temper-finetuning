@@ -1,0 +1,34 @@
+# Second teacher, only for templates that the first one solves less than 30% of the time.
+# Stop the first server before starting this one.
+name: teacher-fallback
+kind: serve
+image: serve
+command:
+  - "vllm"
+  - "serve"
+  - "google/gemma-4-31B-it"
+  - "--revision"
+  - "842da3794eaa0b77d5f08bae87a17459d91ff475"
+  - "--tokenizer-revision"
+  - "842da3794eaa0b77d5f08bae87a17459d91ff475"
+  - "--served-model-name"
+  - "teacher-gemma4-31b-fp8"
+  - "--host"
+  - "0.0.0.0"
+  - "--port"
+  - "8000"
+  - "--max-model-len"
+  - "16384"
+  - "--gpu-memory-utilization"
+  - "0.92"
+  - "--max-num-seqs"
+  - "64"
+  - "--enable-prefix-caching"
+  - "--quantization"
+  - "fp8"
+gpu: 48gb-ada
+max_hours: 2
+max_cost_usd: 5
+secrets: ["HF_TOKEN"]
+port: 8000
+idle_minutes: 15
