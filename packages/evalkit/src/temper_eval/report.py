@@ -5,6 +5,8 @@ from pathlib import Path
 from statistics import fmean
 from typing import Any
 
+from temper_sandbox.domains import load_domain
+
 from .metrics import (
     IncompleteResultsError,
     Rate,
@@ -77,6 +79,32 @@ def failures(rows: list[AttemptRow]) -> list[dict[str, Any]]:
         for row in rows
         if not row.success
     ]
+
+
+def difficulty(rows: list[AttemptRow]) -> dict[str, Any]:
+    """Pilot success by domain and by template kind, with the templates that everyone would pass."""
+    groups: dict[str, dict[str, list[bool]]] = {"domain": {}, "kind": {}, "template": {}}
+    for row in rows:
+        domain, template, _ = row.task_id.split("/")
+        kind = load_domain(domain).templates[template].kind
+        for group, key in (
+            ("domain", domain),
+            ("kind", kind),
+            ("template", f"{domain}/{template}"),
+        ):
+            groups[group].setdefault(key, []).append(row.success)
+
+    def rates(group: str) -> dict[str, dict[str, int]]:
+        found = sorted(groups[group].items())
+        return {key: {"passed": sum(values), "n": len(values)} for key, values in found}
+
+    return {
+        "n": len(rows),
+        "passed": sum(row.success for row in rows),
+        "by_domain": rates("domain"),
+        "by_kind": rates("kind"),
+        "failed_templates": sorted(k for k, v in groups["template"].items() if not all(v)),
+    }
 
 
 def _percent(value: float | None) -> str:

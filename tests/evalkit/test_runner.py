@@ -11,9 +11,16 @@ from temper_cloud.spec import JobSpec
 from temper_engine.llm import GREEDY, ChatEndpoint
 from temper_eval import cli
 from temper_eval.metrics import IncompleteResultsError
-from temper_eval.report import failures, markdown, scorecard
+from temper_eval.report import difficulty, failures, markdown, scorecard
 from temper_eval.results import ResultStore
-from temper_eval.runner import ModelRun, endpoint_policies, load_matrix, score, store_path
+from temper_eval.runner import (
+    ModelRun,
+    endpoint_policies,
+    load_matrix,
+    pilot,
+    score,
+    store_path,
+)
 from temper_eval.suites import PROTOCOL, load
 from temper_sandbox.core.errors import PolicyTransportError
 from temper_sandbox.core.records import Message
@@ -160,6 +167,33 @@ def test_an_unhelpful_model_scores_zero_through_the_real_client(tmp_path):
 
 def test_the_protocol_and_the_client_agree():
     assert GREEDY.max_tokens == PROTOCOL["max_tokens_per_turn"]
+
+
+def test_the_pilot_probe_covers_every_template_outside_the_suites(tmp_path):
+    wanted = pilot()
+    assert len(wanted) == 120
+    assert {task.split for _, task in wanted.values()} == {"pilot"}
+    assert not {task.task_id for _, task in wanted.values()} & {t.task_id for t in TASKS.values()}
+    by_text = {task.instruction: task for _, task in wanted.values()}
+
+    class Pilot(Oracle):
+        async def act(self, messages, tools):
+            task = by_text[messages[1].content]
+            domain = load_domain(task.domain)
+            if self._script is None:
+                turns = domain.compiled(task.template, task.seed).golden
+                turns = ["?"] if task.template == "rollback_one" else turns
+                self._script = ScriptedPolicy.of(domain, turns)
+            return await self._script.act(messages, tools)
+
+    results = store(tmp_path)
+    progress = play(results, lambda decoding, seed: Pilot(), wanted=wanted)
+    assert progress.missing == ()
+    report = difficulty(results.rows())
+    assert (report["n"], report["passed"]) == (120, 119)
+    assert report["by_domain"]["ops"] == {"passed": 19, "n": 20}
+    assert report["by_kind"]["multi"] == {"passed": 29, "n": 30}
+    assert report["failed_templates"] == ["ops/rollback_one"]
 
 
 # The matrix and its serving jobs

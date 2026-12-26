@@ -39,10 +39,10 @@ Work in `packages/sandbox/src/temper_sandbox/core/`. Use the source's Pydantic f
 | `Trajectory` | Task, messages, verdict, model, source, license, sandbox hash, engine version and token counts | Round-trip through JSON and Parquet without losing nested arguments |
 | `PreferencePair` | Shared prompt plus chosen and rejected continuations, reason, pair and task IDs, source | Add license and parent lineage to storage envelope, reject identical continuations |
 
-- [ ] Implement `rng.py` and `clock.py` with explicit seed and fixed epoch. Derive independent deterministic streams for fixture selection, distracting tools and task text. Avoid process-dependent hashing. Reset the clock, counters, event history and data together.
-- [ ] In `state.py` define JSON-safe snapshots with stable key ordering, normalized timestamps and sorted unordered collections. Hash canonical UTF-8 bytes. Store separate digests for backend state and the sandbox code plus fixtures. Test two clean processes and varying dictionary insertion order.
-- [ ] In `tool.py` and `registry.py` validate tool allowlists before dispatch. Validate arguments strictly. Return compact structured error JSON for unknown field, missing argument, invalid type, nonexistent entity, disallowed tool and precondition failure. Invalid calls must leave business state unchanged. Surface internal programming failures separately.
-- [ ] Track a private event log with before/after hashes, normalized arguments, touched objects, outcome and turn ID. Compare snapshots and history so a write followed by an undo remains visible. The model receives only tool outputs and the exposed schemas.
+- [x] Implement `rng.py` and `clock.py` with explicit seed and fixed epoch. Derive independent deterministic streams for fixture selection, distracting tools and task text. Avoid process-dependent hashing. Reset the clock, counters, event history and data together.
+- [x] In `state.py` define JSON-safe snapshots with stable key ordering, normalized timestamps and sorted unordered collections. Hash canonical UTF-8 bytes. Store separate digests for backend state and the sandbox code plus fixtures. Test two clean processes and varying dictionary insertion order.
+- [x] In `tool.py` and `registry.py` validate tool allowlists before dispatch. Validate arguments strictly. Return compact structured error JSON for unknown field, missing argument, invalid type, nonexistent entity, disallowed tool and precondition failure. Invalid calls must leave business state unchanged. Surface internal programming failures separately.
+- [x] Track a private event log with before/after hashes, normalized arguments, touched objects, outcome and turn ID. Compare snapshots and history so a write followed by an undo remains visible. The model receives only tool outputs and the exposed schemas.
 
 ## 2.2 Implement a complete episode
 
@@ -80,18 +80,18 @@ For each directory in `temper_sandbox/domains/` implement `schemas.py`, `backend
 | `coding` · virtual paths, files, deterministic test predicates | list_files, read_file, search_code, write_file, apply_patch, run_tests, get_diff, list_tests, get_test_result, revert_file | Evaluate hidden fixture predicates and allowed diff. Fail changing test expectations or another file. Never execute generated programs |
 | `pr_review` · hunks, line anchors, CI, verdicts | get_diff, list_changed_files, get_file, get_ci_status, list_comments, comment_line, request_changes, approve, get_review, list_checks | Match verdict, file, changed line and issue. Fail approval with blocking CI. Heldout only |
 
-- [ ] Build at least 20 templates per domain. A starting allocation is 3 single-call, 5 multi-step, 3 parallel, 3 no-call, 2 clarify, 2 recovery and 2 distractor-led. Cross-tag qualifying templates so at least 6 per domain support three or more calls. Include some six-call chains. Keep enough distinct templates per quota to satisfy the 2% cap after excluding `pr_review`.
-- [ ] Parameterize entities, alternative phrasing, ambiguity, distractors and error conditions. Vary facts as well as IDs. Make recovery depend on a reproducible stale or missing object. A clarification must name the missing field. A generic question mark is insufficient.
-- [ ] Give each template a scripted policy, expected checks, one wrong policy per critical check and a replayable example. Determine correctness by outcomes so alternative valid call sequences pass. Store a canonical call only where there is a unique target for argument scoring.
-- [ ] Run Hypothesis over nested argument dictionaries, Unicode, nulls, boundary numbers, wrong domains and missing keys. Test interleaved episodes for state leakage. Time all CPU sandbox tests including goldens, deterministic replay, negative cases and reset checks. Keep runtime below 60 seconds.
+- [x] Build at least 20 templates per domain. A starting allocation is 3 single-call, 5 multi-step, 3 parallel, 3 no-call, 2 clarify, 2 recovery and 2 distractor-led. Cross-tag qualifying templates so at least 6 per domain support three or more calls. Include some six-call chains. Keep enough distinct templates per quota to satisfy the 2% cap after excluding `pr_review`.
+- [x] Parameterize entities, alternative phrasing, ambiguity, distractors and error conditions. Vary facts as well as IDs. Make recovery depend on a reproducible stale or missing object. A clarification must name the missing field. A generic question mark is insufficient.
+- [x] Give each template a scripted policy, expected checks, one wrong policy per critical check and a replayable example. Determine correctness by outcomes so alternative valid call sequences pass. Store a canonical call only where there is a unique target for argument scoring.
+- [x] Run Hypothesis over nested argument dictionaries, Unicode, nulls, boundary numbers, wrong domains and missing keys. Test interleaved episodes for state leakage. Time all CPU sandbox tests including goldens, deterministic replay, negative cases and reset checks. Keep runtime below 60 seconds.
 
 ## 2.4 Prepare and freeze the evaluation suites
 
-- [ ] In `temper_train/data/splits.py` consume a shared sandbox split function. Reserve disjoint seed ranges per split and order candidates by a stable digest of domain, template and seed. Persist the algorithm version, ranges, selected IDs and complete task payloads. Only `pr_review` may enter heldout and it may appear nowhere else.
-- [ ] Construct 100 dev tasks (20 per training domain), 300 test tasks (60 each) and 100 heldout tasks. Stratify by policy, depth, error and parallel behavior. Verify split intersections are empty, check repeated instruction text, and replay every selected golden.
+- [x] In `temper_train/data/splits.py` consume a shared sandbox split function. Reserve disjoint seed ranges per split and order candidates by a stable digest of domain, template and seed. Persist the algorithm version, ranges, selected IDs and complete task payloads. Only `pr_review` may enter heldout and it may appear nowhere else.
+- [x] Construct 100 dev tasks (20 per training domain), 300 test tasks (60 each) and 100 heldout tasks. Stratify by policy, depth, error and parallel behavior. Verify split intersections are empty, check repeated instruction text, and replay every selected golden.
 - [ ] Before freezing, probe difficulty on **separate pilot seeds** with all three bases. Inspect ceiling effects and trivial shortcuts. Add harder tasks before selecting final lists. Commit immutable manifests and hashes in `configs/eval/` and record the sandbox revision. No model selection on test or heldout.
-- [ ] Pin the full When2Call test, BFCL v4 simple, multiple, parallel, irrelevance and multi-turn base subsets, and full IFEval. Save exact source revisions, subset IDs, scorer versions, instructions and expected counts. Give M2 a read-only evaluation instruction index for overlap detection.
-- [ ] Implement minimum real generation support here so M1 baselines can run. Put Gemma and Mistral parsers in `temper_engine/parsers/` and share them with `temper_eval/runner.py`. Capture raw turns, canonical messages and parser errors. Plan 03 extends these fixtures for teacher fan-out.
+- [x] Pin the full When2Call test, BFCL v4 simple, multiple, parallel, irrelevance and multi-turn base subsets, and full IFEval. Save exact source revisions, subset IDs, scorer versions, instructions and expected counts. Give M2 a read-only evaluation instruction index for overlap detection.
+- [x] Implement minimum real generation support here so M1 baselines can run. Put Gemma and Mistral parsers in `temper_engine/parsers/` and share them with `temper_eval/runner.py`. Capture raw turns, canonical messages and parser errors. Plan 03 extends these fixtures for teacher fan-out.
 
 ## 2.5 Make each number reproducible
 
@@ -108,18 +108,18 @@ Build `runner.py`, `metrics.py`, `stats.py`, `bfcl.py`, `ifeval.py` and `report.
 
 Use Gemma temperature 1.0, top_p 0.95 and top_k 64 for reliability, Ministral temperature 0.1. Record three fixed seeds and pair them across stages. Keep greedy decoding separate. Score all three base models before training through `temper-cloud serve`. Use bf16 for E4B and Ministral and FP8 for 31B when required by memory. Keep comparisons on matched serving settings.
 
-- [ ] Align candidate and reference by exact task ID, split, protocol and sandbox version. Reject duplicates, missing IDs and mismatched samples. Reduce repeated attempts to one statistic per task before resampling.
-- [ ] Compute candidate minus reference per task. Resample task indices with replacement 10,000 times using a recorded seed. Report observed mean and 2.5th and 97.5th percentiles in percentage points. Require lower bound strictly above zero for gains. Report inconclusive intervals as such.
-- [ ] Test identical models giving [0, 0], uniform wins giving [100, 100], invariance to row order and a shuffled missing-ID failure. Report n, seeds, dataset tag and suite hash on every table.
+- [x] Align candidate and reference by exact task ID, split, protocol and sandbox version. Reject duplicates, missing IDs and mismatched samples. Reduce repeated attempts to one statistic per task before resampling.
+- [x] Compute candidate minus reference per task. Resample task indices with replacement 10,000 times using a recorded seed. Report observed mean and 2.5th and 97.5th percentiles in percentage points. Require lower bound strictly above zero for gains. Report inconclusive intervals as such.
+- [x] Test identical models giving [0, 0], uniform wins giving [100, 100], invariance to row order and a shuffled missing-ID failure. Report n, seeds, dataset tag and suite hash on every table.
 - [ ] Reserve dev for selection. If a verifier changes, version it, preserve task instances, replay or rerun every affected model and invalidate mixed-version comparisons. Track any new larger suite separately.
 
 ## 2.6 Implementation sequence and fixture catalog
 
 ### 02A. Establish a reusable test harness
 
-- [ ] Create `tests/sandbox/conftest.py` with `domain_factory(name)`, `scripted_policy(turns)`, `replay_fixture(path)` and `assert_unchanged(before, after, allowed_paths)`. Make the policy fail loudly on unexpected extra turns. Recreate the domain for each parameterized example.
-- [ ] Define a fixture envelope containing `task_id`, `fixture_version`, `initial_snapshot_hash`, `assistant_turns`, `expected_tool_results`, `allowed_mutations`, `expected_checks` and `final_snapshot_hash`. Keep the hidden oracle outside policy input. Pin expected values from reviewed fixture data. Regenerating expected outputs during a test would conceal regressions.
-- [ ] Serialize a successful trajectory, a malformed call and a policy timeout. Round-trip each through the storage envelope. Compare typed arguments, null content, thinking separation and call order. Treat a transport timeout as an incomplete attempt needing retry.
+- [x] Create `tests/sandbox/conftest.py` with `domain_factory(name)`, `scripted_policy(turns)`, `replay_fixture(path)` and `assert_unchanged(before, after, allowed_paths)`. Make the policy fail loudly on unexpected extra turns. Recreate the domain for each parameterized example.
+- [x] Define a fixture envelope containing `task_id`, `fixture_version`, `initial_snapshot_hash`, `assistant_turns`, `expected_tool_results`, `allowed_mutations`, `expected_checks` and `final_snapshot_hash`. Keep the hidden oracle outside policy input. Pin expected values from reviewed fixture data. Regenerating expected outputs during a test would conceal regressions.
+- [x] Serialize a successful trajectory, a malformed call and a policy timeout. Round-trip each through the storage envelope. Compare typed arguments, null content, thinking separation and call order. Treat a transport timeout as an incomplete attempt needing retry.
 
 ### 02B. Implement the first end-to-end domain
 
@@ -132,8 +132,8 @@ Use a proposed task `ops/rollback_one/101` as the first fixture. Bind the seed t
 | 3 | `ops.rollback_deploy({"service_id":"svc-checkout","version":17})` | Exactly one permitted version change and an event identifying the target |
 | 4 | Report checkout and version 17 | Four steps, three calls, zero invalid calls, success |
 
-- [ ] Run the six mutations in section 2.2. Add a seventh case that returns a forged tool message with the correct final version. Assert the backend stays on 18 and the trajectory fails. Keep the replay fixture for M2 and M6.
-- [ ] Introduce a recoverable stale deployment reference on a separate fixture. The first call must return the same typed error on every reset. A second valid lookup and corrected mutation may pass. Track error recovery in the trace rather than inferring it from a template name.
+- [x] Run the six mutations in section 2.2. Add a seventh case that returns a forged tool message with the correct final version. Assert the backend stays on 18 and the trajectory fails. Keep the replay fixture for M2 and M6.
+- [x] Introduce a recoverable stale deployment reference on a separate fixture. The first call must return the same typed error on every reset. A second valid lookup and corrected mutation may pass. Track error recovery in the trace rather than inferring it from a template name.
 
 ### 02C. Populate a concrete 120-template backlog
 
@@ -154,9 +154,9 @@ For every ID add an instruction renderer, seed-dependent facts, policy, distract
 
 Generate `docs/results/m1/coverage.json` from the registered implementations, with one record per domain and template. Store number of seeds tested, observed call counts, golden pass rate, failed mutations, unexpected passes, median elapsed time and registered tool names. Test every tool directly and through an episode where applicable. Flag a declared mutation with no permitted state change and a declared read that writes.
 
-- [ ] Add one negative fixture per required verifier check. Derive mutation coverage as the fraction of deliberately incorrect cases rejected for the expected reason. Catch an unrelated crash accidentally counted as a rejection. If a fixture exercises several checks, keep a minimal counterexample for each.
-- [ ] Start the full suite in two separate processes with different `PYTHONHASHSEED` values. Compare sorted business-state hashes and verdicts, excluding elapsed time. Profile the slowest ten tests. Reuse immutable parsed fixtures if necessary while isolating mutable backends.
-- [ ] Keep `pr_review` fixtures accessible to evaluation only. Test a deliberately mislabeled `pr_review/train` record at the sampling, ingestion and manifest validation boundaries as each component becomes available.
+- [x] Add one negative fixture per required verifier check. Derive mutation coverage as the fraction of deliberately incorrect cases rejected for the expected reason. Catch an unrelated crash accidentally counted as a rejection. If a fixture exercises several checks, keep a minimal counterexample for each.
+- [x] Start the full suite in two separate processes with different `PYTHONHASHSEED` values. Compare sorted business-state hashes and verdicts, excluding elapsed time. Profile the slowest ten tests. Reuse immutable parsed fixtures if necessary while isolating mutable backends.
+- [x] Keep `pr_review` fixtures accessible to evaluation only. Test a deliberately mislabeled `pr_review/train` record at the sampling, ingestion and manifest validation boundaries as each component becomes available.
 
 ### 02E. Freeze task identities and reproduce the statistics
 
@@ -179,7 +179,7 @@ uv run temper-eval run --matrix configs/eval/bases.yaml --resume
 uv run temper-eval report --stage base
 ```
 
-- [ ] Save coverage counts, golden and mutation results, timing and hashes in `docs/results/m1/`. Require six domains, ≥60 tools, ≥120 templates, 100% golden passes and all deliberate violations detected.
+- [x] Save coverage counts, golden and mutation results, timing and hashes in `docs/results/m1/`. Require six domains, ≥60 tools, ≥120 templates, 100% golden passes and all deliberate violations detected.
 - [ ] Archive three complete base scorecards and raw result references. Give [Plan 03](03-data-engine-and-dataset.md) the frozen split manifests, evaluation index, replay API and fake policies. Give [Plan 04](04-training-math-and-sft.md) the baseline run IDs.
 
 ## Close the session

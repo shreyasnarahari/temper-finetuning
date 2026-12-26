@@ -12,7 +12,8 @@ from temper_engine.llm import GREEDY, SAMPLED, ChatEndpoint, ChatPolicy, Decodin
 from temper_engine.parsers import PARSER_VERSION, Family
 from temper_sandbox.core.episode import run_attempt
 from temper_sandbox.core.records import Policy, Task
-from temper_sandbox.domains import load_domain
+from temper_sandbox.core.splits import candidate_seeds
+from temper_sandbox.domains import DOMAINS, load_domain
 
 from .results import Key, Mode, ResultStore, expected_keys, summarize
 from .suites import SuiteFile
@@ -81,6 +82,18 @@ def required(suite: SuiteFile, root: Path, names: tuple[str, ...]) -> dict[Key, 
     return found
 
 
+def pilot(per_template: int = 1) -> dict[Key, tuple[str, Task]]:
+    """Greedy attempts on pilot seeds, for judging difficulty before the suites are frozen."""
+    found: dict[Key, tuple[str, Task]] = {}
+    for name in DOMAINS:
+        domain = load_domain(name)
+        for template in sorted(domain.templates):
+            for seed in candidate_seeds(name, template, "pilot")[:per_template]:
+                task = domain.task(template, seed, "pilot")
+                found[task.task_id, "greedy", 0] = ("pilot", task)
+    return found
+
+
 async def score(
     run: ModelRun,
     suite: SuiteFile,
@@ -89,11 +102,13 @@ async def score(
     make_policy: PolicyFactory,
     *,
     suites: tuple[str, ...] = REPORTED,
+    wanted: dict[Key, tuple[str, Task]] | None = None,
     concurrency: int = 64,
     limit: int | None = None,
 ) -> Progress:
     """Run every missing attempt. A transport failure is retried and never counted as wrong."""
-    wanted = required(suite, root, suites)
+    if wanted is None:
+        wanted = required(suite, root, suites)
     done = {row.key for row in store.rows()}
     todo = sorted(wanted.keys() - done)[:limit]
     slots = asyncio.Semaphore(concurrency)
@@ -140,8 +155,9 @@ def endpoint_policies(endpoint: ChatEndpoint, family: Family) -> PolicyFactory:
     return lambda decoding, seed: ChatPolicy(endpoint, family, decoding, seed)
 
 
-def store_path(directory: Path, run: ModelRun, suite: SuiteFile) -> Path:
-    return directory / suite.suite_id / f"{run.run_id}.sqlite"
+def store_path(directory: Path, run: ModelRun, suite: SuiteFile, purpose: str = "") -> Path:
+    suffix = f"-{purpose}" if purpose else ""
+    return directory / suite.suite_id / f"{run.run_id}{suffix}.sqlite"
 
 
 def describe(run: ModelRun, progress: Progress) -> dict[str, Any]:

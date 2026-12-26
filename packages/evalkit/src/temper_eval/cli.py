@@ -3,6 +3,7 @@
 import asyncio
 import json
 from pathlib import Path
+from typing import Any
 
 import typer
 
@@ -75,6 +76,45 @@ def run(
     resume: bool = typer.Option(False, "--resume", help="Continue an existing result file."),
 ) -> None:
     """Score the model behind TEMPER_LLM_BASE_URL."""
+    progress, _ = _score(
+        matrix, config, store, run_id, concurrency, limit, resume, suites=tuple(suites.split(","))
+    )
+    typer.echo(json.dumps(progress))
+    raise typer.Exit(1 if progress["missing"] else 0)
+
+
+@app.command()
+def probe(
+    matrix: Path = MatrixOption,
+    config: Path = SuitesOption,
+    store: Path = StoreOption,
+    run_id: str = typer.Option(..., "--run-id", help="Which row the endpoint is serving."),
+    per_template: int = typer.Option(1, min=1, help="Pilot tasks for each of the 120 templates."),
+    concurrency: int = typer.Option(64, min=1),
+    resume: bool = typer.Option(False, "--resume", help="Continue an existing result file."),
+) -> None:
+    """Measure difficulty on pilot seeds. Do this for every base before freezing the suites."""
+    from .report import difficulty
+    from .runner import pilot
+
+    progress, results = _score(
+        matrix, config, store, run_id, concurrency, None, resume, wanted=pilot(per_template)
+    )
+    typer.echo(json.dumps({**progress, **difficulty(results.rows())}, indent=2))
+    raise typer.Exit(1 if progress["missing"] else 0)
+
+
+def _score(
+    matrix: Path,
+    config: Path,
+    store: Path,
+    run_id: str,
+    concurrency: int,
+    limit: int | None,
+    resume: bool,
+    **scope: Any,
+) -> tuple[dict[str, Any], Any]:
+    """Score the endpoint's model on the given suites or pilot tasks."""
     from temper_engine.llm import ChatEndpoint, EndpointError
 
     from .results import ResultStore
@@ -85,7 +125,7 @@ def run(
     model = next((row for row in load_matrix(matrix) if row.run_id == run_id), None)
     if model is None:
         raise typer.BadParameter(f"{run_id} is not in {matrix}")
-    path = store_path(store, model, suite)
+    path = store_path(store, model, suite, "pilot" if "wanted" in scope else "")
     if path.exists() and not resume:
         raise typer.BadParameter(f"{path} exists; pass --resume to continue it")
     results = ResultStore(path, model.identity(suite))
@@ -95,25 +135,15 @@ def run(
             if endpoint.model != run_id:
                 raise EndpointError(f"the endpoint serves {endpoint.model}, not {run_id}")
             policies = endpoint_policies(endpoint, model.family)
-            names = tuple(suites.split(","))
-            return await score(
-                model,
-                suite,
-                root,
-                results,
-                policies,
-                suites=names,
-                concurrency=concurrency,
-                limit=limit,
-            )
+            options = {"concurrency": concurrency, "limit": limit, **scope}
+            return await score(model, suite, root, results, policies, **options)
 
     try:
         progress = asyncio.run(play())
     except* EndpointError as group:
         typer.echo(f"error: {group.exceptions[0]}", err=True)
         raise typer.Exit(2) from None
-    typer.echo(json.dumps(describe(model, progress)))
-    raise typer.Exit(1 if progress.missing else 0)
+    return describe(model, progress), results
 
 
 @app.command()
