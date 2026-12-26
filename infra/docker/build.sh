@@ -9,6 +9,9 @@ if [ -n "$(git status --porcelain -- pyproject.toml uv.lock packages configs inf
 fi
 sha="$(git rev-parse HEAD)"
 repository="$(python3 -c "import json; print(json.load(open('configs/images.json'))['$group']['repository'])")"
+mkdir -p infra/docker/.requirements
+uv export --locked --quiet --no-default-groups --group "${group}" --no-emit-workspace --no-annotate \
+  --no-header --output-file "infra/docker/.requirements/${group}.txt" > /dev/null
 docker build --file "infra/docker/${group}.Dockerfile" --build-arg "CODE_SHA=${sha}" \
   --tag "${repository}:${sha}" .
 echo "built ${repository}:${sha}"

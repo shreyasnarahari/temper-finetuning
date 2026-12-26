@@ -5,5 +5,6 @@
 !packages/**
 !configs/**
 !infra/docker/write_image_json.py
+!infra/docker/.requirements/*.txt
 **/__pycache__
 **/*.egg-info

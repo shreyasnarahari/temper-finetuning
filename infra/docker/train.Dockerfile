@@ -17,15 +17,13 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
     PATH=/opt/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 WORKDIR /opt/temper/src
 
-# Dependencies change rarely and take gigabytes, so they get their own layer.
-COPY pyproject.toml uv.lock .python-version ./
-COPY packages/sandbox/pyproject.toml packages/sandbox/
-COPY packages/engine/pyproject.toml packages/engine/
-COPY packages/train/pyproject.toml packages/train/
-COPY packages/evalkit/pyproject.toml packages/evalkit/
-COPY packages/cloud/pyproject.toml packages/cloud/
-RUN uv sync --locked --no-default-groups --group train --no-install-workspace
+# The exported list changes only when this group's packages change, so other edits to uv.lock do
+# not download and push these gigabytes again. build.sh writes the file.
+COPY infra/docker/.requirements/train.txt /opt/temper/requirements.txt
+RUN uv venv /opt/venv \
+ && uv pip sync --python /opt/venv --require-hashes /opt/temper/requirements.txt
 
+COPY pyproject.toml uv.lock .python-version ./
 COPY packages packages
 COPY configs configs
 COPY infra/docker/write_image_json.py /opt/temper/
