@@ -23,6 +23,12 @@ COPY infra/docker/.requirements/serve.txt /opt/temper/requirements.txt
 RUN uv venv /opt/venv \
  && uv pip sync --python /opt/venv --require-hashes /opt/temper/requirements.txt
 
+# Triton compiles its CUDA driver shim on first use and fails without a C compiler. Installed after
+# the dependency layer so that a change here does not download it again.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends g++ gcc libc6-dev \
+ && rm -rf /var/lib/apt/lists/*
+
 COPY pyproject.toml uv.lock .python-version ./
 COPY packages packages
 COPY configs configs
