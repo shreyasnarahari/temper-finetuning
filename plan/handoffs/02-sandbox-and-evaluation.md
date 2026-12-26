@@ -14,7 +14,7 @@ This is the working record for this plan. Replace pending fields with observatio
 
 - Branch `main`, local only, no remote. See `git log`. The session ended with a clean tree.
 - Plan 01 handoff read. Its CPU environment, fake policy interface and local provider were used. Real endpoints do not exist yet.
-- `uv sync --locked`, Python 3.12.16, `uv.lock` SHA-256 `c4132775939d2ef29b3390d8e5add503b6bb42fe7c087734ae852b8b827b1227`. External scorers need their own environments: `uv sync --no-default-groups --group eval` and `--group bfcl`. IMAGES_LINE
+- `uv sync --locked`, Python 3.12.16, `uv.lock` SHA-256 `c4132775939d2ef29b3390d8e5add503b6bb42fe7c087734ae852b8b827b1227`. External scorers need their own environments: `uv sync --no-default-groups --group eval` and `--group bfcl`. Images were rebuilt from `8a17a50` and pass their local GPU checks.
 - `temper_sandbox` (core, six domains, `golden`, `coverage`), `temper_engine` (`wire`, `parsers`, `llm`), `temper_eval`, `temper_train/data/splits.py`, `configs/eval/`, three serving jobs. Decisions: [0004](../../docs/adr/0004-sandbox-and-evaluation.md).
 
 ## Verify inherited inputs
@@ -36,7 +36,7 @@ For every row give the latest result, exact command or test selector, exit statu
 | [02C](../02-sandbox-and-evaluation.md#02c-populate-a-concrete-120-template-backlog) · Six domain catalogs and golden policies | Complete | `uv run python -m temper_sandbox.golden check`, exit 0 | 120 recorded episodes in `domains/*/golden.jsonl` |
 | [02D](../02-sandbox-and-evaluation.md#02d-make-coverage-and-isolation-measurable) · Coverage, isolation and CPU timing | Complete | `uv run pytest tests/sandbox`, 261 passed in 18.7 s | [coverage.json](../../docs/results/m1/coverage.json), [summary](../../docs/results/m1/README.md) |
 | [02E](../02-sandbox-and-evaluation.md#02e-freeze-task-identities-and-reproduce-the-statistics) · Frozen task lists and paired metric tests | Task lists built and validated, still provisional. Statistics complete | `uv run temper-eval validate-suites`, `uv run pytest tests/evalkit tests/engine`, exit 0 | Freezing needs the difficulty probe with real bases |
-| [02F](../02-sandbox-and-evaluation.md#02f-prove-baseline-completeness) · Three complete base scorecards | Not run. 0 of 4,800 attempts | `uv run temper-eval report --stage base` exits 1, as it should | Runner proven with scripted models (1,600 attempts) and on a local vLLM server with tiny random models. LIVE_LINE |
+| [02F](../02-sandbox-and-evaluation.md#02f-prove-baseline-completeness) · Three complete base scorecards | Not run. 0 of 4,800 attempts | `uv run temper-eval report --stage base` exits 1, as it should | Runner proven with scripted models (1,600 attempts) and on a local vLLM server with tiny random models. Forced tool-call tokens of both real tokenizers came back intact |
 
 ## Artifacts for the next session
 
@@ -67,10 +67,10 @@ Fake generation needs the replay contract. Real generation needs frozen splits a
 - Met: 6 domains, 60 tools, 120 templates, all goldens pass, suite under 60 s. Unmeasured: every model score, and whether the tasks are hard enough.
 - Plan 03 with fake generation: the replay contract, scripted policies, parsers and split guards are tested. Plan 04 CPU arithmetic is independent of this plan.
 - Freezing the suite and all of 02F. They need `TEMPER_LLM_BASE_URL`, so they wait for the owner setup.
-- Check first with real models: that raw tool-call tokens arrive in the reply for each family, and how often a base answers correctly but in a form that the checks reject. Read 20 failures per base before trusting a score.
+- Check first with real models: how often a base answers correctly but in a form that the checks reject, and whether it ends its calls the way the parsers expect. Read 20 failures per base before trusting a score.
 - **Plan 04 must render training data with `temper_engine.wire`.** Dots in tool names and our call IDs are not accepted by Mistral.
 - Dev and test wording differs from training wording. `pilot` is a fifth split. When2Call is pinned but has no scorer yet. BFCL uses our parsers instead of the server's. Details in ADR 0004.
-- `uv.lock` changed since the images of Plan 01 were built. IMAGES_NOTE
+- `uv.lock` changed, so the images of Plan 01 were replaced. Push the `8a17a50` builds, not the older ones.
 - 02E freeze. Run `uv run temper-eval probe --run-id <base>` for each base, add harder templates if a base is near the ceiling, rebuild, then set `status: frozen` in `configs/eval/suites.yaml`. Done when `validate-suites` prints `(frozen)`.
 
 ## Session history
@@ -79,7 +79,7 @@ Append one entry per session. Keep the summary above current and preserve earlie
 
 | Date and owner | Revision | Steps attempted | Outcomes and evidence | Next action |
 | --- | --- | --- | --- | --- |
-| 2026-12-26, Claude Code | See `git log` | 02A–02E, 02F tooling | 690+ CPU tests pass. Suite provisional. No model scored, no spend | Owner setup, then probe, freeze and score |
+| 2026-12-26, Claude Code | See `git log` | 02A–02E, 02F tooling | 691 CPU tests and 55 parity tests pass. Suite provisional. No model scored, no spend | Owner setup, then probe, freeze and score |
 
 ## Prompt for a fresh session
 

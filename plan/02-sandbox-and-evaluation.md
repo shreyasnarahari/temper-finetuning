@@ -184,6 +184,6 @@ uv run temper-eval report --stage base
 
 ## Close the session
 
-- [ ] Reconcile the six step IDs with the evidence in the [Plan 02 handoff](handoffs/02-sandbox-and-evaluation.md). Write measured outcomes separately from targets. Document failures, skipped checks and changed paths.
+- [x] Reconcile the six step IDs with the evidence in the [Plan 02 handoff](handoffs/02-sandbox-and-evaluation.md). Write measured outcomes separately from targets. Document failures, skipped checks and changed paths.
 - [ ] Fake generation needs the replay contract. Real generation needs frozen splits and the instruction index. Model comparisons need completed, version-matched base scorecards. Report missing suites or changed verifier behavior explicitly.
-- [ ] Save the handoff with the implementation changes. Verify that its reproduction commands and evidence references work from the repository root. End with a link to that document and the next unfinished action.
+- [x] Save the handoff with the implementation changes. Verify that its reproduction commands and evidence references work from the repository root. End with a link to that document and the next unfinished action.

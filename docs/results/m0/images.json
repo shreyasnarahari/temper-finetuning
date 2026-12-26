@@ -1,15 +1,14 @@
 {
   "scope": "Built and probed on one local machine. Not pushed, and not run on RunPod or Modal. The IDs are local image IDs, not registry digests.",
   "date": "2026-12-26",
-  "code_sha": "791fd4c2244f41a46fbcd34b8e9a1633431c2f12",
-  "lock_sha256": "96639e2cbfe4b053597032ba4ea86c05c97bc9fe0c7a81fc9226526479986164",
+  "code_sha": "8a17a50fec3a4deb2f99adb9f6fea3e0ddc695f7",
+  "lock_sha256": "c4132775939d2ef29b3390d8e5add503b6bb42fe7c087734ae852b8b827b1227",
   "base_image": "nvidia/cuda:13.0.3-base-ubuntu24.04@sha256:7c7413a56200486f71f181cad9310f6fd31b6bb21816ade15fc9c1e1e927a5c1",
   "python": "3.12.3",
   "train": {
-    "local_image_id": "sha256:cb0963b445620187187bd7be2ae4fdeab38b6fb30b3c62f67578e635749283a8",
-    "bytes": 3641112013,
+    "local_image_id": "sha256:912140c65aecf7a690bae0068655fb20152eab5104f6b559b8c026a905c139e0",
+    "bytes": 3641726237,
     "registry_digest": null,
-    "locked_packages": 115,
     "probe_cpu": {
       "checks": {
         "adapter_round_trip": true,
@@ -60,11 +59,11 @@
     }
   },
   "serve": {
-    "local_image_id": "sha256:1c94779191d187b0159ea91a5799003c74a88155bb06013e4a7f914fd9080992",
-    "bytes": 4476828416,
+    "local_image_id": "sha256:081e2404eb22e4b0279a9a68b8825419e779f9f64ea9c6cf1ea7b060a329a444",
+    "bytes": 4477420505,
     "registry_digest": null,
     "check_local_gpu": {
-      "ready_seconds": 58.4,
+      "ready_seconds": 61.5,
       "status_without_key": 401,
       "generated_tokens": 8,
       "activity": {

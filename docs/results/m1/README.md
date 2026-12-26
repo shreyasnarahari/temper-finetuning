@@ -22,6 +22,18 @@ about a model.
 | lm-eval 0.4.13, IFEval | 541 | The adapter's score equals lm-eval's own |
 | bfcl-eval 2026.3.23, five categories | 1,240 | With BFCL's reference calls: simple 99.75%, multiple, parallel and irrelevance 100%. Multi-turn ran, but has no positive control |
 
+## Live server check
+
+vLLM 0.36.0 in the serving image, on a local GTX 1650, with tiny random models.
+
+| Family | Template and tokenizer | Result |
+| --- | --- | --- |
+| Gemma 4 | real E4B template; real tokenizer for the token check | 40 of 40 episodes ran without a refused request |
+| Ministral 3 | real tokenizer in `mistral` mode | 40 of 40 episodes ran without a refused request |
+
+Tool-call tokens were forced with `logit_bias`. With `skip_special_tokens: false` both families return
+them in the text. Without it Gemma returns an empty string, so that option must never be dropped.
+
 ## Not measured
 
 No base model has been scored. `baselines.json` does not exist.

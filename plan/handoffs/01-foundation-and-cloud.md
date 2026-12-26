@@ -45,7 +45,7 @@ The third column contains proposed locations. Fill the last column with the actu
 | Item | Record these details | Planned location | Actual evidence |
 | --- | --- | --- | --- |
 | CPU and CI | Python, uv, lock digest, sync command, suite URL, timings, skipped tests | `docs/results/m0/cpu.md` | Present |
-| Images | Train and serve digests, platform, registry pull and probe results | `docs/results/m0/images.json` | Present for local builds of `791fd4c`. Registry digests are null |
+| Images | Train and serve digests, platform, registry pull and probe results | `docs/results/m0/images.json` | Present for local builds of `8a17a50`, rebuilt during Plan 02 because the lock changed. Registry digests are null |
 | Provider contract | Payload fixture paths, active defaults and dry-run command per provider | `tests/cloud/snapshots/` | Six files, batch and serve for each provider. `uv run temper-cloud run configs/jobs/smoke.yaml --provider runpod --dry-run` |
 | Recovery | Control IDs, interrupted run ID, checkpoint revision, 20 errors and worst step | `docs/results/m0/resume.json` | Absent until 01F runs. Put the four live traces in `docs/results/m0/traces/` and the skipped test will check them |
 | Persistent state | Private model and data repo IDs, branch convention, cache policy and secret names only | `configs/cloud.yaml` | Repository names are null. Branch `run/<run_id>`. Cache at `/cache/hf`. Secrets `HF_TOKEN`, `WANDB_API_KEY`, and `VLLM_API_KEY` for endpoints |
@@ -92,6 +92,7 @@ Append one entry per session. Keep the summary above current and preserve earlie
 
 | Date and owner | Revision | Steps attempted | Outcomes and evidence | Next action |
 | --- | --- | --- | --- | --- |
+| 2026-12-26, Claude Code | Same day, during Plan 02 | Image rebuild | `uv.lock` is now `c4132775…`. Both images rebuilt from `8a17a50` and pass on the local GPU | Unchanged |
 | 2026-12-26, Claude Code | See `git log` | 01A–01D, 01E in part, 01F rehearsal | 308 CPU tests and 55 parity tests pass. Both images pass on a local GPU. No provider job, no spend | Owner setup, then push the images |
 
 ## Prompt for a fresh session

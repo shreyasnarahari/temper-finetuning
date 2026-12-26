@@ -40,6 +40,7 @@ families. mistral-common rejects dots in names and IDs that are not nine alphanu
 **Training in M4 must render with the same functions.**
 
 The server returns raw text (`tool_choice: none`, `skip_special_tokens: false`) and Temper parses it.
+Without the second option vLLM strips Gemma's call markers and the reply arrives empty.
 Internal suites, BFCL and later GRPO then agree on what a malformed call is.
 
 ## Suite identity
