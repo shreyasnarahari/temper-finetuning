@@ -1,5 +1,6 @@
 """Shared provider behaviour: errors, reconciliation and endpoint readiness."""
 
+import threading
 import time
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Iterator
@@ -46,6 +47,7 @@ class BaseProvider(ABC):
     name: str
     ready_timeout: float = 1800.0
     ready_interval: float = 5.0
+    poll_interval: float = 10.0
 
     def __init__(
         self,
@@ -129,6 +131,28 @@ class BaseProvider(ABC):
             raise
         return Endpoint(provider=self.name, base_url=url, model=model, handle=handle)
 
+    def watch(self, handle: str, echo: Callable[[str], None]) -> Status:
+        """Follow a job to its end. The provider's status decides when it is over, not the logs."""
+
+        def copy_logs() -> None:
+            try:
+                for line in self.logs(handle, follow=True):
+                    echo(line)
+            except Exception as error:
+                echo(f"log stream ended early ({type(error).__name__}); still watching the job")
+
+        reader: threading.Thread | None = None
+        while True:
+            status = self.describe(handle)
+            if reader is None and status.state != "queued":
+                reader = threading.Thread(target=copy_logs, daemon=True)
+                reader.start()
+            if status.state in TERMINAL:
+                if reader:
+                    reader.join(timeout=10)
+                return status
+            self._sleep(self.poll_interval)
+
     def stop(self, handle: str, *, timeout: float = 120.0) -> None:
         """Stop and confirm a terminal state with the provider."""
         if self.status(handle) in TERMINAL:
@@ -141,7 +165,7 @@ class BaseProvider(ABC):
                 return
             if self._clock() > deadline:
                 raise StopFailedError(f"{handle} is still {status.state}: {status.detail}")
-            self._sleep(2.0)
+            self._sleep(min(2.0, self.poll_interval))
 
 
 __all__ = [

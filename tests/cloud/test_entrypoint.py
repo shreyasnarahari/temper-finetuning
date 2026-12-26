@@ -3,6 +3,7 @@
 import json
 import os
 import signal
+import subprocess
 import sys
 import threading
 import time
@@ -290,6 +291,25 @@ def test_a_retry_cannot_reset_an_exhausted_budget(environment, tmp_path):
     outcome, events = run(values)
     assert (outcome.reason, outcome.exit_code, outcome.child_exit) == ("limit", LIMIT_REACHED, None)
     assert "start" not in [event["event"] for event in events.events]
+
+
+@pytest.mark.parametrize("name", ["SIGTERM", "SIGINT", "SIGUSR1"])
+def test_every_eviction_signal_leads_to_a_save(environment, tmp_path, name):
+    """The real process receives a real signal, as it does when a provider evicts it."""
+    process = subprocess.Popen(
+        [sys.executable, "-m", "temper_cloud.entrypoint"],
+        env=environment(SAVE),
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    lines = []
+    for line in process.stdout:
+        lines.append(line.strip())
+        if lines[-1] == "up":
+            process.send_signal(getattr(signal, name))
+    assert process.wait(timeout=30) == INTERRUPTED
+    assert "saved" in lines
+    assert record(tmp_path)["reason"] == "preempted"
 
 
 def test_records_are_immutable(tmp_path):

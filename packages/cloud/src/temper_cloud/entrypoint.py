@@ -23,6 +23,8 @@ from .supervisor import ActivityProbe, EventLog, Limits, Outcome, Supervisor
 
 IMAGE_FILE = Path("/opt/temper/image.json")
 WATCHED = ("torch", "transformers", "trl", "peft", "unsloth", "vllm", "huggingface-hub")
+# Containers are evicted with SIGTERM or SIGINT. Modal cancels a call with SIGUSR1.
+STOP_SIGNALS = (signal.SIGTERM, signal.SIGINT, signal.SIGUSR1)
 FP8_GPUS = re.compile(r"\b(L40S?|RTX 6000 Ada)\b")
 
 
@@ -202,7 +204,7 @@ def execute(
                 activity=vllm_activity(job["port"]) if job["kind"] == "serve" else None,
             )
             if install_signals:
-                for signum in (signal.SIGTERM, signal.SIGINT):
+                for signum in STOP_SIGNALS:
                     signal.signal(signum, supervisor.handle_signal)
             outcome = supervisor.run()
     except HardwareError as error:

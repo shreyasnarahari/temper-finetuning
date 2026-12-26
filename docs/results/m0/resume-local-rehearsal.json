@@ -1,0 +1,125 @@
+{
+  "scope": "LOCAL REHEARSAL on one CPU. This is not the 01F cross-provider result.",
+  "job": "configs/jobs/smoke.yaml",
+  "tolerance": 0.0001,
+  "environment": {
+    "python": "3.12.16",
+    "torch": "2.14.0+cpu",
+    "huggingface_hub": "2.7.0",
+    "device": "cpu"
+  },
+  "fixture_sha256": "810c0e0c1ec821260126274de3d993b130cb61ef8519ad2118c10d68dfaccc42",
+  "training_identity_sha256": "75c22d91f73eef798e86c2e6314a065bc1a8ac09614241cc3b7e2bb675e93fa4",
+  "legs": {
+    "a": {
+      "attempt": "a20261226-161122-c9d9",
+      "reason": "completed",
+      "exit_code": 0,
+      "first_step": 0,
+      "last_step": 50,
+      "elapsed_seconds": 5.131
+    },
+    "b": {
+      "attempt": "a20261226-161121-0943",
+      "reason": "completed",
+      "exit_code": 0,
+      "first_step": 0,
+      "last_step": 50,
+      "elapsed_seconds": 5.116
+    },
+    "cut": {
+      "attempt": "a20261226-161121-ff91",
+      "reason": "planned_stop",
+      "exit_code": 76,
+      "first_step": 0,
+      "last_step": 30,
+      "elapsed_seconds": 5.122
+    },
+    "res": {
+      "attempt": "a20261226-161128-4bd7",
+      "reason": "completed",
+      "exit_code": 0,
+      "first_step": 30,
+      "last_step": 50,
+      "elapsed_seconds": 4.624
+    }
+  },
+  "updates_missing_or_repeated": 0,
+  "controls_1_to_50": {
+    "first": 1,
+    "last": 50,
+    "tolerance": 0.0001,
+    "worst_step": 1,
+    "max_error": 0.0,
+    "first_divergence": null,
+    "first_input_mismatch": null,
+    "first_lr_mismatch": null,
+    "passed": true
+  },
+  "recovery_vs_control_a": {
+    "first": 31,
+    "last": 50,
+    "tolerance": 0.0001,
+    "errors": {
+      "31": 0.0,
+      "32": 0.0,
+      "33": 0.0,
+      "34": 0.0,
+      "35": 0.0,
+      "36": 0.0,
+      "37": 0.0,
+      "38": 0.0,
+      "39": 0.0,
+      "40": 0.0,
+      "41": 0.0,
+      "42": 0.0,
+      "43": 0.0,
+      "44": 0.0,
+      "45": 0.0,
+      "46": 0.0,
+      "47": 0.0,
+      "48": 0.0,
+      "49": 0.0,
+      "50": 0.0
+    },
+    "worst_step": 31,
+    "max_error": 0.0,
+    "first_divergence": null,
+    "first_input_mismatch": null,
+    "first_lr_mismatch": null,
+    "passed": true
+  },
+  "recovery_vs_control_b": {
+    "first": 31,
+    "last": 50,
+    "tolerance": 0.0001,
+    "errors": {
+      "31": 0.0,
+      "32": 0.0,
+      "33": 0.0,
+      "34": 0.0,
+      "35": 0.0,
+      "36": 0.0,
+      "37": 0.0,
+      "38": 0.0,
+      "39": 0.0,
+      "40": 0.0,
+      "41": 0.0,
+      "42": 0.0,
+      "43": 0.0,
+      "44": 0.0,
+      "45": 0.0,
+      "46": 0.0,
+      "47": 0.0,
+      "48": 0.0,
+      "49": 0.0,
+      "50": 0.0
+    },
+    "worst_step": 31,
+    "max_error": 0.0,
+    "first_divergence": null,
+    "first_input_mismatch": null,
+    "first_lr_mismatch": null,
+    "passed": true
+  }
+}

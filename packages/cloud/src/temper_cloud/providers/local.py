@@ -22,6 +22,7 @@ class LocalProvider(BaseProvider):
     name = "local"
     ready_timeout = 60.0
     ready_interval = 0.2
+    poll_interval = 0.1
 
     def __init__(self, state_dir: Path, **options: Any) -> None:
         super().__init__(**options)

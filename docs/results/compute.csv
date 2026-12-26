@@ -1,0 +1,11 @@
+work,planned_gpu_hours_low,planned_gpu_hours_high,measurement_before_scaling,billed_seconds,remaining_units,units_per_hour,projected_cost_usd
+M0 recovery,1,1,"Seconds to start, save, restore and stop on each provider",0,,,
+M2 generation,3,4,Accepted verified rows per billed hour after all filters,0,,,
+M3 parity runs,1,1,"Two curves over the same 1,000 rows including setup",0,,,
+M4 main runs,11,13,"Seconds per optimizer update at real lengths for 375, 500 and 1,000 updates",0,,,
+M4 ablations,1,2,Seconds per update for each 250-update variant,0,,,
+M5 collection and training,4,5,Time for four episodes per task plus time per retained pair,0,,,
+M6 curriculum and GRPO,10,12,Eight-sample screening time plus seconds per 64-completion update,0,,,
+M7 builds,2,2,Conversion and reload time by model and format,0,,,
+All scored evaluations,5,6,"Completed episodes per second, external benchmark time and model load overhead",0,,,
+Recovery reserve,3,4,Consume only against named failures or measured overruns,0,,,

@@ -129,6 +129,29 @@ def test_a_lost_reply_leaves_one_allocation_and_a_usable_handle(harness, plan):
     assert harness.live() == []
 
 
+def test_watching_outlives_a_broken_log_stream(harness, plan, monkeypatch):
+    handle = harness.provider.submit(plan)
+    states = iter(["queued", "queued", "running", "running", "done"])
+    describe, seen = harness.provider.describe, []
+
+    def advance(handle):
+        harness.move(handle, next(states))
+        return describe(handle)
+
+    def broken_logs(handle, follow=False):
+        seen.append(describe(handle).state)
+        yield "first line"
+        raise httpx.ReadError("stream reset")
+
+    monkeypatch.setattr(harness.provider, "describe", advance)
+    monkeypatch.setattr(harness.provider, "logs", broken_logs)
+    lines = []
+    assert harness.provider.watch(handle, lines.append).state == "done"
+    assert lines[0] == "first line"
+    assert "log stream ended early" in lines[1]
+    assert seen[0] != "queued", "logs are not requested before the job starts"
+
+
 def test_rendering_needs_no_credentials_or_requests(tmp_path, monkeypatch):
     def refuse(*args, **kwargs):
         raise AssertionError("a dry run must not contact a provider")

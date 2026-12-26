@@ -1,5 +1,6 @@
 """temper-cloud: launch, watch, stop and price jobs on any provider."""
 
+import csv
 import json
 import os
 import secrets as randomness
@@ -191,8 +192,11 @@ def run(
         typer.echo(json.dumps({"attempt_id": attempt, "handle": handle, "run_id": plan.job.run_id}))
         if detach:
             return
-        for line in adapter.logs(handle, follow=True):
-            typer.echo(line)
+        try:
+            adapter.watch(handle, typer.echo)
+        except KeyboardInterrupt:
+            typer.echo(f"the job is still running; end it with: temper-cloud stop {attempt}")
+            raise typer.Exit(130) from None
         row = refresh(adapter, ledger, ledger.find(attempt))
         typer.echo(json.dumps({"state": row["state"], "detail": json.loads(row["detail"])}))
     except EXPECTED as error:
@@ -272,6 +276,7 @@ def stop(reference: str = Reference) -> None:
 
 @app.command()
 def cost(
+    csv_path: Path | None = typer.Option(None, "--csv", help="Also write the rows here."),
     since: str | None = typer.Option(None, help="ISO date, for example 2026-12-26."),
     update: bool = typer.Option(False, "--update", help="Ask providers about open attempts first."),
 ) -> None:
@@ -286,6 +291,14 @@ def cost(
             rows = [refresh(_provider(r["provider"], config), ledger, r) for r in rows]
     except EXPECTED as error:
         raise _fail(error) from None
+    if csv_path:
+        columns = [
+            key for key in (rows[0] if rows else {}) if key not in ("training_fields", "detail")
+        ]
+        with open(csv_path, "w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, columns, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(rows)
     table = Table("attempt", "run", "provider", "state", "reserved", "settled")
     for row in rows:
         settled = "-" if row["settled"] is None else format_usd(row["settled"])
