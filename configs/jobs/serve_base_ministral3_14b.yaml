@@ -1,0 +1,37 @@
+name: serve-base-ministral3-14b
+kind: serve
+image: serve
+command:
+  - "vllm"
+  - "serve"
+  - "mistralai/Ministral-3-14B-Instruct-2512-BF16"
+  - "--revision"
+  - "e4cc03482199411cf0051723b3303e2c6a93c8b6"
+  - "--tokenizer-revision"
+  - "e4cc03482199411cf0051723b3303e2c6a93c8b6"
+  - "--served-model-name"
+  - "base-ministral3-14b-bf16"
+  - "--host"
+  - "0.0.0.0"
+  - "--port"
+  - "8000"
+  - "--max-model-len"
+  - "16384"
+  - "--gpu-memory-utilization"
+  - "0.92"
+  - "--max-num-seqs"
+  - "64"
+  - "--dtype"
+  - "bfloat16"
+  - "--tokenizer-mode"
+  - "mistral"
+  - "--config-format"
+  - "mistral"
+  - "--load-format"
+  - "mistral"
+gpu: 48gb-ada
+max_hours: 3
+max_cost_usd: 8
+secrets: ["HF_TOKEN"]
+port: 8000
+idle_minutes: 15

@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Data engine for Temper"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+  "httpx>=0.28",
   "pydantic==2.14.4",
   "temper-sandbox",
   "typer>=0.19,<0.30",

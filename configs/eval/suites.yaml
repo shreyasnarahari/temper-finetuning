@@ -1,0 +1,90 @@
+# Written by temper-eval build-suites. Do not edit.
+suite_id: m1-4c45431820f7
+status: provisional
+split_algorithm: temper-split-v1
+seed_ranges:
+  train:
+  - 0
+  - 999999
+  dev:
+  - 1000000
+  - 1099999
+  test:
+  - 1100000
+  - 1199999
+  heldout:
+  - 1200000
+  - 1299999
+  pilot:
+  - 1300000
+  - 1399999
+sandbox_hash: fa6dcc8d2a7d6b940d7b47783925a3c83e74259d6f7926ff52f8a6ce7b5d1b0d
+protocol:
+  max_steps: 12
+  greedy_attempts: 1
+  sampled_attempts: 3
+  sample_seeds:
+  - 101
+  - 202
+  - 303
+  max_tokens_per_turn: 1024
+suites:
+  dev:
+    path: configs/eval/tasks/dev.jsonl
+    count: 100
+    sha256: f0eedd51a916f1a0a57db4dc868b65d169b8b1ccd62451e8d53bd83932920acd
+    per_domain:
+      coding: 20
+      incident: 20
+      ops: 20
+      research: 20
+      triage: 20
+    per_policy:
+      clarify: 10
+      must_call: 75
+      no_call: 15
+    per_tag:
+      distractor: 10
+      error_recovery: 10
+      multi_step: 34
+      parallel: 30
+  test:
+    path: configs/eval/tasks/test.jsonl
+    count: 300
+    sha256: 4258c09e446b1ffd33b06cb054e77b1f63aa4a3f27b84953703327b8c59b353e
+    per_domain:
+      coding: 60
+      incident: 60
+      ops: 60
+      research: 60
+      triage: 60
+    per_policy:
+      clarify: 30
+      must_call: 225
+      no_call: 45
+    per_tag:
+      distractor: 30
+      error_recovery: 30
+      multi_step: 102
+      parallel: 90
+  heldout:
+    path: configs/eval/tasks/heldout.jsonl
+    count: 100
+    sha256: c3a2b238797ad09f698f0175b77c7821f541892e980e2f7f82eb7fa98842faaf
+    per_domain:
+      pr_review: 100
+    per_policy:
+      clarify: 10
+      must_call: 75
+      no_call: 15
+    per_tag:
+      distractor: 10
+      error_recovery: 10
+      multi_step: 30
+      parallel: 40
+external:
+  path: configs/eval/external.json
+  sha256: cf66a49d860274489df3d85d189e8f1056fb2ce27f65fc6a47eabcc9046c842a
+instruction_index:
+  path: configs/eval/instruction_index.jsonl
+  sha256: 99b280f9301cdcf38641b31862f697b88fb8fadd6b607d6018dcec0b97b809e2

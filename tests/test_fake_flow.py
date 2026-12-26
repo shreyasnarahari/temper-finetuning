@@ -4,7 +4,8 @@ import asyncio
 
 import pytest
 from temper_engine.policy import FakePolicy
-from temper_eval.metrics import paired_difference, success_rate
+from temper_eval.metrics import success_rate
+from temper_eval.stats import paired_bootstrap
 from temper_sandbox.core.clock import FakeClock
 from temper_sandbox.core.hashing import canonical_json
 from temper_sandbox.core.records import Message, ToolCall
@@ -57,15 +58,12 @@ def test_known_vectors_score_correctly():
     candidate, baseline = [True, True, False, True], [True, False, False, False]
     assert success_rate(candidate) == 0.75
     assert success_rate(baseline) == 0.25
-    assert paired_difference(candidate, baseline) == 0.5
+    tasks = [f"t{index}" for index in range(4)]
+    left, right = (dict(zip(tasks, map(float, v), strict=True)) for v in (candidate, baseline))
+    assert paired_bootstrap(left, right).difference == 50
 
 
 @pytest.mark.parametrize("bad", [[], [1, 0]])
 def test_scoring_rejects_bad_vectors(bad):
     with pytest.raises((ValueError, TypeError)):
         success_rate(bad)
-
-
-def test_pairing_requires_equal_lengths():
-    with pytest.raises(ValueError, match="unpaired"):
-        paired_difference([True], [True, False])

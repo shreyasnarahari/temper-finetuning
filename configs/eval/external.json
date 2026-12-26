@@ -1,0 +1,66 @@
+{
+  "when2call": {
+    "source": "huggingface:nvidia/When2Call:test/when2call_test_mcq.jsonl",
+    "revision": "0582f7749df63a96fdc3070932e83e72396ace53",
+    "license": "CC-BY-4.0",
+    "scorer": "multiple choice accuracy",
+    "file_sha256": "8c3694e583eeeb8dbc297e6cd90da70efc68efa4b6adb7227523e828c6b7b14c",
+    "count": 3652,
+    "ids_sha256": "847e2d7ddccd31594aefbdef3568ef0cd79fe406c08921fdf3231cafd3d8030e",
+    "note": "The second test file needs an LLM judge, which this project does not use."
+  },
+  "ifeval": {
+    "source": "huggingface:google/IFEval:ifeval_input_data.jsonl",
+    "revision": "966cd89545d6b6acfd7638bc708b98261ca58e84",
+    "license": "Apache-2.0",
+    "scorer": "lm-eval==0.4.13 task ifeval, prompt_level_strict_acc",
+    "file_sha256": "6a85310ca8ce15eff755aa08a3a4ff931c7e273e7515ebb3c492ea85fd8288f2",
+    "count": 541,
+    "ids_sha256": "45874aab7e499fbb3614697d09eda30682716303bf41ecfc6ea5ea4df153f2a4"
+  },
+  "bfcl_simple_python": {
+    "source": "pypi:bfcl-eval:bfcl_eval/data/BFCL_v4_simple_python.json",
+    "revision": "2026.3.23",
+    "license": "Apache-2.0",
+    "scorer": "bfcl-eval==2026.3.23",
+    "file_sha256": "82dd63ba502eb2520c6b5d1d9a5c4b590e03ff261565175561f6228a367d1991",
+    "count": 400,
+    "ids_sha256": "ba2aa514b140a21072d8e63c919d53ff5fa17bb4086cf8af7ca7f7afe885dac0"
+  },
+  "bfcl_multiple": {
+    "source": "pypi:bfcl-eval:bfcl_eval/data/BFCL_v4_multiple.json",
+    "revision": "2026.3.23",
+    "license": "Apache-2.0",
+    "scorer": "bfcl-eval==2026.3.23",
+    "file_sha256": "aef168155ebd74b7ac2401198b201343bc7d16d7a3d7e0d4e6d8ee82c6969b2a",
+    "count": 200,
+    "ids_sha256": "90028d201288d4216140e06c70ead7bac66ea43c22ee33400273a0f70bfa3625"
+  },
+  "bfcl_parallel": {
+    "source": "pypi:bfcl-eval:bfcl_eval/data/BFCL_v4_parallel.json",
+    "revision": "2026.3.23",
+    "license": "Apache-2.0",
+    "scorer": "bfcl-eval==2026.3.23",
+    "file_sha256": "19f51a82eff42e5d62541aa500115a056eb78f437c2ba1f10415fd7c8e5dda84",
+    "count": 200,
+    "ids_sha256": "6fcd2e7d1892c9f92deae79e49989037fcfbdd56b4ea0f62b63743fbb80c9657"
+  },
+  "bfcl_irrelevance": {
+    "source": "pypi:bfcl-eval:bfcl_eval/data/BFCL_v4_irrelevance.json",
+    "revision": "2026.3.23",
+    "license": "Apache-2.0",
+    "scorer": "bfcl-eval==2026.3.23",
+    "file_sha256": "2b6ed4c2e992cdcf5f1678a701851f944bef7550ee026ed1ddb89efed5be01a6",
+    "count": 240,
+    "ids_sha256": "d1b3f246f4708db839b177af985523c82406a4455efaf259ea9256422f632fda"
+  },
+  "bfcl_multi_turn_base": {
+    "source": "pypi:bfcl-eval:bfcl_eval/data/BFCL_v4_multi_turn_base.json",
+    "revision": "2026.3.23",
+    "license": "Apache-2.0",
+    "scorer": "bfcl-eval==2026.3.23",
+    "file_sha256": "1a21a995d06fd6f20ba55de7bced30ef953ec35e998f502ec2ecf4d66ef1c43a",
+    "count": 200,
+    "ids_sha256": "13ea84dd232c6e4b3f70df37f288200ec6e8ae39bac7650589203032177a91db"
+  }
+}

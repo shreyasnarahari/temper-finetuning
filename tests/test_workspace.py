@@ -63,7 +63,6 @@ def test_help_needs_no_configuration(command, tmp_path):
         ["temper-train", "sft"],
         ["temper-train", "dpo"],
         ["temper-train", "grpo"],
-        ["temper-eval", "run"],
     ],
 )
 def test_planned_commands_never_report_success(command, tmp_path):

@@ -1,0 +1,27 @@
+# The three base models, scored before any training. run_id is also the served model name.
+runs:
+  - run_id: base-gemma4-31b-fp8
+    stage: base
+    model: google/gemma-4-31B-it
+    revision: 842da3794eaa0b77d5f08bae87a17459d91ff475
+    tokenizer_revision: 842da3794eaa0b77d5f08bae87a17459d91ff475
+    family: gemma4
+    precision: fp8
+    serve_job: configs/jobs/serve_base_gemma4_31b.yaml
+  - run_id: base-ministral3-14b-bf16
+    stage: base
+    # The main Ministral repository ships FP8 weights. This one holds the bf16 weights.
+    model: mistralai/Ministral-3-14B-Instruct-2512-BF16
+    revision: e4cc03482199411cf0051723b3303e2c6a93c8b6
+    tokenizer_revision: e4cc03482199411cf0051723b3303e2c6a93c8b6
+    family: ministral3
+    precision: bf16
+    serve_job: configs/jobs/serve_base_ministral3_14b.yaml
+  - run_id: base-gemma4-e4b-bf16
+    stage: base
+    model: google/gemma-4-E4B-it
+    revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+    tokenizer_revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+    family: gemma4
+    precision: bf16
+    serve_job: configs/jobs/serve_base_gemma4_e4b.yaml

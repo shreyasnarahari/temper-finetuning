@@ -1,0 +1,31 @@
+name: serve-base-gemma4-31b
+kind: serve
+image: serve
+command:
+  - "vllm"
+  - "serve"
+  - "google/gemma-4-31B-it"
+  - "--revision"
+  - "842da3794eaa0b77d5f08bae87a17459d91ff475"
+  - "--tokenizer-revision"
+  - "842da3794eaa0b77d5f08bae87a17459d91ff475"
+  - "--served-model-name"
+  - "base-gemma4-31b-fp8"
+  - "--host"
+  - "0.0.0.0"
+  - "--port"
+  - "8000"
+  - "--max-model-len"
+  - "16384"
+  - "--gpu-memory-utilization"
+  - "0.92"
+  - "--max-num-seqs"
+  - "64"
+  - "--quantization"
+  - "fp8"
+gpu: 48gb-ada
+max_hours: 3
+max_cost_usd: 8
+secrets: ["HF_TOKEN"]
+port: 8000
+idle_minutes: 15

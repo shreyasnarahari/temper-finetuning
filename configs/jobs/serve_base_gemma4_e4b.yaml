@@ -1,0 +1,31 @@
+name: serve-base-gemma4-e4b
+kind: serve
+image: serve
+command:
+  - "vllm"
+  - "serve"
+  - "google/gemma-4-E4B-it"
+  - "--revision"
+  - "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c"
+  - "--tokenizer-revision"
+  - "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c"
+  - "--served-model-name"
+  - "base-gemma4-e4b-bf16"
+  - "--host"
+  - "0.0.0.0"
+  - "--port"
+  - "8000"
+  - "--max-model-len"
+  - "16384"
+  - "--gpu-memory-utilization"
+  - "0.92"
+  - "--max-num-seqs"
+  - "64"
+  - "--dtype"
+  - "bfloat16"
+gpu: 48gb-ada
+max_hours: 3
+max_cost_usd: 8
+secrets: ["HF_TOKEN"]
+port: 8000
+idle_minutes: 15

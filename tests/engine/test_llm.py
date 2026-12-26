@@ -1,0 +1,147 @@
+import asyncio
+import json
+import re
+
+import httpx
+import pytest
+from temper_engine.llm import GREEDY, SAMPLED, ChatEndpoint, ChatPolicy, EndpointError
+from temper_engine.wire import canonical_name, wire_call_id, wire_messages, wire_name, wire_tools
+from temper_sandbox.core.episode import run_attempt
+from temper_sandbox.domains import DOMAINS, load_domain
+
+
+def body(text, finish="stop", tokens=(100, 10)):
+    usage = {"prompt_tokens": tokens[0], "completion_tokens": tokens[1]}
+    choice = {"message": {"content": text}, "finish_reason": finish}
+    return httpx.Response(200, json={"choices": [choice], "usage": usage})
+
+
+class Server:
+    """Replies in order and keeps the requests."""
+
+    def __init__(self, *replies):
+        self.replies = list(replies)
+        self.requests = []
+
+    def __call__(self, request):
+        self.requests.append(request)
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+
+def attempt(server, family="gemma4", decoding=GREEDY, **options):
+    ops = load_domain("ops")
+    task = ops.task("flag_value", 101, "train")
+    waits = []
+
+    async def sleep(seconds):
+        waits.append(seconds)
+
+    async def run():
+        endpoint = ChatEndpoint(
+            "http://host/v1", "m", "key", transport=httpx.MockTransport(server), sleep=sleep
+        )
+        async with endpoint:
+            return await run_attempt(
+                task, ops, ChatPolicy(endpoint, family, decoding, 7), **options
+            )
+
+    return task, asyncio.run(run()), waits
+
+
+def flag_turns(family):
+    ops = load_domain("ops")
+    compiled = ops.compiled("flag_value", 101)
+    key = compiled.golden[0][0].args["key"]
+    calls = {
+        "gemma4": f'<|tool_call>call:ops__get_flag{{key:<|"|>{key}<|"|>}}<tool_call|>',
+        "ministral3": f'[TOOL_CALLS]ops__get_flag[ARGS]{{"key": "{key}"}}',
+    }
+    return calls[family], compiled.golden[1]
+
+
+@pytest.mark.parametrize("family", ["gemma4", "ministral3"])
+def test_an_episode_through_the_endpoint(family):
+    call, answer = flag_turns(family)
+    server = Server(body(call), body(answer))
+    _, envelope, _ = attempt(server, family, SAMPLED[family])
+    assert envelope.trajectory.verdict.success
+    assert envelope.raw_turns == [call, answer]
+    assert (envelope.trajectory.tokens_in, envelope.trajectory.tokens_out) == (200, 20)
+    first, second = (json.loads(request.content) for request in server.requests)
+    assert server.requests[0].url == "http://host/v1/chat/completions"
+    assert server.requests[0].headers["authorization"] == "Bearer key"
+    assert (first["tool_choice"], first["skip_special_tokens"], first["seed"]) == ("none", False, 7)
+    assert [m["role"] for m in second["messages"]] == ["system", "user", "assistant", "tool"]
+    assert second["messages"][3]["tool_call_id"] == second["messages"][2]["tool_calls"][0]["id"]
+    if family == "gemma4":
+        assert (first["temperature"], first["top_p"], first["top_k"]) == (1.0, 0.95, 64)
+        assert first["chat_template_kwargs"] == {"enable_thinking": False}
+    else:
+        assert first["temperature"] == 0.1
+        assert "top_k" not in first
+
+
+def test_transient_failures_repeat_the_same_request():
+    call, answer = flag_turns("gemma4")
+    server = Server(httpx.ReadTimeout("slow"), httpx.Response(503), body(call), body(answer))
+    _, envelope, waits = attempt(server)
+    assert envelope.trajectory.verdict.success
+    assert waits == [2.0, 4.0]
+    assert len({request.content for request in server.requests[:3]}) == 1
+
+
+def test_a_dead_endpoint_leaves_the_attempt_unscored():
+    _, envelope, _ = attempt(Server(*[httpx.ConnectError("refused")] * 4))
+    assert (envelope.status, envelope.trajectory) == ("incomplete", None)
+    assert "ConnectError after 4 attempts" in envelope.failure
+
+
+@pytest.mark.parametrize("status", [400, 401, 404])
+def test_a_refusal_stops_the_run(status):
+    with pytest.raises(EndpointError, match=str(status)):
+        attempt(Server(httpx.Response(status, text="no")))
+
+
+def test_malformed_and_truncated_replies_are_scored_failures():
+    for reply in (body("<|tool_call>call:ops__get_flag{"), body("The flag is", finish="length")):
+        _, envelope, _ = attempt(Server(reply))
+        assert envelope.termination == "malformed_reply"
+        assert not envelope.trajectory.verdict.success
+
+
+def test_the_endpoint_is_configured_by_the_environment():
+    values = {"TEMPER_LLM_BASE_URL": "http://h/v1", "TEMPER_LLM_MODEL": "m", "VLLM_API_KEY": "k"}
+    endpoint = ChatEndpoint.from_environment(values)
+    assert (endpoint.base_url, endpoint.model, endpoint.api_key) == ("http://h/v1", "m", "k")
+    with pytest.raises(EndpointError, match="TEMPER_LLM_MODEL is not set"):
+        ChatEndpoint.from_environment({"TEMPER_LLM_BASE_URL": "x"})
+
+
+# The rules that mistral-common enforces on every request
+
+
+@pytest.mark.parametrize("name", DOMAINS)
+def test_every_tool_name_is_accepted_and_reversible(name):
+    for spec, wired in zip(
+        load_domain(name).tools(), wire_tools(load_domain(name).tools()), strict=True
+    ):
+        assert re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", wired["function"]["name"])
+        assert canonical_name(wire_name(spec.name)) == spec.name
+
+
+def test_call_ids_are_nine_alphanumeric_characters():
+    seen = {wire_call_id(f"call_{step}_{index}") for step in range(1, 13) for index in range(12)}
+    assert len(seen) == 144
+    assert all(re.fullmatch(r"[a-zA-Z0-9]{9}", identifier) for identifier in seen)
+    with pytest.raises(ValueError, match="canonical"):
+        wire_call_id("x")
+
+
+def test_thinking_is_not_sent_back():
+    from temper_sandbox.core.records import Message
+
+    message = Message(role="assistant", content="hi", thinking="private")
+    assert "private" not in json.dumps(wire_messages([message]))

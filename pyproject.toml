@@ -72,11 +72,12 @@ serve = [
 eval = [
   "temper-eval",
   "datasets==4.8.5",
-  "lm-eval==0.4.13",
+  "lm-eval[api,ifeval]==0.4.13",
 ]
 bfcl = [
   "temper-eval",
   "bfcl-eval==2026.3.23",
+  "soundfile>=0.13", # imported by bfcl-eval but not declared by it
 ]
 export = [
   { include-group = "train" },
