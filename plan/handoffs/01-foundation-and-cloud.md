@@ -12,7 +12,7 @@ This is the working record for this plan. Replace pending fields with observatio
 
 ## Checkout and input identity
 
-- Branch `main`, local only, no remote. Implementation is in the commits listed by `git log`. The session ended with a clean tree.
+- Branch `main`. Since 2026-12-27 it is pushed to the public repository [shreyasnarahari/temper-finetuning](https://github.com/shreyasnarahari/temper-finetuning). Implementation is in the commits listed by `git log`. The session ended with a clean tree.
 - The checkout held only `plan/` and `project-plan/`. Two source assumptions were wrong: RunPod REST v1 is retired, and the pinned `typer` and `huggingface-hub` cannot be installed with the training stack.
 - `uv sync --locked`, Python 3.12.16, `uv.lock` SHA-256 `96639e2cbfe4b053597032ba4ea86c05c97bc9fe0c7a81fc9226526479986164`. On this machine set `UV_PROJECT_ENVIRONMENT=$HOME/.cache/temper/venv-cpu` first. The images use Python 3.12.3. No registry digest exists yet.
 - Five packages, `infra/docker/`, `configs/`, `tests/`, CI. Decisions: [0001](../../docs/adr/0001-dependency-groups.md), [0002](../../docs/adr/0002-runpod-rest-v2.md), [0003](../../docs/adr/0003-launch-plans-and-checkpoints.md).
@@ -31,7 +31,7 @@ For every row give the latest result, exact command or test selector, exit statu
 
 | Work item | Result | Command and exit status | Proof or failure detail |
 | --- | --- | --- | --- |
-| [01A](../01-foundation-and-cloud.md#01a-create-a-reproducible-cpu-checkout) · CPU workspace, deterministic CI and import boundaries | Complete locally. Hosted CI has not run | `uv run pytest -n auto`, `uv run ruff check .`, exit 0 | [cpu.md](../../docs/results/m0/cpu.md). The workflow needs a GitHub remote |
+| [01A](../01-foundation-and-cloud.md#01a-create-a-reproducible-cpu-checkout) · CPU workspace, deterministic CI and import boundaries | Complete. The first hosted run passed all 7 jobs at `53f4825` | `uv run pytest -n auto`, `uv run ruff check .`, exit 0 | [cpu.md](../../docs/results/m0/cpu.md). [Hosted run](https://github.com/shreyasnarahari/temper-finetuning/actions/runs/51996723619) |
 | [01B](../01-foundation-and-cloud.md#01b-resolve-a-job-without-side-effects) · Job resolution, cost arithmetic and dry-run payloads | Complete | `uv run pytest tests/cloud/test_spec.py tests/cloud/test_resolve.py tests/cloud/test_ledger.py`, exit 0 | Every input variation in the table, the 85-minute deadline, and eight launches competing for three slots in threads and processes |
 | [01C](../01-foundation-and-cloud.md#01c-exercise-each-provider-lifecycle) · Provider lifecycle and endpoint readiness | Complete against fakes. No live request to allocate anything | `uv run pytest tests/cloud/test_provider_contract.py tests/cloud/test_runpod.py tests/cloud/test_modal.py`, exit 0 | `tests/cloud/snapshots/`. Modal functions are built by the real SDK in separate interpreters |
 | [01D](../01-foundation-and-cloud.md#01d-prove-durable-run-state) · Checkpoint recovery and concurrency faults | Complete on a local store and a fake Hub. No live Hub commit | `uv run pytest tests/train`, exit 0 in both environments | Also a real Hugging Face Trainer interrupted in mid-accumulation, in the parity environment |
@@ -84,7 +84,7 @@ These steps need the owner's accounts. Names must match exactly.
 2. **Image registry.** Run `gh auth refresh -s write:packages`, then log Docker in to `ghcr.io`. Create a separate read-only token for the providers to pull with.
 3. **RunPod.** Create an API key and export it as `RUNPOD_API_KEY`. Add secrets `HF_TOKEN`, `WANDB_API_KEY` and `VLLM_API_KEY`. Add the registry credential and put its ID in `runpod.registry_id`.
 4. **Modal.** Create the secret `temper` with the same three keys, and `temper-registry` with `REGISTRY_USERNAME` and `REGISTRY_PASSWORD`.
-5. **GitHub.** Create a private repository and push, so that the CPU workflow runs.
+5. **GitHub.** Done on 2026-12-27. The repository is public, with secret scanning and push protection on. Never commit a key, and keep the Hugging Face repositories of step 1 private.
 
 ## Session history
 

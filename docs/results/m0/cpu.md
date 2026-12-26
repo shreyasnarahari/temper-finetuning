@@ -1,7 +1,8 @@
 # M0 · CPU checkout and offline suite
 
-Local run on 2026-12-26 at commit `791fd4c` (WSL2, 8 cores). No hosted CI run exists yet, because the
-repository has no GitHub remote. `.github/workflows/cpu.yml` runs the same commands.
+Local run on 2026-12-26 at commit `791fd4c` (WSL2, 8 cores). `.github/workflows/cpu.yml` runs the same
+commands. Its [first hosted run](https://github.com/shreyasnarahari/temper-finetuning/actions/runs/51996723619) passed all 7 jobs at the
+later commit `53f4825`.
 
 | Item | Value |
 | --- | --- |

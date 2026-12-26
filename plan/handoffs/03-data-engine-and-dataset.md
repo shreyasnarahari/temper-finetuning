@@ -12,7 +12,7 @@ This is the working record for this plan. Replace pending fields with observatio
 
 ## Checkout and input identity
 
-- Branch `main`. The implementation is the commit "Add the data engine, importers and release tooling", the evidence is the one after it. The private GitHub repository `shreyasnarahari/temper-finetuning` is the remote.
+- Branch `main`. The implementation is the commit "Add the data engine, importers and release tooling", the evidence is the one after it. The remote is the public repository [shreyasnarahari/temper-finetuning](https://github.com/shreyasnarahari/temper-finetuning).
 - Handoffs 01 and 02 read. The sandbox is untouched, so suite `m1-6da401818bd9` and its hashes are still valid.
 - `uv sync --locked`, Python 3.12.16, `uv.lock` SHA-256 `00bb3c1c27d2e7d7857df4f83a8d1ecb53921bc5bfbe252f9c2e7ba9391750eb`. Only workspace metadata changed: `temper-engine` now declares `huggingface-hub` and `pyyaml`, `temper-train` declares `temper-engine`. No package version moved. The `8a17a50` serving image can still serve the teacher. Rebuild the training image before M4.
 - `temper_engine` (`campaign`, `graph`, `nodes/`, `store`, `quotas`, `similarity`, `overlap`, `snapshots`, `release`, `importers/`), `configs/engine/`, `configs/data/imports.yaml`, two teacher jobs. The branch store moved from `temper_train.store` to `temper_engine.remote`. Decisions: [0005](../../docs/adr/0005-data-engine.md).

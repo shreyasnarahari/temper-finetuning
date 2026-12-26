@@ -136,7 +136,7 @@ Use the IDs below as restart points. Each one has a local proof that can run wit
 - [x] Start with `tests/test_workspace.py`. Install each member from its own `pyproject.toml` and import it in a clean subprocess from a temporary working directory. Assert imports resolve inside the checkout. Remove accidental dependence on running from a package's source folder.
 - [x] Add entry points `temper-cloud`, `temper-engine`, `temper-train` and `temper-eval`. Require `--help` to succeed with empty provider and Hub configuration. In M0, help for future commands may describe planned work. Never emit a success result for an unimplemented command.
 - [x] Declare allowed dependencies. Sandbox imports none of the other members. Engine can import sandbox. Training and evaluation can use sandbox and shared engine parsers. Cloud invokes workloads as subprocesses. Keep trainer imports inside the command that needs them.
-- [ ] Make CPU CI restore the lock, run lint, formatting and tests, and upload test timings on failure. Add a test that disables outbound network calls during the fake suite. Record the interpreter version, lock digest, exact sync command and count of skipped tests with reasons in `docs/results/m0/cpu.md`.
+- [x] Make CPU CI restore the lock, run lint, formatting and tests, and upload test timings on failure. Add a test that disables outbound network calls during the fake suite. Record the interpreter version, lock digest, exact sync command and count of skipped tests with reasons in `docs/results/m0/cpu.md`.
 
 ### 01B. Resolve a job without side effects
 

@@ -12,7 +12,7 @@ This is the working record for this plan. Replace pending fields with observatio
 
 ## Checkout and input identity
 
-- Branch `main`, local only, no remote. See `git log`. The session ended with a clean tree.
+- Branch `main`, pushed to the public GitHub repository since 2026-12-27. The task lists in `configs/eval/tasks/` are therefore public. See `git log`. The session ended with a clean tree.
 - Plan 01 handoff read. Its CPU environment, fake policy interface and local provider were used. Real endpoints do not exist yet.
 - `uv sync --locked`, Python 3.12.16, `uv.lock` SHA-256 `c4132775939d2ef29b3390d8e5add503b6bb42fe7c087734ae852b8b827b1227`. External scorers need their own environments: `uv sync --no-default-groups --group eval` and `--group bfcl`. Images were rebuilt from `8a17a50` and pass their local GPU checks.
 - `temper_sandbox` (core, six domains, `golden`, `coverage`), `temper_engine` (`wire`, `parsers`, `llm`), `temper_eval`, `temper_train/data/splits.py`, `configs/eval/`, three serving jobs. Decisions: [0004](../../docs/adr/0004-sandbox-and-evaluation.md).
