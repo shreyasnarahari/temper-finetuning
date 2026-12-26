@@ -320,8 +320,15 @@ def reconcile(
     stop_stale: bool = typer.Option(
         False, "--stop-stale", help="Stop attempts past their stop time."
     ),
+    provider: ProviderName | None = typer.Option(
+        None, "--provider", help="Also look here for jobs that the ledger does not know."
+    ),
 ) -> None:
-    """Compare the ledger with each provider. Run it daily while jobs are active."""
+    """Compare the ledger with each provider. Run it daily while jobs are active.
+
+    Exits with 1 when something needs attention. A job missing from the ledger is reported and never
+    stopped, because another machine may have started it.
+    """
     from .launch import refresh
 
     problems = 0
@@ -329,7 +336,15 @@ def reconcile(
         _, config, _ = _load()
         ledger = _ledger()
         now = datetime.now(UTC)
-        for row in ledger.attempts():
+        rows = ledger.attempts()
+        known = {row["attempt_id"] for row in rows if row["state"] not in TERMINAL}
+        names = {row["provider"] for row in rows} | ({provider} if provider else set())
+        for name in sorted(names):
+            for attempt, handle in _provider(name, config).live_attempts().items():
+                if attempt not in known:
+                    typer.echo(f"{attempt}: live on {name} as {handle}, but not in the ledger")
+                    problems += 1
+        for row in rows:
             if row["state"] in TERMINAL:
                 continue
             adapter = _provider(row["provider"], config)

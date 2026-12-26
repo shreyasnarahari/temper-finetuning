@@ -12,7 +12,7 @@ from ..config import ModalSettings
 from ..exits import DONE, STOPPED
 from ..resolve import SubmissionPlan
 from .base import AuthError, BaseProvider, ProviderError, Status, UnknownSubmissionError
-from .modal_spec import app_name, encode, render
+from .modal_spec import APP_PREFIX, app_name, encode, render
 
 DEPLOY_SECONDS = 1200
 LIVE_STATES = ("deployed", "ephemeral", "initializing")
@@ -155,8 +155,12 @@ class ModalProvider(BaseProvider):
             self._gateway.stop_app(name)
         return None
 
-    def owned(self) -> list[dict[str, str]]:
-        return [app for app in self._gateway.apps() if app["name"].startswith("temper-")]
+    def live_attempts(self) -> dict[str, str]:
+        return {
+            app["name"].removeprefix(APP_PREFIX): app["name"]
+            for app in self._gateway.apps()
+            if app["name"].startswith(APP_PREFIX) and app["state"].startswith(LIVE_STATES)
+        }
 
     def describe(self, handle: str) -> Status:
         name, _, call_id = handle.partition("/")

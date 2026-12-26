@@ -85,3 +85,20 @@ def test_cost_of_an_empty_ledger(invoke):
     result = invoke("cost")
     assert result.exit_code == 0
     assert "committed: $0.0000" in result.stdout
+
+
+def test_reconcile_reports_a_job_the_ledger_does_not_know(invoke, monkeypatch):
+    from temper_cloud.providers.runpod import RunPodProvider
+
+    monkeypatch.setattr(RunPodProvider, "live_attempts", lambda self: {"a-lost": "pod9"})
+    stopped = []
+    monkeypatch.setattr(RunPodProvider, "request_stop", lambda self, handle: stopped.append(handle))
+    result = invoke("reconcile", "--provider", "runpod", "--stop-stale")
+    assert result.exit_code == 1
+    assert "a-lost: live on runpod as pod9, but not in the ledger" in result.stdout
+    assert stopped == []
+
+
+def test_reconcile_is_quiet_when_nothing_is_live(invoke):
+    result = invoke("reconcile")
+    assert (result.exit_code, result.stdout) == (0, "")

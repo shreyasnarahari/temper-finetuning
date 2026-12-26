@@ -295,6 +295,7 @@ def run_smoke(
         _write_json(
             partial,
             {
+                "parent_revision": restored.revision if restored else None,
                 "first_step": started_at,
                 "last_step": trainer.step,
                 "checkpoint_step": saved_at,

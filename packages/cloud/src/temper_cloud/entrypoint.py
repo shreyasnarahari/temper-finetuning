@@ -269,6 +269,7 @@ def _finish(
             "exit_code": outcome.exit_code,
             "child_exit": outcome.child_exit,
             "killed": outcome.killed,
+            "parent": progress.get("parent_revision"),
             "last_step": progress.get("last_step"),
             "training": progress,
         }

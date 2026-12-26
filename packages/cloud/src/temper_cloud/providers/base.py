@@ -83,6 +83,10 @@ class BaseProvider(ABC):
     @abstractmethod
     def base_url(self, handle: str, plan: SubmissionPlan) -> str: ...
 
+    def live_attempts(self) -> dict[str, str]:
+        """Everything running under our name prefix, as {attempt ID: provider's own ID}."""
+        return {}
+
     def status(self, handle: str) -> JobState:
         return self.describe(handle).state
 

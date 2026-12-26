@@ -129,6 +129,13 @@ def test_a_lost_reply_leaves_one_allocation_and_a_usable_handle(harness, plan):
     assert harness.live() == []
 
 
+def test_live_attempts_lists_only_running_temper_jobs(harness, plan):
+    handle = harness.provider.submit(plan)
+    assert list(harness.provider.live_attempts()) == ["a1"]
+    harness.provider.stop(handle)
+    assert harness.provider.live_attempts() == {}
+
+
 def test_watching_outlives_a_broken_log_stream(harness, plan, monkeypatch):
     handle = harness.provider.submit(plan)
     states = iter(["queued", "queued", "running", "running", "done"])

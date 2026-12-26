@@ -52,6 +52,12 @@ def test_each_leg_ends_in_the_expected_state(legs):
         "resumed": "done",
     }
     assert legs["cut"][0]["detail"]["reason"] == "planned_stop"
+    records = {
+        name: json.loads(trace.with_name("run.json").read_text("utf-8"))
+        for name, (_, trace) in legs.items()
+    }
+    assert records["cut"]["parent"] is None
+    assert records["resumed"]["parent"] == records["cut"]["training"]["checkpoint_revision"]
 
 
 def check(control_a, control_b, cut, resumed):

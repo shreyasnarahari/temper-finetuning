@@ -21,6 +21,7 @@ from ..prices import Rate, runpod_cpu_rate, runpod_rate
 from ..resolve import SubmissionPlan
 from ..spec import JobSpec
 from .base import (
+    TERMINAL,
     AuthError,
     BaseProvider,
     CapacityError,
@@ -195,12 +196,15 @@ class RunPodProvider(BaseProvider):
                 return
             cursor = pagination["nextCursor"]
 
-    def owned(self) -> list[dict[str, Any]]:
-        """Every pod this launcher created, whether or not the ledger knows it."""
-        return [pod for pod in self._pods() if pod["name"].startswith(NAME_PREFIX)]
+    def live_attempts(self) -> dict[str, str]:
+        return {
+            pod["name"].removeprefix(NAME_PREFIX): pod["id"]
+            for pod in self._pods()
+            if pod["name"].startswith(NAME_PREFIX) and normalize(pod).state not in TERMINAL
+        }
 
     def find(self, attempt_id: str) -> str | None:
-        matches = [pod["id"] for pod in self.owned() if pod["name"] == pod_name(attempt_id)]
+        matches = [pod["id"] for pod in self._pods() if pod["name"] == pod_name(attempt_id)]
         if len(matches) > 1:
             raise ProviderError(f"attempt {attempt_id} owns several pods: {matches}")
         return matches[0] if matches else None
