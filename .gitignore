@@ -1,0 +1,32 @@
+# environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+*.egg-info/
+build/
+dist/
+# credentials
+.env
+.env.*
+*.pem
+.modal.toml
+credentials*.json
+# local state, raw data, checkpoints
+.temper/
+/data/
+/outputs/
+/checkpoints/
+/cache/
+wandb/
+*.sqlite
+*.sqlite-*
+*.db
+*.gguf
+*.safetensors
+*.pt
+*.pth
+# test output
+/reports/
