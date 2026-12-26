@@ -1,0 +1,132 @@
+{
+  "control": {
+    "status": "complete",
+    "fingerprint": {
+      "attempt_keys": 70,
+      "attempts_sha256": "9d87476f57e4e20454bc4d613bd719f8042a32c95a9c3e209953d62fb92658e9",
+      "dispositions": {
+        "accepted": 20,
+        "deferred": 4,
+        "duplicate": 36,
+        "infrastructure_failure": 2,
+        "verifier_failed": 10
+      },
+      "dispositions_sha256": "1d01839b9316bd488cbd740feb84c6914735939e4acbcda483090d8cf23c02f3",
+      "accepted": 20,
+      "accepted_sha256": "e8a03be35c096a60f411ceb3ac98f9633a6ffa3b7aa5dbbf0af0d1cc73e8c905",
+      "quota_counts": {
+        "clarify": 4,
+        "error_recovery": 2,
+        "no_call": 4,
+        "parallel": 4,
+        "three_calls": 6
+      },
+      "failures": 2,
+      "failures_sha256": "0c5770592c2b6a41ba1aba28f271efa7099bf3a6cea551aa66c5f29fa7de8f77",
+      "audits": 2,
+      "audits_sha256": "0056c008169693f52abd2009c200ceff23a6eeaa55e8cc7b261688f5d64a7077",
+      "cursor": {
+        "batches": 3,
+        "next_position": 21
+      }
+    },
+    "integrity": "ok",
+    "usage": {
+      "logical_attempts": 72,
+      "launches": 72,
+      "repeated_launches": 0,
+      "stored_attempts": 70,
+      "conflicting_payloads": 0,
+      "requests": 173,
+      "tokens_in": 17300,
+      "tokens_out": 1730
+    }
+  },
+  "interruptions": [
+    {
+      "boundary": "proposal_committed",
+      "restart": "submits only the missing keys",
+      "equal_to_control": true,
+      "status": "complete",
+      "integrity": "ok",
+      "repeated_launches": 0,
+      "extra_requests": 0
+    },
+    {
+      "boundary": "launched",
+      "restart": "asks the attempts in flight again",
+      "equal_to_control": true,
+      "status": "complete",
+      "integrity": "ok",
+      "repeated_launches": 6,
+      "extra_requests": 0
+    },
+    {
+      "boundary": "reply_received",
+      "restart": "asks the lost reply again and counts the extra launch",
+      "equal_to_control": true,
+      "status": "complete",
+      "integrity": "ok",
+      "repeated_launches": 18,
+      "extra_requests": 10
+    },
+    {
+      "boundary": "attempt_stored",
+      "restart": "judges the stored replies without asking again",
+      "equal_to_control": true,
+      "status": "complete",
+      "integrity": "ok",
+      "repeated_launches": 16,
+      "extra_requests": 9
+    },
+    {
+      "boundary": "audit_opened",
+      "restart": "shows the same sample again",
+      "equal_to_control": true,
+      "status": "complete",
+      "integrity": "ok",
+      "repeated_launches": 0,
+      "extra_requests": 0
+    },
+    {
+      "boundary": "before_commit",
+      "restart": "repeats the judgement and commits once",
+      "equal_to_control": true,
+      "status": "complete",
+      "integrity": "ok",
+      "repeated_launches": 0,
+      "extra_requests": 0
+    },
+    {
+      "boundary": "ledger_committed",
+      "restart": "moves the graph on without inserting again",
+      "equal_to_control": true,
+      "status": "complete",
+      "integrity": "ok",
+      "repeated_launches": 0,
+      "extra_requests": 0
+    },
+    {
+      "boundary": "snapshot_staged",
+      "restart": "keeps the previous snapshot valid",
+      "equal_to_control": true,
+      "status": "complete",
+      "integrity": "ok",
+      "repeated_launches": 0,
+      "extra_requests": 0
+    }
+  ],
+  "cold_restore": {
+    "watermark": {
+      "accepted": 8,
+      "attempts": 24,
+      "batches": 1,
+      "graph_step": 9
+    },
+    "equal_to_control": true,
+    "status": "complete",
+    "integrity": "ok",
+    "repeated_launches": 0,
+    "extra_requests": 0
+  }
+}

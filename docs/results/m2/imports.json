@@ -1,0 +1,299 @@
+{
+  "config_sha256": "d2be5f9b32e2e07236d747ec793f8c0a709fdbee70fb694493b28229a9274023",
+  "curve": {
+    "path": "curve/when2call_sft.json",
+    "rows": 1000,
+    "sha256": "ad1e08d6e125860ba134899c1baad4aaacd76f1ae07458c0396ec2e90186ca14"
+  },
+  "duplicates": {
+    "normalizer": "temper-text-v1",
+    "path": "removed/duplicates.jsonl",
+    "permutations": 128,
+    "rows": 1039,
+    "rule": "similar instruction and identical calls",
+    "search_threshold": 0.6,
+    "sha256": "30eed9b4aca9440187debf116ad2db52cfb0cdb761e700187beccd370fbf10c1",
+    "shingle_words": 3,
+    "threshold": 0.85
+  },
+  "evaluation": {
+    "digest": "481479960ab2d2401f308168a6e8a00553efed60e3c6a1964f820586754c9b92",
+    "suite_id": "m1-6da401818bd9"
+  },
+  "pools": {
+    "toucan": {
+      "eligible_after_all_checks": 26077,
+      "files": {
+        "toucan/Kimi-K2/train-00000-of-00040.parquet": {
+          "raw": 12963,
+          "refused": {
+            "duplicate": 0,
+            "overlap": 1,
+            "provenance": 309,
+            "selected": 0,
+            "structural": 10849,
+            "surplus": 0
+          }
+        },
+        "toucan/Kimi-K2/train-00010-of-00040.parquet": {
+          "raw": 12963,
+          "refused": {
+            "duplicate": 0,
+            "overlap": 15,
+            "provenance": 1183,
+            "selected": 0,
+            "structural": 9542,
+            "surplus": 0
+          }
+        },
+        "toucan/Kimi-K2/train-00020-of-00040.parquet": {
+          "raw": 12963,
+          "refused": {
+            "duplicate": 0,
+            "overlap": 1,
+            "provenance": 0,
+            "selected": 0,
+            "structural": 10936,
+            "surplus": 0
+          }
+        },
+        "toucan/Kimi-K2/train-00030-of-00040.parquet": {
+          "raw": 12963,
+          "refused": {
+            "duplicate": 0,
+            "overlap": 8,
+            "provenance": 244,
+            "selected": 0,
+            "structural": 8716,
+            "surplus": 0
+          }
+        },
+        "toucan/Kimi-K2/train-00039-of-00040.parquet": {
+          "raw": 12962,
+          "refused": {
+            "duplicate": 0,
+            "overlap": 24,
+            "provenance": 142,
+            "selected": 0,
+            "structural": 6543,
+            "surplus": 0
+          }
+        },
+        "toucan/OSS/train-00000-of-00047.parquet": {
+          "raw": 9727,
+          "refused": {
+            "duplicate": 0,
+            "overlap": 6,
+            "provenance": 37,
+            "selected": 0,
+            "structural": 7274,
+            "surplus": 0
+          }
+        },
+        "toucan/OSS/train-00011-of-00047.parquet": {
+          "raw": 9726,
+          "refused": {
+            "duplicate": 0,
+            "overlap": 0,
+            "provenance": 1103,
+            "selected": 0,
+            "structural": 7379,
+            "surplus": 0
+          }
+        },
+        "toucan/OSS/train-00023-of-00047.parquet": {
+          "raw": 9726,
+          "refused": {
+            "duplicate": 0,
+            "overlap": 2,
+            "provenance": 0,
+            "selected": 0,
+            "structural": 6970,
+            "surplus": 0
+          }
+        },
+        "toucan/OSS/train-00034-of-00047.parquet": {
+          "raw": 9726,
+          "refused": {
+            "duplicate": 0,
+            "overlap": 1,
+            "provenance": 164,
+            "selected": 0,
+            "structural": 8050,
+            "surplus": 0
+          }
+        },
+        "toucan/OSS/train-00046-of-00047.parquet": {
+          "raw": 9726,
+          "refused": {
+            "duplicate": 0,
+            "overlap": 2,
+            "provenance": 63,
+            "selected": 0,
+            "structural": 7804,
+            "surplus": 0
+          }
+        }
+      },
+      "raw": 113445,
+      "reasons": {
+        "overlap:heldout_domain": 48,
+        "overlap:window:bfcl_parallel": 10,
+        "overlap:window:when2call": 2,
+        "provenance:prohibited_generator": 3245,
+        "structural:ambiguous_tool_name": 10,
+        "structural:below_the_quality_tier": 68873,
+        "structural:malformed_call": 106,
+        "structural:missing_argument": 11,
+        "structural:no_tool_declarations": 320,
+        "structural:not_rated": 4981,
+        "structural:too_long": 8930,
+        "structural:undeclared_tool": 63,
+        "structural:unknown_argument": 425,
+        "structural:unusable_tool_name": 163,
+        "structural:wrong_argument_type": 181,
+        "surplus:over_the_cap": 20077
+      },
+      "selected_rows": {
+        "behaviors": {
+          "call": 6000
+        },
+        "generators": {
+          "RedHatAI/Kimi-K2-Instruct-quantized.w4a16": 6000,
+          "mistralai/Devstral-Small-2507": 568,
+          "mistralai/Mistral-Small-3.2-24B-Instruct-2506": 911,
+          "openai/gpt-oss-120b": 6000
+        },
+        "subset": {
+          "multi-turn": 2899,
+          "single-turn-diversify": 1212,
+          "single-turn-original": 1889
+        },
+        "user_turns": {
+          "1": 3101,
+          "2": 830,
+          "3": 310,
+          "5": 1759
+        }
+      },
+      "stages": {
+        "duplicate": 0,
+        "overlap": 60,
+        "provenance": 3245,
+        "selected": 6000,
+        "structural": 84063,
+        "surplus": 20077
+      }
+    },
+    "when2call_train_pref": {
+      "eligible_after_all_checks": 8565,
+      "files": {
+        "when2call/when2call_train_pref.jsonl": {
+          "raw": 9000,
+          "refused": {
+            "duplicate": 0,
+            "overlap": 3,
+            "provenance": 0,
+            "selected": 0,
+            "structural": 171,
+            "surplus": 0
+          }
+        }
+      },
+      "raw": 9000,
+      "reasons": {
+        "duplicate:similar_request_and_same_calls": 261,
+        "overlap:short_instruction:when2call": 2,
+        "overlap:window:bfcl_parallel": 1,
+        "structural:ambiguous_tool_name": 36,
+        "structural:missing_argument": 82,
+        "structural:wrong_argument_type": 53,
+        "surplus:over_the_cap": 5565
+      },
+      "selected_rows": {
+        "generators": {
+          "mistralai/Mixtral-8x22B-Instruct-v0.1": 3000
+        },
+        "preferences": {
+          "call over clarify": 294,
+          "call over direct": 308,
+          "call over refuse": 352,
+          "clarify over call": 372,
+          "clarify over clarify": 18,
+          "clarify over direct": 338,
+          "clarify over refuse": 312,
+          "direct over clarify": 2,
+          "refuse over call": 331,
+          "refuse over clarify": 371,
+          "refuse over direct": 290,
+          "refuse over refuse": 12
+        }
+      },
+      "stages": {
+        "duplicate": 261,
+        "overlap": 3,
+        "provenance": 0,
+        "selected": 3000,
+        "structural": 171,
+        "surplus": 5565
+      }
+    },
+    "when2call_train_sft": {
+      "eligible_after_all_checks": 14170,
+      "files": {
+        "when2call/when2call_train_sft.jsonl": {
+          "raw": 15000,
+          "refused": {
+            "duplicate": 0,
+            "overlap": 5,
+            "provenance": 0,
+            "selected": 0,
+            "structural": 47,
+            "surplus": 0
+          }
+        }
+      },
+      "raw": 15000,
+      "reasons": {
+        "duplicate:similar_request_and_same_calls": 778,
+        "overlap:heldout_domain": 1,
+        "overlap:short_instruction:bfcl_simple_python": 1,
+        "overlap:short_instruction:when2call": 1,
+        "overlap:window:bfcl_parallel": 2,
+        "structural:ambiguous_tool_name": 47,
+        "surplus:over_the_cap": 11170
+      },
+      "selected_rows": {
+        "behaviors": {
+          "clarify": 1496,
+          "direct": 1,
+          "refuse": 1503
+        },
+        "generators": {
+          "mistralai/Mixtral-8x22B-Instruct-v0.1": 3000
+        }
+      },
+      "stages": {
+        "duplicate": 778,
+        "overlap": 5,
+        "provenance": 0,
+        "selected": 3000,
+        "structural": 47,
+        "surplus": 11170
+      }
+    },
+    "xlam": {
+      "excluded": "The repository is gated and its card limits the release to research. No account has accepted the terms, and the intended use of the trained models is not settled. To include it, accept the terms, download xlam_function_calling_60k.json at revision 26d14ebfe18b1f7b524bd39b404b50af5dc97866 and replace this reason with the pinned file.",
+      "stages": {
+        "duplicate": 0,
+        "overlap": 0,
+        "provenance": 0,
+        "selected": 0,
+        "structural": 0,
+        "surplus": 0
+      }
+    }
+  },
+  "seed": 3407,
+  "version": "imports-v1"
+}

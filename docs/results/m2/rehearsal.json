@@ -1,0 +1,43 @@
+{
+  "what": "The production settings of configs/engine/v0.1.yaml with a scripted teacher (30% mistakes, 1% outages) and a scripted reviewer. It shows that the quotas can be met and what the engine itself costs. It says nothing about a real teacher.",
+  "status": "complete",
+  "batches": 398,
+  "engine_seconds": 356,
+  "rows": 6000,
+  "distinct_tasks": 6000,
+  "deficits": {},
+  "behaviors": {
+    "no_call": 900,
+    "three_calls": 2040,
+    "error_recovery": 600,
+    "clarify": 600,
+    "parallel": 1800
+  },
+  "templates": 100,
+  "fullest_template": 60,
+  "template_cap": 120,
+  "dispositions": {
+    "accepted": 6000,
+    "deferred": 8,
+    "duplicate": 6817,
+    "infrastructure_failure": 181,
+    "verifier_failed": 5561
+  },
+  "attempts": 18567,
+  "requests": 44829,
+  "audit_blocks": 12,
+  "database_bytes": {
+    "ledger.sqlite": 111685632,
+    "ledger.sqlite-wal": 4466112,
+    "lock": 0,
+    "ledger.sqlite-shm": 32768,
+    "graph.sqlite": 136540160
+  },
+  "release": {
+    "build_seconds": 5,
+    "validate_seconds": 17,
+    "problems": [],
+    "status": "candidate",
+    "rows_with_imports": 23561
+  }
+}

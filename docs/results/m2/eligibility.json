@@ -1,0 +1,73 @@
+{
+  "imports": "imports-v1",
+  "supply": {
+    "temper": 0,
+    "toucan": 6000,
+    "when2call_sft": 3000,
+    "when2call_pref": 3000,
+    "xlam": 0
+  },
+  "needs": {
+    "m3_curve": {
+      "when2call_sft": {
+        "needed": 1000,
+        "available": 3000,
+        "shortfall": 0
+      }
+    },
+    "m4_mix": {
+      "temper": {
+        "needed": 4800,
+        "available": 0,
+        "shortfall": 4800
+      },
+      "toucan": {
+        "needed": 1600,
+        "available": 6000,
+        "shortfall": 0
+      },
+      "when2call_sft": {
+        "needed": 800,
+        "available": 3000,
+        "shortfall": 0
+      },
+      "xlam": {
+        "needed": 800,
+        "available": 0,
+        "shortfall": 800
+      }
+    },
+    "m5_preferences": {
+      "when2call_pref": {
+        "needed": 2000,
+        "available": 3000,
+        "shortfall": 0
+      }
+    }
+  },
+  "behaviors": {
+    "toucan": {
+      "call": 6000
+    },
+    "when2call_train_pref": {
+      "call over clarify": 294,
+      "call over direct": 308,
+      "call over refuse": 352,
+      "clarify over call": 372,
+      "clarify over clarify": 18,
+      "clarify over direct": 338,
+      "clarify over refuse": 312,
+      "direct over clarify": 2,
+      "refuse over call": 331,
+      "refuse over clarify": 371,
+      "refuse over direct": 290,
+      "refuse over refuse": 12
+    },
+    "when2call_train_sft": {
+      "clarify": 1496,
+      "direct": 1,
+      "refuse": 1503
+    }
+  },
+  "token_lengths": "not measured; M4 counts them per family"
+}
