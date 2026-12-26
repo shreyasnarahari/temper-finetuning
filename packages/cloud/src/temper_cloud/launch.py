@@ -1,0 +1,108 @@
+"""Glue between plans, the ledger and providers."""
+
+from collections.abc import Callable
+from datetime import UTC, datetime
+from typing import Any
+
+from .config import CloudConfig
+from .ledger import TERMINAL, Ledger
+from .money import charge, micro_usd
+from .prices import LOCAL, Rate
+from .providers import modal_spec, runpod
+from .providers.base import BaseProvider, NotReadyError, ProviderError, UnknownSubmissionError
+from .resolve import LaunchRefusedError, SubmissionPlan
+from .spec import Endpoint, JobSpec
+
+
+def rate_for(job: JobSpec, provider: str, config: CloudConfig) -> Rate:
+    if provider == "local":
+        return LOCAL
+    if provider == "modal":
+        return modal_spec.rate(job, config.modal)
+    return runpod.rate(job)
+
+
+def require_launchable(plan: SubmissionPlan) -> None:
+    """Conditions that matter only for a real allocation. A dry run shows them instead."""
+    job = plan.job
+    if job.provider == "local":
+        return
+    if not job.image_qualified:
+        raise LaunchRefusedError(
+            f"the {job.image} image has no qualified digest; build and push it, "
+            "then record it in configs/images.json"
+        )
+    if not job.checkpoint_repo:
+        raise LaunchRefusedError("hub.checkpoints is not set in configs/cloud.yaml")
+
+
+def _submit(ledger: Ledger, plan: SubmissionPlan, cap: int, call: Callable[[], Any]) -> Any:
+    attempt = plan.job.attempt_id
+    require_launchable(plan)
+    ledger.reserve(plan, cap)
+    try:
+        return call()
+    except ProviderError as error:
+        ledger.update(attempt, state="failed", settled=0, detail={"error": str(error)})
+        raise
+    except UnknownSubmissionError as error:
+        # Something may be running. Keep the reservation until someone has looked.
+        ledger.update(attempt, state="unknown", detail={"error": str(error)})
+        raise
+
+
+def launch(provider: BaseProvider, plan: SubmissionPlan, ledger: Ledger, cap: int) -> str:
+    handle = _submit(ledger, plan, cap, lambda: provider.submit(plan))
+    ledger.update(plan.job.attempt_id, handle=handle, state="queued")
+    return handle
+
+
+def serve(
+    provider: BaseProvider, plan: SubmissionPlan, ledger: Ledger, cap: int, api_key: str | None
+) -> Endpoint:
+    attempt = plan.job.attempt_id
+
+    def record(handle: str) -> None:
+        ledger.update(attempt, handle=handle, state="queued")
+
+    try:
+        endpoint = _submit(
+            ledger, plan, cap, lambda: provider.serve(plan, api_key=api_key, on_handle=record)
+        )
+    except NotReadyError:
+        refresh(provider, ledger, ledger.find(attempt))
+        raise
+    ledger.update(attempt, state="running")
+    return endpoint
+
+
+def refresh(
+    provider: BaseProvider, ledger: Ledger, row: dict[str, Any], now: datetime | None = None
+) -> dict[str, Any]:
+    """Update one attempt from the provider and settle its cost once it has ended."""
+    if row["state"] in TERMINAL or not row["handle"]:
+        return row
+    status = provider.describe(row["handle"])
+    settled = None
+    if status.state in TERMINAL:
+        settled = _settle(provider, row, status.detail, now or datetime.now(UTC))
+    ledger.update(row["attempt_id"], state=status.state, settled=settled, detail=status.detail)
+    return ledger.find(row["attempt_id"])
+
+
+def _settle(
+    provider: BaseProvider, row: dict[str, Any], detail: dict[str, Any], now: datetime
+) -> int:
+    """Prefer billed cost, then measured time, then the wall clock as an upper bound."""
+    billed = getattr(provider, "billed", None)
+    if billed is not None and (actual := billed(row["handle"])) is not None:
+        return actual[0]
+    elapsed = detail.get("elapsed_seconds")
+    if elapsed is None:
+        end = min(now, datetime.fromisoformat(row["stop_at"]))
+        elapsed = max(0.0, (end - datetime.fromisoformat(row["created_at"])).total_seconds())
+    return min(row["reserved"], charge(row["rate_per_hour"], elapsed))
+
+
+def monthly_cap(config: CloudConfig) -> int:
+    return micro_usd(config.budget.monthly_cap_usd)

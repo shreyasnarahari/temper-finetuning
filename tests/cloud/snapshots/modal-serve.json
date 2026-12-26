@@ -1,0 +1,74 @@
+{
+  "attempt_id": "a1",
+  "cache_dir": "/cache",
+  "code_sha": "cccccccccccccccccccccccccccccccccccccccc",
+  "command": [
+    "vllm",
+    "serve",
+    "google/teacher",
+    "--port",
+    "8000"
+  ],
+  "cpu": null,
+  "gpu": "48gb-ada",
+  "idle_seconds": 900,
+  "image_ref": "ghcr.io/example/temper-serve@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "kind": "serve",
+  "limit_seconds": 7200,
+  "limited_by": "max_hours",
+  "lock_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "modal": {
+    "app": "temper-a1",
+    "environment": {
+      "HF_HOME": "/cache/hf",
+      "TEMPER_ATTEMPT_ID": "a1",
+      "TEMPER_CKPT_REPO": "example/temper-ckpt",
+      "TEMPER_DATA_REPO": "example/temper-data",
+      "TEMPER_PROVIDER": "modal",
+      "TEMPER_RUN_ID": "run-1"
+    },
+    "function": {
+      "cpu": [
+        4,
+        4
+      ],
+      "gpu": "L40S",
+      "max_containers": 1,
+      "memory": [
+        32768,
+        32768
+      ],
+      "scaledown_window": 900,
+      "startup_timeout": 1800,
+      "timeout": 7200
+    },
+    "registry_secret": "temper-registry",
+    "secret": {
+      "name": "temper",
+      "required_keys": [
+        "HF_TOKEN",
+        "VLLM_API_KEY",
+        "WANDB_API_KEY"
+      ]
+    },
+    "volume": {
+      "name": "temper-cache",
+      "path": "/cache"
+    }
+  },
+  "name": "teacher",
+  "port": 8000,
+  "provider": "modal",
+  "rate_micro_usd_per_hour": 2435184,
+  "requires_fp8": false,
+  "run_id": "run-1",
+  "secrets": [
+    "HF_TOKEN",
+    "VLLM_API_KEY",
+    "WANDB_API_KEY"
+  ],
+  "stop_at": "2026-12-26T14:00:00+00:00",
+  "submitted_at": "2026-12-26T12:00:00+00:00",
+  "training_identity": "8624ae80239e79fe22db10121b36456f2ec90c217ecb4c74f0adb04931e162ab",
+  "work_seconds": 6900
+}

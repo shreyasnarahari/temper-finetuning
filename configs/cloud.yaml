@@ -1,0 +1,21 @@
+# Launcher defaults. No secret values belong here, only names and IDs.
+default_provider: runpod
+gpu_class: 48gb-ada
+images: configs/images.json
+hub:
+  checkpoints: null # <namespace>/temper-ckpt, a private model repository
+  data: null # <namespace>/temper-data, a private dataset repository
+budget:
+  max_cost_per_job_usd: 25
+  monthly_cap_usd: 150
+runpod:
+  registry_id: null # ID of the registry credential stored in RunPod
+  network_volume_id: null # optional weight cache, mounted at cache_dir
+  data_center_ids: []
+  container_disk_gb: 60
+modal:
+  secret: temper
+  volume: temper-cache
+  registry_secret: temper-registry
+  cores: 4
+  memory_gib: 32

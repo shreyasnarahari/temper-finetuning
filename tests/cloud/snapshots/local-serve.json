@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python",
+    "-m",
+    "temper_cloud.entrypoint"
+  ],
+  "env": {
+    "HF_HOME": "/cache/hf",
+    "TEMPER_ATTEMPT_ID": "a1",
+    "TEMPER_CKPT_REPO": "example/temper-ckpt",
+    "TEMPER_DATA_REPO": "example/temper-data",
+    "TEMPER_JOB_SPEC": "{\"attempt_id\": \"a1\", \"cache_dir\": \"/cache\", \"code_sha\": \"cccccccccccccccccccccccccccccccccccccccc\", \"command\": [\"vllm\", \"serve\", \"google/teacher\", \"--port\", \"8000\"], \"cpu\": null, \"gpu\": \"48gb-ada\", \"idle_seconds\": 900, \"image_ref\": \"ghcr.io/example/temper-serve@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\", \"kind\": \"serve\", \"limit_seconds\": 7200, \"limited_by\": \"max_hours\", \"lock_sha256\": \"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\", \"name\": \"teacher\", \"port\": 8000, \"provider\": \"local\", \"rate_micro_usd_per_hour\": 0, \"requires_fp8\": false, \"run_id\": \"run-1\", \"secrets\": [\"HF_TOKEN\", \"VLLM_API_KEY\", \"WANDB_API_KEY\"], \"stop_at\": \"2026-12-26T14:00:00+00:00\", \"submitted_at\": \"2026-12-26T12:00:00+00:00\", \"training_identity\": \"8624ae80239e79fe22db10121b36456f2ec90c217ecb4c74f0adb04931e162ab\", \"work_seconds\": 6900}",
+    "TEMPER_PROVIDER": "local",
+    "TEMPER_RUN_ID": "run-1"
+  },
+  "secrets": [
+    "HF_TOKEN",
+    "VLLM_API_KEY",
+    "WANDB_API_KEY"
+  ]
+}

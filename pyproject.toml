@@ -1,0 +1,146 @@
+[project]
+name = "temper"
+version = "0.1.0"
+description = "Workspace root for the Temper post-training project"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+# Every resource group below is mutually exclusive. The training image needs
+# huggingface-hub <2 (datasets 4.8.5) while vLLM 0.36.0 needs >=2.6, so no single
+# environment can hold both. See docs/adr/0001-dependency-groups.md.
+[dependency-groups]
+workspace = [
+  "temper-sandbox",
+  "temper-engine",
+  "temper-train",
+  "temper-eval",
+  "temper-cloud",
+]
+dev = [
+  { include-group = "workspace" },
+  "temper-cloud[modal]",
+  "hypothesis==6.173.2",
+  "pytest==9.2.0",
+  "pytest-xdist>=3.6",
+  "ruff>=0.14",
+]
+# Default CPU environment: fake flows and the smoke trainer.
+cpu = [
+  "huggingface-hub==2.7.0",
+  "numpy>=2",
+  "torch==2.14.0",
+]
+# CPU copies of the training libraries, for M3 parity and real-Trainer tests.
+parity = [
+  "accelerate==1.16.0",
+  "datasets==4.8.5",
+  "peft==0.22.0",
+  "torch==2.14.0",
+  "transformers==5.18.0",
+  "trl==1.19.0",
+]
+train = [
+  { include-group = "workspace" },
+  "accelerate==1.16.0",
+  "bitsandbytes==0.51.0",
+  "datasets==4.8.5",
+  "peft==0.22.0",
+  "torch==2.14.0",
+  "transformers==5.18.0",
+  "trl==1.19.0",
+  "unsloth==2026.12.8",
+  "unsloth-zoo==2026.12.6",
+  "wandb==0.31.3",
+]
+serve = [
+  "temper-cloud",
+  "temper-eval",
+  "huggingface-hub==2.7.0",
+  "torch==2.14.0",
+  "transformers==5.18.0",
+  "vllm==0.36.0",
+]
+eval = [
+  "temper-eval",
+  "datasets==4.8.5",
+  "lm-eval==0.4.13",
+]
+bfcl = [
+  "temper-eval",
+  "bfcl-eval==2026.3.23",
+]
+export = [
+  { include-group = "train" },
+  "llmcompressor==0.15.0",
+]
+
+[tool.uv]
+package = false
+required-version = ">=0.9"
+default-groups = ["dev", "cpu"]
+conflicts = [
+  [
+    { group = "cpu" },
+    { group = "parity" },
+    { group = "train" },
+    { group = "serve" },
+    { group = "eval" },
+    { group = "bfcl" },
+  ],
+  [
+    { group = "cpu" },
+    { group = "parity" },
+    { group = "export" },
+    { group = "serve" },
+    { group = "eval" },
+    { group = "bfcl" },
+  ],
+]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.uv.workspace]
+members = [
+  "packages/sandbox",
+  "packages/engine",
+  "packages/train",
+  "packages/evalkit",
+  "packages/cloud",
+]
+
+[tool.uv.sources]
+temper-sandbox = { workspace = true }
+temper-engine = { workspace = true }
+temper-train = { workspace = true }
+temper-eval = { workspace = true }
+temper-cloud = { workspace = true }
+torch = [
+  { index = "pytorch-cpu", group = "cpu" },
+  { index = "pytorch-cpu", group = "parity" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["project-plan", "plan"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "S602", "S301", "DTZ"]
+ignore = ["RUF001", "RUF002", "SIM115"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["typer.Argument", "typer.Option"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --import-mode=importlib --dist=loadfile"
+pythonpath = ["tests"]
+markers = [
+  "trainer: needs the parity group (transformers on CPU)",
+  "gpu: needs a CUDA device",
+  "live: talks to a real provider or the Hub and may cost money",
+]

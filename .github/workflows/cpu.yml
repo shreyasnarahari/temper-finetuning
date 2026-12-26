@@ -1,0 +1,67 @@
+name: cpu
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: cpu-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  UV_LOCKED: "1"
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: cpu
+            sync: uv sync
+            pytest: -n auto
+          # The training image's library versions on CPU, including huggingface-hub 1.x.
+          - name: parity
+            sync: uv sync --no-default-groups --group dev --group parity
+            pytest: -n auto tests/train
+    env:
+      UV_NO_SYNC: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.14.0
+      - run: uv lock --check
+      - run: ${{ matrix.sync }}
+      - if: matrix.name == 'cpu'
+        run: uv run ruff check .
+      - if: matrix.name == 'cpu'
+        run: uv run ruff format --check .
+      - run: uv run pytest ${{ matrix.pytest }} --durations=25 --junitxml=reports/${{ matrix.name }}.xml
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: timings-${{ matrix.name }}
+          path: reports/
+          if-no-files-found: ignore
+  isolated:
+    name: ${{ matrix.member }} installs alone
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        member: [sandbox, engine, train, eval, cloud]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.14.0
+      - working-directory: ${{ runner.temp }}
+        run: >-
+          uv run --project "$GITHUB_WORKSPACE" --isolated --no-default-groups
+          --package temper-${{ matrix.member }} python -c "import temper_${{ matrix.member }}"

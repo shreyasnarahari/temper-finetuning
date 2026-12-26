@@ -1,0 +1,4 @@
+{
+  "train": { "repository": "ghcr.io/shreyasnarahari/temper-train", "git_sha": null, "digest": null, "lock_sha256": null },
+  "serve": { "repository": "ghcr.io/shreyasnarahari/temper-serve", "git_sha": null, "digest": null, "lock_sha256": null }
+}

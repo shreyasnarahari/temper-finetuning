@@ -1,0 +1,26 @@
+[project]
+name = "temper-cloud"
+version = "0.1.0"
+description = "Provider-neutral job launcher for Temper"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "httpx>=0.28",
+  "huggingface-hub>=1.33,<3",
+  "pydantic==2.14.4",
+  "pyyaml>=6",
+  "rich==15.0.0",
+  "typer>=0.19,<0.30",
+]
+
+[project.scripts]
+temper-cloud = "temper_cloud.cli:app"
+
+[project.optional-dependencies]
+modal = ["modal==1.7.1"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/temper_cloud"]

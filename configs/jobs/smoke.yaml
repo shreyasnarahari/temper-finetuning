@@ -1,0 +1,9 @@
+name: smoke-lora
+kind: batch
+image: train
+command: ["temper-train", "smoke", "--steps", "50", "--resume"]
+gpu: 48gb-ada
+max_hours: 1
+max_cost_usd: 5
+secrets: ["HF_TOKEN", "WANDB_API_KEY"]
+cache_dir: /cache

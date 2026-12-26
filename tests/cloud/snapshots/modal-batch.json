@@ -1,0 +1,76 @@
+{
+  "attempt_id": "a1",
+  "cache_dir": "/cache",
+  "code_sha": "cccccccccccccccccccccccccccccccccccccccc",
+  "command": [
+    "temper-train",
+    "smoke",
+    "--steps",
+    "50",
+    "--resume"
+  ],
+  "cpu": null,
+  "gpu": "48gb-ada",
+  "idle_seconds": null,
+  "image_ref": "ghcr.io/example/temper-train@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "kind": "batch",
+  "limit_seconds": 3600,
+  "limited_by": "max_hours",
+  "lock_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "modal": {
+    "app": "temper-a1",
+    "environment": {
+      "HF_HOME": "/cache/hf",
+      "TEMPER_ATTEMPT_ID": "a1",
+      "TEMPER_CKPT_REPO": "example/temper-ckpt",
+      "TEMPER_DATA_REPO": "example/temper-data",
+      "TEMPER_PROVIDER": "modal",
+      "TEMPER_RUN_ID": "run-1"
+    },
+    "function": {
+      "cpu": [
+        4,
+        4
+      ],
+      "gpu": "L40S",
+      "max_containers": 1,
+      "memory": [
+        32768,
+        32768
+      ],
+      "retries": {
+        "backoff_coefficient": 2.0,
+        "initial_delay": 5.0,
+        "max_retries": 3
+      },
+      "startup_timeout": 1800,
+      "timeout": 3600
+    },
+    "registry_secret": "temper-registry",
+    "secret": {
+      "name": "temper",
+      "required_keys": [
+        "HF_TOKEN",
+        "WANDB_API_KEY"
+      ]
+    },
+    "volume": {
+      "name": "temper-cache",
+      "path": "/cache"
+    }
+  },
+  "name": "smoke-lora",
+  "port": null,
+  "provider": "modal",
+  "rate_micro_usd_per_hour": 2435184,
+  "requires_fp8": false,
+  "run_id": "run-1",
+  "secrets": [
+    "HF_TOKEN",
+    "WANDB_API_KEY"
+  ],
+  "stop_at": "2026-12-26T13:00:00+00:00",
+  "submitted_at": "2026-12-26T12:00:00+00:00",
+  "training_identity": "cc172e30d22ab77d710dc8f2ebae1ba65d67747ff6b28d96da650d634d4f7521",
+  "work_seconds": 3300
+}

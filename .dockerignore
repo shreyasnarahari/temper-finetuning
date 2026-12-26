@@ -1,0 +1,9 @@
+**
+!pyproject.toml
+!uv.lock
+!.python-version
+!packages/**
+!configs/**
+!infra/docker/write_image_json.py
+**/__pycache__
+**/*.egg-info
