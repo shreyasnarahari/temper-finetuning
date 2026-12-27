@@ -1,0 +1,9 @@
+name: sft-ministral3-14b-r32
+kind: batch
+image: train
+command: ["temper-train", "sft", "--config", "configs/train/sft_ministral3_14b.yaml", "--resume"]
+gpu: 48gb-ada
+max_hours: 5
+max_cost_usd: 7
+secrets: ["HF_TOKEN", "WANDB_API_KEY"]
+cache_dir: /cache

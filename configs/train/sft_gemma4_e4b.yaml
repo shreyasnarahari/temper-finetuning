@@ -1,0 +1,24 @@
+run: sft-gemma4-e4b-r16
+purpose: The parent of GRPO, and the data size comparison. 1,000 updates.
+family: gemma-4-e4b
+base:
+  repository: google/gemma-4-E4B-it
+  revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+  storage: bf16
+data:
+  # xLAM has no eligible rows, so this is the candidate mixture. See configs/train/sft-v1-noxlam.yaml.
+  mixture: data/sft-v1-noxlam
+  parent: data/v0.1
+  subset: all
+  rows: 8000
+  order_sha256: null # `temper-train mix` prints it; a run refuses to start without it
+adapter: { rank: 16, alpha: 32 }
+optimizer: { name: adamw_8bit, learning_rate: 1.0e-4, weight_decay: 0.01, max_grad_norm: 1.0 }
+context: 8192
+micro_batch: 4
+accumulation: 4
+epochs: 2
+warmup_share: 0.03
+seed: 3407
+milestone_rows: [2000, 4000, 8000]
+dev_rows: [8000, 16000]

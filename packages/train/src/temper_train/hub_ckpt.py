@@ -58,14 +58,17 @@ class HubCheckpointCallback(TrainerCallback):
         dataset_rows: int,
         every: int = 200,
         milestones: frozenset[int] = frozenset(),
+        pins: Mapping[int, str] | None = None,
     ) -> None:
         self._writer = writer
         self._rows = rows_per_update
         self._dataset = dataset_rows
         self._every = every
         self._milestones = milestones
+        self._pins = dict(pins or {})  # steps whose checkpoints outlive the rolling retention
         self._stop_requested = False
         self.last_revision: str | None = None
+        self.last_step: int | None = None
 
     def request_stop(self) -> None:
         """Ask for a checkpoint and a stop at the next optimizer boundary."""
@@ -92,4 +95,7 @@ class HubCheckpointCallback(TrainerCallback):
             Position(state.global_step, consumed % self._dataset, consumed // self._dataset),
             rng,
         )
+        self.last_step = state.global_step
+        if name := self._pins.get(state.global_step):
+            self._writer.select(name, state.global_step, self.last_revision)
         return control

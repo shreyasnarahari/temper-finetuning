@@ -4101,20 +4101,26 @@ source = { editable = "packages/train" }
 dependencies = [
     { name = "huggingface-hub", version = "1.33.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-6-temper-eval' or extra == 'group-6-temper-export' or extra == 'group-6-temper-parity' or extra == 'group-6-temper-train' or extra == 'group-6-temper-bfcl' and (extra == 'group-6-temper-cpu' or extra == 'group-6-temper-serve') or extra == 'group-6-temper-cpu' and extra == 'group-6-temper-serve' or extra != 'group-6-temper-bfcl' and extra != 'group-6-temper-cpu' and extra != 'group-6-temper-serve'" },
     { name = "huggingface-hub", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-6-temper-bfcl' or extra == 'group-6-temper-cpu' or extra == 'group-6-temper-serve' or extra == 'group-6-temper-eval' and (extra == 'group-6-temper-export' or extra == 'group-6-temper-parity' or extra == 'group-6-temper-train') or extra == 'group-6-temper-export' and extra == 'group-6-temper-parity' or extra == 'group-6-temper-parity' and extra == 'group-6-temper-train'" },
+    { name = "jinja2" },
     { name = "pydantic" },
+    { name = "pyyaml" },
     { name = "safetensors" },
     { name = "temper-engine" },
     { name = "temper-sandbox" },
+    { name = "tokenizers" },
     { name = "typer" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "huggingface-hub", specifier = ">=1.33,<3" },
+    { name = "jinja2", specifier = ">=3.1" },
     { name = "pydantic", specifier = "==2.14.4" },
+    { name = "pyyaml", specifier = ">=6" },
     { name = "safetensors", specifier = ">=0.6" },
     { name = "temper-engine", editable = "packages/engine" },
     { name = "temper-sandbox", editable = "packages/sandbox" },
+    { name = "tokenizers", specifier = ">=0.22" },
     { name = "typer", specifier = ">=0.19,<0.30" },
 ]
 
@@ -4176,8 +4182,8 @@ name = "tokenizers"
 version = "0.23.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "huggingface-hub", version = "1.33.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-6-temper-export' or extra == 'group-6-temper-parity' or extra == 'group-6-temper-train' or extra == 'group-6-temper-bfcl' and (extra == 'group-6-temper-cpu' or extra == 'group-6-temper-eval' or extra == 'group-6-temper-serve') or extra == 'group-6-temper-cpu' and (extra == 'group-6-temper-eval' or extra == 'group-6-temper-serve') or extra == 'group-6-temper-eval' and extra == 'group-6-temper-serve' or extra != 'group-6-temper-bfcl' and extra != 'group-6-temper-cpu' and extra != 'group-6-temper-eval' and extra != 'group-6-temper-serve'" },
-    { name = "huggingface-hub", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-6-temper-bfcl' or extra == 'group-6-temper-serve' or extra == 'group-6-temper-cpu' and (extra == 'group-6-temper-eval' or extra == 'group-6-temper-export' or extra == 'group-6-temper-parity' or extra == 'group-6-temper-train') or extra == 'group-6-temper-eval' and (extra == 'group-6-temper-export' or extra == 'group-6-temper-parity' or extra == 'group-6-temper-train') or extra == 'group-6-temper-export' and extra == 'group-6-temper-parity' or extra == 'group-6-temper-parity' and extra == 'group-6-temper-train'" },
+    { name = "huggingface-hub", version = "1.33.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-6-temper-eval' or extra == 'group-6-temper-export' or extra == 'group-6-temper-parity' or extra == 'group-6-temper-train' or extra == 'group-6-temper-bfcl' and (extra == 'group-6-temper-cpu' or extra == 'group-6-temper-serve') or extra == 'group-6-temper-cpu' and extra == 'group-6-temper-serve' or extra != 'group-6-temper-bfcl' and extra != 'group-6-temper-cpu' and extra != 'group-6-temper-serve'" },
+    { name = "huggingface-hub", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'group-6-temper-bfcl' or extra == 'group-6-temper-cpu' or extra == 'group-6-temper-serve' or extra == 'group-6-temper-eval' and (extra == 'group-6-temper-export' or extra == 'group-6-temper-parity' or extra == 'group-6-temper-train') or extra == 'group-6-temper-export' and extra == 'group-6-temper-parity' or extra == 'group-6-temper-parity' and extra == 'group-6-temper-train'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/e0/7c/2cabb2174e772636683008f2c5621949b645da7d303c596589e84516a184/tokenizers-0.23.3.tar.gz", hash = "sha256:cded33237c77caeef62944d32aa9a7ef42bdce2b3497e18d137e072a8c4be438", size = 385286, upload-time = "2026-10-09T10:16:55.759Z" }
 wheels = [

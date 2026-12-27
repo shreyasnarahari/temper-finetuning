@@ -1,0 +1,24 @@
+run: sft-ministral3-14b-r32
+purpose: Second family, and the parent of DPO. 500 updates.
+family: ministral-3-14b
+base:
+  repository: mistralai/Ministral-3-14B-Instruct-2512-BF16
+  revision: e4cc03482199411cf0051723b3303e2c6a93c8b6
+  storage: bf16
+data:
+  # xLAM has no eligible rows, so this is the candidate mixture. See configs/train/sft-v1-noxlam.yaml.
+  mixture: data/sft-v1-noxlam
+  parent: data/v0.1
+  subset: all
+  rows: 8000
+  order_sha256: null # `temper-train mix` prints it; a run refuses to start without it
+adapter: { rank: 32, alpha: 64 }
+optimizer: { name: adamw_8bit, learning_rate: 1.0e-4, weight_decay: 0.01, max_grad_norm: 1.0 }
+context: 8192
+micro_batch: 1
+accumulation: 16
+epochs: 1
+warmup_share: 0.03
+seed: 3407
+milestone_rows: []
+dev_rows: [4000, 8000]

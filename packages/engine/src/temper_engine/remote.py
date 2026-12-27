@@ -73,6 +73,9 @@ class LocalStore:
         revision = revision or self.head()
         if revision is None:
             return {}
+        pin = self._pins / revision.replace("/", "__")
+        if pin.exists():  # on the Hub a tag can be used wherever a commit can
+            revision = pin.read_text("utf-8")
         path = self._revisions / f"{revision}.json"
         if not path.exists():
             raise StoreError(f"unknown revision {revision}")

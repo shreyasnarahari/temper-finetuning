@@ -170,3 +170,51 @@ def report(
     typer.echo(markdown(cards, suite))
     if output:
         output.write_text(json.dumps(cards, indent=2) + "\n", "utf-8")
+
+
+@app.command()
+def compare(
+    candidate: str = typer.Option(..., help="Run ID of the trained model."),
+    base: str = typer.Option(..., help="Run ID of its own base."),
+    matrix: Path = MatrixOption,
+    base_matrix: Path = typer.Option(CONFIG / "bases.yaml", help="Where the base is listed."),
+    config: Path = SuitesOption,
+    store: Path = StoreOption,
+    ifeval: Path | None = typer.Option(
+        None, help='Strict accuracies as {"candidate": 0.8, "base": 0.81}.'
+    ),
+    output: Path = typer.Option(Path("docs/results/m4/comparisons.json")),
+) -> None:
+    """Paired differences of a trained model against its base, with the status of every gate."""
+    from .metrics import IncompleteResultsError
+    from .report import scorecard
+    from .results import ResultStore
+    from .runner import load_matrix, store_path
+    from .selection import compare as compare_rows
+    from .selection import comparison_table
+    from .stats import PairingError
+    from .suites import load
+
+    suite = load(config)
+    runs = {run.run_id: run for path in (base_matrix, matrix) for run in load_matrix(path)}
+    try:
+        rows = []
+        for name in (candidate, base):
+            if name not in runs:
+                raise IncompleteResultsError(f"{name} is in no matrix")
+            path = store_path(store, runs[name], suite)
+            if not path.exists():
+                raise IncompleteResultsError(f"{name} has no results for {suite.suite_id}")
+            found = ResultStore(path, runs[name].identity(suite)).rows()
+            scorecard(runs[name], suite, Path.cwd(), found)  # refuses missing attempts
+            rows.append(found)
+        shares = json.loads(ifeval.read_text("utf-8")) if ifeval else None
+        result = compare_rows(rows[0], rows[1], shares)
+    except (IncompleteResultsError, PairingError) as error:
+        typer.echo(f"error: {error}", err=True)
+        raise typer.Exit(1) from None
+    document = json.loads(output.read_text("utf-8")) if output.exists() else {}
+    document[candidate] = {"base": base, "suite_id": suite.suite_id, **result}
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", "utf-8")
+    typer.echo(comparison_table({candidate: result}))

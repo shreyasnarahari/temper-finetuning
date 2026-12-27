@@ -7,13 +7,15 @@ differ only in their target would be lost, and all direct answers share the empt
 
 from collections import defaultdict
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from datasketch import MinHash, MinHashLSH
 from temper_sandbox.core.hashing import stable_hash
 from temper_sandbox.core.records import Message
 
 from .text import NORMALIZER, SHINGLE, jaccard, shingles, tokens
+
+if TYPE_CHECKING:
+    from datasketch import MinHash
 
 THRESHOLD = 0.85
 PERMUTATIONS = 128
@@ -39,8 +41,12 @@ class DuplicateIndex:
     """Compares new rows with every row added before them. The first row always wins."""
 
     def __init__(self, seed: int, threshold: float = THRESHOLD, size: int = SHINGLE) -> None:
+        # Imported here because the training image reads dataset rows but never compares them.
+        from datasketch import MinHash, MinHashLSH
+
         self.threshold = threshold
         self.size = size
+        self._sketcher = MinHash
         self._seed = seed
         self._search = MinHashLSH(threshold=SEARCH_THRESHOLD, num_perm=PERMUTATIONS)
         self._rows: dict[str, tuple[int, frozenset[str], str]] = {}
@@ -60,8 +66,8 @@ class DuplicateIndex:
             "rule": "similar instruction and identical calls",
         }
 
-    def _sketch(self, parts: frozenset[str]) -> MinHash:
-        sketch = MinHash(num_perm=PERMUTATIONS, seed=self._seed)
+    def _sketch(self, parts: frozenset[str]) -> "MinHash":
+        sketch = self._sketcher(num_perm=PERMUTATIONS, seed=self._seed)
         sketch.update_batch([part.encode("utf-8") for part in sorted(parts)])
         return sketch
 

@@ -59,7 +59,6 @@ def test_help_needs_no_configuration(command, tmp_path):
 @pytest.mark.parametrize(
     "command",
     [
-        ["temper-train", "sft"],
         ["temper-train", "dpo"],
         ["temper-train", "grpo"],
     ],

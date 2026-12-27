@@ -1,0 +1,10 @@
+# Both arms run one after the other in one job, so they use the same card.
+name: curve-smollm3
+kind: batch
+image: train
+command: ["temper-train", "curve", "--config", "configs/train/curve_smollm3.yaml"]
+gpu: 48gb-any
+max_hours: 1.5
+max_cost_usd: 2
+secrets: ["HF_TOKEN"]
+cache_dir: /cache

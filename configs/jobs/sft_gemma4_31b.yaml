@@ -1,0 +1,9 @@
+name: sft-gemma4-31b-r32
+kind: batch
+image: train
+command: ["temper-train", "sft", "--config", "configs/train/sft_gemma4_31b.yaml", "--resume"]
+gpu: 48gb-ada
+max_hours: 5.75
+max_cost_usd: 8
+secrets: ["HF_TOKEN", "WANDB_API_KEY"]
+cache_dir: /cache

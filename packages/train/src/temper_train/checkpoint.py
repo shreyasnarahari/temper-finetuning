@@ -238,6 +238,10 @@ class CheckpointWriter:
             {}, f"retention: drop steps {expired}", self._head, delete=doomed
         )
 
+    def is_selected(self, milestone: str) -> bool:
+        path = f"selected/{milestone}/{MANIFEST}"
+        return path in self._store.list_files(f"selected/{milestone}/")
+
     def select(self, milestone: str, step: int, revision: str) -> str:
         """Pin a checkpoint for evaluation. The pin names a revision, never a live directory."""
         body = json.dumps(

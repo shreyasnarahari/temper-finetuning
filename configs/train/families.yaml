@@ -1,0 +1,59 @@
+# Tokenizers and chat templates, pinned by content. Each model has its own entry: the two Gemma sizes
+# ship different tokenizer files and different templates.
+gemma-4-31b:
+  parser: gemma4
+  repository: google/gemma-4-31B-it
+  revision: 842da3794eaa0b77d5f08bae87a17459d91ff475
+  files:
+    tokenizer.json: cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f
+    chat_template.jinja: ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4
+    tokenizer_config.json: 9f4fec4b1dc6ecddf8f4a92e9caea5971c0e67d81309f3f9066a2bee8c362633
+  bos: "<bos>"
+  eos: "<eos>"
+  pad: "<pad>"
+  # A turn ends with <turn|>. A turn of calls ends when the model hands over with <|tool_response>.
+  terminators: ["<turn|>", "<|tool_response>"]
+  options: { enable_thinking: false }
+  # With thinking off, the prompt for the first reply after a user message ends with this.
+  primer: "<|channel>thought\n<channel|>"
+gemma-4-e4b:
+  parser: gemma4
+  repository: google/gemma-4-E4B-it
+  revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+  files:
+    tokenizer.json: 91d9cf86906f78e197021fda88214d448e5c120665d0243a8e776e046986c6bc
+    chat_template.jinja: 0a2c8073c878ab1da004bee933a998606537bbb62016310352c7285c3f01c5b5
+    tokenizer_config.json: 9f4fec4b1dc6ecddf8f4a92e9caea5971c0e67d81309f3f9066a2bee8c362633
+  bos: "<bos>"
+  eos: "<eos>"
+  pad: "<pad>"
+  terminators: ["<turn|>", "<|tool_response>"]
+  options: { enable_thinking: false }
+ministral-3-14b:
+  parser: ministral3
+  repository: mistralai/Ministral-3-14B-Instruct-2512-BF16
+  revision: e4cc03482199411cf0051723b3303e2c6a93c8b6
+  files:
+    tokenizer.json: d5f6046775b112f0e2d456ee9dba450684ab964fe5c4e231599bdc6773028135
+    chat_template.jinja: 17fc5d68ccf26cfaabcd1de8c00d57b2ab3a232c13c6b4db628a5a9e700a2f3c
+    tokenizer_config.json: 9ea1ba673223b06cbb2ad13af6c01b44aa45f2a17da7c7da7829048f325b41cc
+    special_tokens_map.json: 0a5c981e8c5c6f8886ee007a6d4543a0be6b221cb9ca32a8709384a4c6fc8cbb
+  bos: "<s>"
+  eos: "</s>"
+  pad: "<pad>"
+  terminators: ["</s>"]
+  # The template adds a default system prompt with today's date. The server's tokenizer does not.
+  system_markers: ["[SYSTEM_PROMPT]", "[/SYSTEM_PROMPT]"]
+smollm3-3b: # only for the M3 curve
+  parser: null
+  repository: HuggingFaceTB/SmolLM3-3B
+  revision: fcdab600285a1a9288ed2b08a38e2499bb9cca79
+  files:
+    tokenizer.json: 7b6a500b662a34eb3f0374db856ba4ad7de4c81040571d78dc0d357238930005
+    chat_template.jinja: a67c8ce5792ac7cabbdd2c00d55bcea8e5f634408502ac27473e5a02366cab39
+    tokenizer_config.json: 59a64b39f05ee0acf7479bbccf99a44d9e481c1a4a494eb03838ae3c35eb29be
+  bos: null
+  eos: "<|im_end|>"
+  pad: "<|im_end|>"
+  terminators: ["<|im_end|>"]
+  options: { enable_thinking: false }

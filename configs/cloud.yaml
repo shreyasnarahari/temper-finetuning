@@ -12,7 +12,7 @@ runpod:
   registry_id: null # ID of the registry credential stored in RunPod
   network_volume_id: null # optional weight cache, mounted at cache_dir
   data_center_ids: []
-  container_disk_gb: 60
+  container_disk_gb: 120 # Gemma 4 31B alone is a 62.5 GB download
 modal:
   secret: temper
   volume: temper-cache

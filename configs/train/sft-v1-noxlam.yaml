@@ -1,0 +1,17 @@
+name: sft-v1-noxlam
+replaces: sft-v1
+reason: xLAM is gated and its terms are not accepted. Its 800 rows go to Toucan, the other source of credited calls.
+parent: { version: v0.1, path: data/v0.1, manifest_sha256: null }
+families: configs/train/families.yaml
+evaluation: configs/eval/suites.yaml
+seed: 3407
+sources: { temper: 4800, toucan: 2400, when2call: 800 }
+minimum: { no_call: 1200, clarify: 800, parallel: 1200, three_calls: 2400, error_recovery: 800 }
+template_cap: 160 # 2% of 8,000
+lengths: { ministral-3-14b: 8192, gemma-4-e4b: 8192 }
+hard_subset: # for Gemma 4 31B
+  rows: 6000
+  lengths: { gemma-4-31b: 6144 }
+  minimum: { no_call: 900, clarify: 600, parallel: 900, three_calls: 1800, error_recovery: 600 }
+  template_cap: 120
+prefix: 4000 # E4B rank and no-call experiments
