@@ -92,6 +92,7 @@ Append one entry per session. Keep the summary above current and preserve earlie
 
 | Date and owner | Revision | Steps attempted | Outcomes and evidence | Next action |
 | --- | --- | --- | --- | --- |
+| 2026-12-27, Claude Code | During Plan 04 | None. Note only | `uv.lock` is now `a64bdff4…`, workspace metadata only. The serving image stays valid. The training image needs a rebuild for the new code. `container_disk_gb` raised from 60 to 120, because the 31B is a 62.5 GB download | Unchanged |
 | 2026-12-27, Claude Code | During Plan 03 | None. Note only | `uv.lock` is now `00bb3c1c…`, workspace metadata only. The `8a17a50` serving image is still right for the teacher. Rebuild the training image before M4 | Unchanged |
 | 2026-12-26, Claude Code | Same day, during Plan 02 | Image rebuild | `uv.lock` is now `c4132775…`. Both images rebuilt from `8a17a50` and pass on the local GPU | Unchanged |
 | 2026-12-26, Claude Code | See `git log` | 01A–01D, 01E in part, 01F rehearsal | 308 CPU tests and 55 parity tests pass. Both images pass on a local GPU. No provider job, no spend | Owner setup, then push the images |

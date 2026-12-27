@@ -1,0 +1,196 @@
+{
+ "what": "tests/gpu_training.py: the production loader (Unsloth) and trainer on toy-size models of the real architectures with random weights, on a local GTX 1650 with emulated bf16. No real weights were loaded.",
+ "image": "ghcr.io/shreyasnarahari/temper-train:8a17a50fec3a4deb2f99adb9f6fea3e0ddc695f7 with this checkout mounted",
+ "runs": [
+  {
+   "model": "gemma-4-e4b",
+   "storage": "bf16",
+   "gpu": "NVIDIA GeForce GTX 1650",
+   "unsloth": "2026.12.8",
+   "exit_codes": [
+    0,
+    76,
+    0
+   ],
+   "inventory": {
+    "layers": 48,
+    "projections": {
+     "down_proj": 8,
+     "gate_proj": 8,
+     "k_proj": 4,
+     "o_proj": 8,
+     "q_proj": 8,
+     "up_proj": 8,
+     "v_proj": 4
+    },
+    "trainable_parameters": 26624,
+    "trainable_dtypes": {
+     "torch.float32": 96
+    },
+    "frozen_tensors_by_dtype": {
+     "torch.bfloat16": 99,
+     "torch.float32": 68
+    }
+   },
+   "first_loss": 6.44497537612915,
+   "token_weighted_loss": 6.444979190826416,
+   "microbatch_average_would_be": 6.498820066452026,
+   "losses": [
+    6.44497537612915,
+    5.617500305175781,
+    2.697676181793213,
+    2.032560110092163
+   ],
+   "resume_error": 0.0,
+   "resume_passed": true,
+   "cache_independence": {
+    "passed": true,
+    "max_logit_difference": 0.0
+   },
+   "pilot": {
+    "passed": true,
+    "seconds_per_update": 0.32,
+    "projected_hours": 0.0
+   },
+   "longest_rows": {
+    "longest_tokens": 35,
+    "seconds_per_update": [
+     0.363,
+     0.347
+    ],
+    "passed": false,
+    "peak_allocated_bytes": 22711808,
+    "peak_reserved_bytes": 27262976,
+    "headroom_bytes": 4267376640,
+    "note": "this 4 GB card can never show 4 GiB of headroom"
+   }
+  },
+  {
+   "model": "gemma-4-31b",
+   "storage": "nf4",
+   "gpu": "NVIDIA GeForce GTX 1650",
+   "unsloth": "2026.12.8",
+   "exit_codes": [
+    0,
+    76,
+    0
+   ],
+   "inventory": {
+    "layers": 53,
+    "projections": {
+     "down_proj": 8,
+     "gate_proj": 8,
+     "k_proj": 8,
+     "o_proj": 8,
+     "q_proj": 8,
+     "up_proj": 8,
+     "v_proj": 5
+    },
+    "trainable_parameters": 28544,
+    "trainable_dtypes": {
+     "torch.float32": 106
+    },
+    "frozen_tensors_by_dtype": {
+     "torch.bfloat16": 11,
+     "torch.float32": 55,
+     "torch.uint8": 53
+    },
+    "quantized_layers": 53
+   },
+   "first_loss": 6.638611793518066,
+   "token_weighted_loss": 6.637246608734131,
+   "microbatch_average_would_be": 6.656554937362671,
+   "losses": [
+    6.638611793518066,
+    7.098456382751465,
+    2.947315216064453,
+    2.0220460891723633
+   ],
+   "resume_error": 0.0,
+   "resume_passed": true,
+   "cache_independence": {
+    "passed": true,
+    "max_logit_difference": 0.0
+   },
+   "pilot": {
+    "passed": true,
+    "seconds_per_update": 0.337,
+    "projected_hours": 0.0
+   },
+   "longest_rows": {
+    "longest_tokens": 45,
+    "seconds_per_update": [
+     0.41,
+     0.449
+    ],
+    "passed": false,
+    "peak_allocated_bytes": 22554624,
+    "peak_reserved_bytes": 27262976,
+    "headroom_bytes": 4267376640,
+    "note": "this 4 GB card can never show 4 GiB of headroom"
+   }
+  },
+  {
+   "model": "ministral-3-14b",
+   "storage": "bf16",
+   "gpu": "NVIDIA GeForce GTX 1650",
+   "unsloth": "2026.12.8",
+   "exit_codes": [
+    0,
+    76,
+    0
+   ],
+   "inventory": {
+    "layers": 56,
+    "projections": {
+     "down_proj": 8,
+     "gate_proj": 8,
+     "k_proj": 8,
+     "o_proj": 8,
+     "q_proj": 8,
+     "up_proj": 8,
+     "v_proj": 8
+    },
+    "trainable_parameters": 29696,
+    "trainable_dtypes": {
+     "torch.float32": 112
+    },
+    "frozen_tensors_by_dtype": {
+     "torch.bfloat16": 89
+    }
+   },
+   "first_loss": 13.115730285644531,
+   "token_weighted_loss": 13.115729331970215,
+   "microbatch_average_would_be": 13.15633249282837,
+   "losses": [
+    13.115730285644531,
+    13.125211715698242,
+    10.7587308883667,
+    9.828275680541992
+   ],
+   "resume_error": 0.0,
+   "resume_passed": true,
+   "cache_independence": {
+    "passed": true,
+    "max_logit_difference": 0.0
+   },
+   "pilot": {
+    "passed": true,
+    "seconds_per_update": 0.278,
+    "projected_hours": 0.0
+   },
+   "longest_rows": {
+    "longest_tokens": 21,
+    "seconds_per_update": [
+     0.238,
+     0.221
+    ],
+    "passed": false,
+    "peak_allocated_bytes": 19132416,
+    "peak_reserved_bytes": 25165824,
+    "headroom_bytes": 4269473792,
+    "note": "this 4 GB card can never show 4 GiB of headroom"
+   }
+  }
+ ]
+}

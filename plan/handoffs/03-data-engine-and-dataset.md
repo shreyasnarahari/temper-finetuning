@@ -86,6 +86,7 @@ M3 arithmetic can start on CPU. Its curve comparison needs the 1,000 vetted rows
 - **Cannot start:** production SFT. It needs v0.1, the frozen suite and the M1 baselines.
 - **Changes for Plan 04.** The xLAM slice of 800 rows has no supply. When2Call holds refusals and questions but no direct answers, so the 800-row slice cannot supply them. Direct answers must come from Temper's no-call rows. Decide on both before building `sft-v1`.
 - **Changes for Plan 05.** Imported preferences keep the source's choice and name both behaviors, but have no `PreferencePair.reason`. Of 3,000 pairs, 290 prefer a refusal over an answer.
+- **Raise two quotas before the first v0.1 batch** (found in Plan 04). `no_call: 0.15` and `error_recovery: 0.10` give 900 and 600 rows, but `sft-v1` needs 1,200 and 800. See the [M4 rehearsal](../../docs/results/m4/README.md).
 - **Decide before the first v0.1 batch,** because each starts a new campaign if changed later: `proposal_batch_size` (16 tasks use only 48 of the 64 server slots) and the turn budget of 1,024 tokens. The pilot should settle both.
 - **A person must do the audits:** 12 blocks of 20 rows and then 200 final rows. No model may do it.
 - Raw parser examples (`tests/engine/fixtures/gemma_raw.jsonl`) are hand-written. Add at least 20 captured ones after the pilot.

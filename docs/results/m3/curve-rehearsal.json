@@ -1,0 +1,28 @@
+{
+  "what": "Rehearsal of the tool only. The model is an 8 million parameter SmolLM3 with random weights on a GTX 1650, with the 1,000 real rows and the real tokenizer. The M3 result needs SmolLM3 3B on a 48 GB card.",
+  "name": "Rehearsal with a toy random model",
+  "updates": 125,
+  "rows": 1000,
+  "order_sha256": "d78a029a694db8f86caa4b32de7f0fa6c1ab5457cbfe889126f5a9fbe49b950d",
+  "first_differing_input": null,
+  "loss_first": [
+    11.789899110794067,
+    11.789899110794067
+  ],
+  "loss_last": [
+    11.417792797088623,
+    11.417792797088623
+  ],
+  "max_loss_difference": 0.0,
+  "max_loss_difference_update": 1,
+  "mean_loss_difference": 0.0,
+  "threshold": 0.001,
+  "first_update_over_threshold": null,
+  "first_input_ids_over_threshold": null,
+  "first_gradients": {
+    "layers": 56,
+    "max_difference": 0.0,
+    "in": "model.layers.0.mlp.down_proj.a",
+    "largest_gradient": 0.10342883318662643
+  }
+}

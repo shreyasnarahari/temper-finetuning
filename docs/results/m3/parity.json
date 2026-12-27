@@ -1,0 +1,4016 @@
+{
+ "passed": true,
+ "worst": {
+  "lora/zero_b": 0.0,
+  "lora/nonzero_b": 0.0,
+  "dpo/eight_pairs": 9.5367431640625e-07,
+  "grpo/two_prompts": 0.0002979283162858337
+ },
+ "versions": {
+  "torch": "2.14.0+cpu",
+  "transformers": "5.18.0",
+  "peft": "0.22.0",
+  "trl": "1.19.0"
+ },
+ "grpo_conventions": {
+  "loss_type": "dapo",
+  "scale_rewards": "group",
+  "standard_deviation": "sample, n - 1",
+  "stabilizer": 0.0001,
+  "epsilon": 0.2,
+  "epsilon_high": 0.28,
+  "clip_interval": [
+   0.8,
+   1.28
+  ],
+  "mask_truncated_completions": true,
+  "normalizer": "eligible completion tokens of the whole effective batch",
+  "beta": 0.0
+ },
+ "rows": [
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/logits",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/loss",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/input_gradient",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.q_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.q_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.q_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.q_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.k_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.k_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.k_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.k_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.v_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.v_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.v_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.v_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.o_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.o_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.o_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.o_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.gate_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.gate_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.gate_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.gate_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.up_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.up_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.up_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.up_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.down_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.down_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.down_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.down_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.q_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.q_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.q_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.q_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.k_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.k_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.k_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.k_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.v_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.v_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.v_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.v_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.o_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.o_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.o_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.o_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.gate_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.gate_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.gate_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.gate_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.up_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.up_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.up_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.up_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.down_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.down_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.down_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.down_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/logits",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/loss",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/input_gradient",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.q_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.q_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.q_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.q_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.k_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.k_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.k_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.k_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.v_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.v_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.v_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.v_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.o_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.o_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.o_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.o_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.gate_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.gate_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.gate_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.gate_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.up_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.up_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.up_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.up_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.down_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.down_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.down_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.down_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.q_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.q_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.q_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.q_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.k_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.k_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.k_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.k_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.v_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.v_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.v_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.v_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.o_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.o_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.o_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.o_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.gate_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.gate_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.gate_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.gate_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.up_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.up_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.up_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.up_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.down_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.down_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.down_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/zero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.down_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/logits",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/loss",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/input_gradient",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.q_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.q_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.q_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.q_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.k_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.k_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.k_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.k_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.v_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.v_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.v_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.v_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.o_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.o_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.o_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.self_attn.o_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.gate_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.gate_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.gate_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.gate_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.up_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.up_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.up_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.up_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.down_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.down_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.down_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.0.mlp.down_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.q_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.q_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.q_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.q_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.k_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.k_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.k_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.k_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.v_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.v_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.v_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.v_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.o_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.o_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.o_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.self_attn.o_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.gate_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.gate_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.gate_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.gate_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.up_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.up_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.up_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.up_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.down_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.down_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.down_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "before/model.layers.1.mlp.down_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/logits",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/loss",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/input_gradient",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.q_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.q_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.q_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.q_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.k_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.k_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.k_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.k_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.v_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.v_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.v_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.v_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.o_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.o_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.o_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.self_attn.o_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.gate_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.gate_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.gate_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.gate_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.up_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.up_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.up_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.up_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.down_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.down_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.down_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.0.mlp.down_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.q_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.q_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.q_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.q_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.k_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.k_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.k_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.k_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.v_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.v_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.v_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.v_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.o_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.o_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.o_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.self_attn.o_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.gate_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.gate_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.gate_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.gate_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.up_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.up_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.up_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.up_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.down_proj.lora_a.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.down_proj.lora_a",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.down_proj.lora_b.grad",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "lora/nonzero_b",
+   "reference": "peft 0.22.0",
+   "path": "after/model.layers.1.mlp.down_proj.lora_b",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/policy_token_logps",
+   "error": 4.76837158203125e-07,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/policy_sequence_logps",
+   "error": 9.5367431640625e-07,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/reference_token_logps",
+   "error": 4.76837158203125e-07,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/reference_sequence_logps",
+   "error": 9.5367431640625e-07,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/loss",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.0.self_attn.q_proj.lora_A.default.weight.grad",
+   "error": 2.3283064365386963e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.0.self_attn.q_proj.lora_B.default.weight.grad",
+   "error": 1.7462298274040222e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.0.self_attn.k_proj.lora_A.default.weight.grad",
+   "error": 2.0372681319713593e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.0.self_attn.k_proj.lora_B.default.weight.grad",
+   "error": 3.2014213502407074e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.0.self_attn.v_proj.lora_A.default.weight.grad",
+   "error": 3.725290298461914e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.0.self_attn.v_proj.lora_B.default.weight.grad",
+   "error": 5.587935447692871e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.0.self_attn.o_proj.lora_A.default.weight.grad",
+   "error": 3.725290298461914e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.0.self_attn.o_proj.lora_B.default.weight.grad",
+   "error": 2.0954757928848267e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.0.mlp.gate_proj.lora_A.default.weight.grad",
+   "error": 9.313225746154785e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.0.mlp.gate_proj.lora_B.default.weight.grad",
+   "error": 1.3969838619232178e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.0.mlp.up_proj.lora_A.default.weight.grad",
+   "error": 6.693881005048752e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.0.mlp.up_proj.lora_B.default.weight.grad",
+   "error": 1.862645149230957e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.0.mlp.down_proj.lora_A.default.weight.grad",
+   "error": 9.89530235528946e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.0.mlp.down_proj.lora_B.default.weight.grad",
+   "error": 9.313225746154785e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.1.self_attn.q_proj.lora_A.default.weight.grad",
+   "error": 5.820766091346741e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.1.self_attn.q_proj.lora_B.default.weight.grad",
+   "error": 1.0186340659856796e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.1.self_attn.k_proj.lora_A.default.weight.grad",
+   "error": 8.731149137020111e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.1.self_attn.k_proj.lora_B.default.weight.grad",
+   "error": 9.094947017729282e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.1.self_attn.v_proj.lora_A.default.weight.grad",
+   "error": 3.725290298461914e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.1.self_attn.v_proj.lora_B.default.weight.grad",
+   "error": 3.259629011154175e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.1.self_attn.o_proj.lora_A.default.weight.grad",
+   "error": 1.862645149230957e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.1.self_attn.o_proj.lora_B.default.weight.grad",
+   "error": 3.725290298461914e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.1.mlp.gate_proj.lora_A.default.weight.grad",
+   "error": 4.656612873077393e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.1.mlp.gate_proj.lora_B.default.weight.grad",
+   "error": 3.4924596548080444e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.1.mlp.up_proj.lora_A.default.weight.grad",
+   "error": 3.2014213502407074e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.1.mlp.up_proj.lora_B.default.weight.grad",
+   "error": 2.9103830456733704e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.1.mlp.down_proj.lora_A.default.weight.grad",
+   "error": 2.9103830456733704e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/base_model.model.model.layers.1.mlp.down_proj.lora_B.default.weight.grad",
+   "error": 2.3283064365386963e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/policy_token_logps",
+   "error": 4.76837158203125e-07,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/policy_sequence_logps",
+   "error": 9.5367431640625e-07,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/reference_token_logps",
+   "error": 4.76837158203125e-07,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/reference_sequence_logps",
+   "error": 9.5367431640625e-07,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/loss",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.0.self_attn.q_proj.lora_A.default.weight.grad",
+   "error": 5.820766091346741e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.0.self_attn.q_proj.lora_B.default.weight.grad",
+   "error": 4.656612873077393e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.0.self_attn.k_proj.lora_A.default.weight.grad",
+   "error": 3.4924596548080444e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.0.self_attn.k_proj.lora_B.default.weight.grad",
+   "error": 4.656612873077393e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.0.self_attn.v_proj.lora_A.default.weight.grad",
+   "error": 7.450580596923828e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.0.self_attn.v_proj.lora_B.default.weight.grad",
+   "error": 2.7939677238464355e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.0.self_attn.o_proj.lora_A.default.weight.grad",
+   "error": 4.6566128730773926e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.0.self_attn.o_proj.lora_B.default.weight.grad",
+   "error": 3.725290298461914e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.0.mlp.gate_proj.lora_A.default.weight.grad",
+   "error": 1.1932570487260818e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.0.mlp.gate_proj.lora_B.default.weight.grad",
+   "error": 6.984919309616089e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.0.mlp.up_proj.lora_A.default.weight.grad",
+   "error": 1.3969838619232178e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.0.mlp.up_proj.lora_B.default.weight.grad",
+   "error": 1.1641532182693481e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.0.mlp.down_proj.lora_A.default.weight.grad",
+   "error": 1.3969838619232178e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.0.mlp.down_proj.lora_B.default.weight.grad",
+   "error": 6.984919309616089e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.1.self_attn.q_proj.lora_A.default.weight.grad",
+   "error": 1.1641532182693481e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.1.self_attn.q_proj.lora_B.default.weight.grad",
+   "error": 1.3096723705530167e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.1.self_attn.k_proj.lora_A.default.weight.grad",
+   "error": 8.731149137020111e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.1.self_attn.k_proj.lora_B.default.weight.grad",
+   "error": 7.275957614183426e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.1.self_attn.v_proj.lora_A.default.weight.grad",
+   "error": 2.7939677238464355e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.1.self_attn.v_proj.lora_B.default.weight.grad",
+   "error": 3.725290298461914e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.1.self_attn.o_proj.lora_A.default.weight.grad",
+   "error": 1.3969838619232178e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.1.self_attn.o_proj.lora_B.default.weight.grad",
+   "error": 1.3969838619232178e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.1.mlp.gate_proj.lora_A.default.weight.grad",
+   "error": 8.149072527885437e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.1.mlp.gate_proj.lora_B.default.weight.grad",
+   "error": 4.656612873077393e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.1.mlp.up_proj.lora_A.default.weight.grad",
+   "error": 4.656612873077393e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.1.mlp.up_proj.lora_B.default.weight.grad",
+   "error": 3.4924596548080444e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.1.mlp.down_proj.lora_A.default.weight.grad",
+   "error": 4.656612873077393e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/base_model.model.model.layers.1.mlp.down_proj.lora_B.default.weight.grad",
+   "error": 4.656612873077393e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/logged rewards/chosen",
+   "error": 2.421438694000244e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/logged rewards/rejected",
+   "error": 8.96397978067398e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_1/logged rewards/margins",
+   "error": 1.4901161193847656e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/logged rewards/chosen",
+   "error": 1.30385160446167e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/logged rewards/rejected",
+   "error": 2.8870999813079834e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "dpo/eight_pairs",
+   "reference": "trl 1.19.0",
+   "path": "update_2/logged rewards/margins",
+   "error": 1.4901161193847656e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "batch_1/advantages",
+   "error": 1.1920928955078125e-07,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/microbatch_1/loss",
+   "error": 1.4901161193847656e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/microbatch_2/loss",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/microbatch_3/loss",
+   "error": 3.725290298461914e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/microbatch_4/loss",
+   "error": 7.450580596923828e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/model.embed_tokens.weight.grad",
+   "error": 9.313225746154785e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/model.embed_tokens.weight.grad",
+   "error": 9.313225746154785e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/model.layers.0.self_attn.q_proj.weight.grad",
+   "error": 2.000888343900442e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/model.layers.0.self_attn.q_proj.weight.grad",
+   "error": 2.1827872842550278e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/model.layers.0.self_attn.k_proj.weight.grad",
+   "error": 2.546585164964199e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/model.layers.0.self_attn.k_proj.weight.grad",
+   "error": 3.2741809263825417e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/model.layers.0.self_attn.v_proj.weight.grad",
+   "error": 2.7939677238464355e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/model.layers.0.self_attn.v_proj.weight.grad",
+   "error": 2.7939677238464355e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/model.layers.0.self_attn.o_proj.weight.grad",
+   "error": 1.4842953532934189e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/model.layers.0.self_attn.o_proj.weight.grad",
+   "error": 1.862645149230957e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/model.layers.0.mlp.gate_proj.weight.grad",
+   "error": 1.7462298274040222e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/model.layers.0.mlp.gate_proj.weight.grad",
+   "error": 2.0736479200422764e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/model.layers.0.mlp.up_proj.weight.grad",
+   "error": 2.3283064365386963e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/model.layers.0.mlp.up_proj.weight.grad",
+   "error": 2.3283064365386963e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/model.layers.0.mlp.down_proj.weight.grad",
+   "error": 2.0372681319713593e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/model.layers.0.mlp.down_proj.weight.grad",
+   "error": 2.0372681319713593e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/model.layers.0.input_layernorm.weight.grad",
+   "error": 1.4551915228366852e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/model.layers.0.input_layernorm.weight.grad",
+   "error": 1.1641532182693481e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/model.layers.0.post_attention_layernorm.weight.grad",
+   "error": 1.4551915228366852e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/model.layers.0.post_attention_layernorm.weight.grad",
+   "error": 2.000888343900442e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/model.layers.1.self_attn.q_proj.weight.grad",
+   "error": 1.546140993013978e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/model.layers.1.self_attn.q_proj.weight.grad",
+   "error": 1.3642420526593924e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/model.layers.1.self_attn.k_proj.weight.grad",
+   "error": 1.2278178473934531e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/model.layers.1.self_attn.k_proj.weight.grad",
+   "error": 1.4551915228366852e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/model.layers.1.self_attn.v_proj.weight.grad",
+   "error": 1.862645149230957e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/model.layers.1.self_attn.v_proj.weight.grad",
+   "error": 1.862645149230957e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/model.layers.1.self_attn.o_proj.weight.grad",
+   "error": 9.89530235528946e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/model.layers.1.self_attn.o_proj.weight.grad",
+   "error": 9.313225746154785e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/model.layers.1.mlp.gate_proj.weight.grad",
+   "error": 2.0372681319713593e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/model.layers.1.mlp.gate_proj.weight.grad",
+   "error": 2.1100277081131935e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/model.layers.1.mlp.up_proj.weight.grad",
+   "error": 1.382431946694851e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/model.layers.1.mlp.up_proj.weight.grad",
+   "error": 1.3096723705530167e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/model.layers.1.mlp.down_proj.weight.grad",
+   "error": 2.3283064365386963e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/model.layers.1.mlp.down_proj.weight.grad",
+   "error": 2.3283064365386963e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/model.layers.1.input_layernorm.weight.grad",
+   "error": 8.731149137020111e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/model.layers.1.input_layernorm.weight.grad",
+   "error": 8.731149137020111e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/model.layers.1.post_attention_layernorm.weight.grad",
+   "error": 2.000888343900442e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/model.layers.1.post_attention_layernorm.weight.grad",
+   "error": 2.3646862246096134e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/model.norm.weight.grad",
+   "error": 2.3283064365386963e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/model.norm.weight.grad",
+   "error": 2.0372681319713593e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/lm_head.weight.grad",
+   "error": 8.381903171539307e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/undivided batch/lm_head.weight.grad",
+   "error": 1.0244548320770264e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/microbatch_1/loss",
+   "error": 2.9802322387695312e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/microbatch_2/loss",
+   "error": 1.4901161193847656e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/microbatch_3/loss",
+   "error": 7.450580596923828e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/microbatch_4/loss",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/model.embed_tokens.weight.grad",
+   "error": 9.313225746154785e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/model.embed_tokens.weight.grad",
+   "error": 9.313225746154785e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/model.layers.0.self_attn.q_proj.weight.grad",
+   "error": 1.7462298274040222e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/model.layers.0.self_attn.q_proj.weight.grad",
+   "error": 1.7462298274040222e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/model.layers.0.self_attn.k_proj.weight.grad",
+   "error": 1.7462298274040222e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/model.layers.0.self_attn.k_proj.weight.grad",
+   "error": 2.3283064365386963e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/model.layers.0.self_attn.v_proj.weight.grad",
+   "error": 7.450580596923828e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/model.layers.0.self_attn.v_proj.weight.grad",
+   "error": 7.450580596923828e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/model.layers.0.self_attn.o_proj.weight.grad",
+   "error": 6.51925802230835e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/model.layers.0.self_attn.o_proj.weight.grad",
+   "error": 5.587935447692871e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/model.layers.0.mlp.gate_proj.weight.grad",
+   "error": 1.0695657692849636e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/model.layers.0.mlp.gate_proj.weight.grad",
+   "error": 1.3969838619232178e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/model.layers.0.mlp.up_proj.weight.grad",
+   "error": 9.313225746154785e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/model.layers.0.mlp.up_proj.weight.grad",
+   "error": 9.313225746154785e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/model.layers.0.mlp.down_proj.weight.grad",
+   "error": 8.149072527885437e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/model.layers.0.mlp.down_proj.weight.grad",
+   "error": 1.1641532182693481e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/model.layers.0.input_layernorm.weight.grad",
+   "error": 4.656612873077393e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/model.layers.0.input_layernorm.weight.grad",
+   "error": 6.984919309616089e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/model.layers.0.post_attention_layernorm.weight.grad",
+   "error": 1.6007106751203537e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/model.layers.0.post_attention_layernorm.weight.grad",
+   "error": 1.1641532182693481e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/model.layers.1.self_attn.q_proj.weight.grad",
+   "error": 6.184563972055912e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/model.layers.1.self_attn.q_proj.weight.grad",
+   "error": 5.820766091346741e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/model.layers.1.self_attn.k_proj.weight.grad",
+   "error": 1.0186340659856796e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/model.layers.1.self_attn.k_proj.weight.grad",
+   "error": 1.1641532182693481e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/model.layers.1.self_attn.v_proj.weight.grad",
+   "error": 1.1175870895385742e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/model.layers.1.self_attn.v_proj.weight.grad",
+   "error": 1.1175870895385742e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/model.layers.1.self_attn.o_proj.weight.grad",
+   "error": 3.725290298461914e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/model.layers.1.self_attn.o_proj.weight.grad",
+   "error": 3.259629011154175e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/model.layers.1.mlp.gate_proj.weight.grad",
+   "error": 5.820766091346741e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/model.layers.1.mlp.gate_proj.weight.grad",
+   "error": 6.984919309616089e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/model.layers.1.mlp.up_proj.weight.grad",
+   "error": 9.313225746154785e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/model.layers.1.mlp.up_proj.weight.grad",
+   "error": 1.1641532182693481e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/model.layers.1.mlp.down_proj.weight.grad",
+   "error": 7.421476766467094e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/model.layers.1.mlp.down_proj.weight.grad",
+   "error": 8.294591680169106e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/model.layers.1.input_layernorm.weight.grad",
+   "error": 1.0477378964424133e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/model.layers.1.input_layernorm.weight.grad",
+   "error": 9.313225746154785e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/model.layers.1.post_attention_layernorm.weight.grad",
+   "error": 1.4551915228366852e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/model.layers.1.post_attention_layernorm.weight.grad",
+   "error": 1.4551915228366852e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/model.norm.weight.grad",
+   "error": 1.1641532182693481e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/model.norm.weight.grad",
+   "error": 1.1641532182693481e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/lm_head.weight.grad",
+   "error": 1.4901161193847656e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/undivided batch/lm_head.weight.grad",
+   "error": 1.1175870895385742e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "batch_2/advantages",
+   "error": 0.0002979283162858337,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/microbatch_1/loss",
+   "error": 3.725290298461914e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/microbatch_2/loss",
+   "error": 1.4901161193847656e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/microbatch_3/loss",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/microbatch_4/loss",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/model.embed_tokens.weight.grad",
+   "error": 1.1175870895385742e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/model.embed_tokens.weight.grad",
+   "error": 1.1175870895385742e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/model.layers.0.self_attn.q_proj.weight.grad",
+   "error": 5.238689482212067e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/model.layers.0.self_attn.q_proj.weight.grad",
+   "error": 5.238689482212067e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/model.layers.0.self_attn.k_proj.weight.grad",
+   "error": 3.4924596548080444e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/model.layers.0.self_attn.k_proj.weight.grad",
+   "error": 3.4924596548080444e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/model.layers.0.self_attn.v_proj.weight.grad",
+   "error": 4.6566128730773926e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/model.layers.0.self_attn.v_proj.weight.grad",
+   "error": 4.6566128730773926e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/model.layers.0.self_attn.o_proj.weight.grad",
+   "error": 3.725290298461914e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/model.layers.0.self_attn.o_proj.weight.grad",
+   "error": 5.587935447692871e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/model.layers.0.mlp.gate_proj.weight.grad",
+   "error": 1.3969838619232178e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/model.layers.0.mlp.gate_proj.weight.grad",
+   "error": 1.3969838619232178e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/model.layers.0.mlp.up_proj.weight.grad",
+   "error": 1.1641532182693481e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/model.layers.0.mlp.up_proj.weight.grad",
+   "error": 1.3969838619232178e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/model.layers.0.mlp.down_proj.weight.grad",
+   "error": 2.240994945168495e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/model.layers.0.mlp.down_proj.weight.grad",
+   "error": 2.2118911147117615e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/model.layers.0.input_layernorm.weight.grad",
+   "error": 5.529727786779404e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/model.layers.0.input_layernorm.weight.grad",
+   "error": 6.984919309616089e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/model.layers.0.post_attention_layernorm.weight.grad",
+   "error": 4.656612873077393e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/model.layers.0.post_attention_layernorm.weight.grad",
+   "error": 3.4924596548080444e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/model.layers.1.self_attn.q_proj.weight.grad",
+   "error": 1.0186340659856796e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/model.layers.1.self_attn.q_proj.weight.grad",
+   "error": 1.0186340659856796e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/model.layers.1.self_attn.k_proj.weight.grad",
+   "error": 1.5643308870494366e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/model.layers.1.self_attn.k_proj.weight.grad",
+   "error": 1.5643308870494366e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/model.layers.1.self_attn.v_proj.weight.grad",
+   "error": 5.587935447692871e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/model.layers.1.self_attn.v_proj.weight.grad",
+   "error": 5.587935447692871e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/model.layers.1.self_attn.o_proj.weight.grad",
+   "error": 5.587935447692871e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/model.layers.1.self_attn.o_proj.weight.grad",
+   "error": 5.587935447692871e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/model.layers.1.mlp.gate_proj.weight.grad",
+   "error": 9.604264050722122e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/model.layers.1.mlp.gate_proj.weight.grad",
+   "error": 9.313225746154785e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/model.layers.1.mlp.up_proj.weight.grad",
+   "error": 1.3969838619232178e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/model.layers.1.mlp.up_proj.weight.grad",
+   "error": 1.3969838619232178e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/model.layers.1.mlp.down_proj.weight.grad",
+   "error": 1.6298145055770874e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/model.layers.1.mlp.down_proj.weight.grad",
+   "error": 1.3969838619232178e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/model.layers.1.input_layernorm.weight.grad",
+   "error": 6.111804395914078e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/model.layers.1.input_layernorm.weight.grad",
+   "error": 6.111804395914078e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/model.layers.1.post_attention_layernorm.weight.grad",
+   "error": 1.1641532182693481e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/model.layers.1.post_attention_layernorm.weight.grad",
+   "error": 2.3283064365386963e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/model.norm.weight.grad",
+   "error": 1.862645149230957e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/model.norm.weight.grad",
+   "error": 1.862645149230957e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/lm_head.weight.grad",
+   "error": 1.4901161193847656e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/undivided batch/lm_head.weight.grad",
+   "error": 1.4901161193847656e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/microbatch_1/loss",
+   "error": 1.862645149230957e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/microbatch_2/loss",
+   "error": 1.4901161193847656e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/microbatch_3/loss",
+   "error": 1.4551915228366852e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/microbatch_4/loss",
+   "error": 0.0,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/model.embed_tokens.weight.grad",
+   "error": 1.1175870895385742e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/model.embed_tokens.weight.grad",
+   "error": 1.1175870895385742e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/model.layers.0.self_attn.q_proj.weight.grad",
+   "error": 8.149072527885437e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/model.layers.0.self_attn.q_proj.weight.grad",
+   "error": 8.149072527885437e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/model.layers.0.self_attn.k_proj.weight.grad",
+   "error": 1.1641532182693481e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/model.layers.0.self_attn.k_proj.weight.grad",
+   "error": 1.1641532182693481e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/model.layers.0.self_attn.v_proj.weight.grad",
+   "error": 5.587935447692871e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/model.layers.0.self_attn.v_proj.weight.grad",
+   "error": 5.587935447692871e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/model.layers.0.self_attn.o_proj.weight.grad",
+   "error": 6.51925802230835e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/model.layers.0.self_attn.o_proj.weight.grad",
+   "error": 6.51925802230835e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/model.layers.0.mlp.gate_proj.weight.grad",
+   "error": 1.1641532182693481e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/model.layers.0.mlp.gate_proj.weight.grad",
+   "error": 1.3969838619232178e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/model.layers.0.mlp.up_proj.weight.grad",
+   "error": 1.3969838619232178e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/model.layers.0.mlp.up_proj.weight.grad",
+   "error": 1.6298145055770874e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/model.layers.0.mlp.down_proj.weight.grad",
+   "error": 2.7939677238464355e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/model.layers.0.mlp.down_proj.weight.grad",
+   "error": 2.7939677238464355e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/model.layers.0.input_layernorm.weight.grad",
+   "error": 9.313225746154785e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/model.layers.0.input_layernorm.weight.grad",
+   "error": 9.313225746154785e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/model.layers.0.post_attention_layernorm.weight.grad",
+   "error": 3.4924596548080444e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/model.layers.0.post_attention_layernorm.weight.grad",
+   "error": 3.4924596548080444e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/model.layers.1.self_attn.q_proj.weight.grad",
+   "error": 5.820766091346741e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/model.layers.1.self_attn.q_proj.weight.grad",
+   "error": 5.820766091346741e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/model.layers.1.self_attn.k_proj.weight.grad",
+   "error": 8.731149137020111e-11,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/model.layers.1.self_attn.k_proj.weight.grad",
+   "error": 1.0186340659856796e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/model.layers.1.self_attn.v_proj.weight.grad",
+   "error": 1.1175870895385742e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/model.layers.1.self_attn.v_proj.weight.grad",
+   "error": 1.1175870895385742e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/model.layers.1.self_attn.o_proj.weight.grad",
+   "error": 2.3283064365386963e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/model.layers.1.self_attn.o_proj.weight.grad",
+   "error": 2.3283064365386963e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/model.layers.1.mlp.gate_proj.weight.grad",
+   "error": 1.1641532182693481e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/model.layers.1.mlp.gate_proj.weight.grad",
+   "error": 1.2223608791828156e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/model.layers.1.mlp.up_proj.weight.grad",
+   "error": 1.1641532182693481e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/model.layers.1.mlp.up_proj.weight.grad",
+   "error": 1.1641532182693481e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/model.layers.1.mlp.down_proj.weight.grad",
+   "error": 1.1641532182693481e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/model.layers.1.mlp.down_proj.weight.grad",
+   "error": 9.313225746154785e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/model.layers.1.input_layernorm.weight.grad",
+   "error": 8.731149137020111e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/model.layers.1.input_layernorm.weight.grad",
+   "error": 8.731149137020111e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/model.layers.1.post_attention_layernorm.weight.grad",
+   "error": 4.656612873077393e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/model.layers.1.post_attention_layernorm.weight.grad",
+   "error": 4.656612873077393e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/model.norm.weight.grad",
+   "error": 9.313225746154785e-10,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/model.norm.weight.grad",
+   "error": 1.0477378964424133e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/lm_head.weight.grad",
+   "error": 8.381903171539307e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/undivided batch/lm_head.weight.grad",
+   "error": 8.381903171539307e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_1/logged loss",
+   "error": 3.725290298461914e-09,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_2/logged loss",
+   "error": 2.2351741790771484e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_3/logged loss",
+   "error": 1.4901161193847656e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  },
+  {
+   "fixture": "grpo/two_prompts",
+   "reference": "trl 1.19.0",
+   "path": "update_4/logged loss",
+   "error": 1.4901161193847656e-08,
+   "tolerance": 0.001,
+   "status": "pass"
+  }
+ ]
+}
