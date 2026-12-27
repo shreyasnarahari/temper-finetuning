@@ -1,0 +1,18 @@
+# Every build of this model in one job. The proof runs on the card, because the bf16 model fits.
+name: export-ministral3-14b
+kind: batch
+image: train
+command:
+  - "python"
+  - "packages/export/build.py"
+  - "--config"
+  - "configs/export/ministral3_14b.yaml"
+  - "--steps"
+  - "merge,prove,gguf,quantize"
+  - "--push"
+gpu: 48gb-ada
+disk_gb: 150
+max_hours: 3
+max_cost_usd: 5
+secrets: ["HF_TOKEN"]
+cache_dir: /cache

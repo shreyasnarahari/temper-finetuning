@@ -1,0 +1,40 @@
+run: grpo-gemma4-e4b
+purpose: Does E4B decide better after practising with sandbox rewards? 800 updates in two segments.
+family: gemma-4-e4b
+base:
+  repository: google/gemma-4-E4B-it
+  revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+  storage: bf16
+# The selected SFT checkpoint, from docs/results/m4/selection.json. Nothing runs without the pins.
+parent: { run: sft-gemma4-e4b-r16, step: null, revision: null, adapter_sha256: null }
+adapter: { rank: 16, alpha: 32 }
+prompts: { dataset: data/v0.1, dataset_sha256: null, count: 2000, per_template: 40 }
+data: { path: data/grpo-v1, ids_sha256: null } # printed by `temper-train prompts`
+optimizer: { name: adamw_8bit, learning_rate: 5.0e-6, weight_decay: 0.01, max_grad_norm: 1.0 }
+context: 3072
+prompt_tokens: 2048
+completion_tokens: 1024
+completions: 16
+prompts_per_update: 4
+generation_batch: 16 # one group at a time; raise it if the card allows
+temperature: 1.0
+top_p: 1.0
+epsilon: 0.2
+epsilon_high: 0.28
+beta: 0.0
+curriculum: { attempts: 8, lowest: 1, highest: 7, screen: 400, passes: 2 }
+reward: # another number needs another version
+  version: r1
+  success: 1.0
+  format: 0.2
+  arguments: 0.2
+  extra_step: -0.05
+  no_call: -0.5
+  clarify: -0.5
+total_updates: 800
+warmup_updates: 10
+milestone_updates: [400, 600] # dev scores decide at 600 whether to go on
+save_every: 100
+review_every: 100
+review_rows: 20
+seed: 3407

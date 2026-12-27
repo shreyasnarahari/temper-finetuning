@@ -98,7 +98,11 @@ def inference_prompt(family: TextFamily, messages: Sequence[Message], tools: Seq
     return _Renderer(family, tools)(normalize(family, messages), prompt=True)
 
 
-def render(family: TextFamily, messages: Sequence[Message], tools: Sequence[Any]) -> Rendered:
+def render(
+    family: TextFamily, messages: Sequence[Message], tools: Sequence[Any], raw_tail: bool = False
+) -> Rendered:
+    """`raw_tail` is for a rejected branch that ends in a malformed reply. That reply has no parsed
+    form to compare with, so it must appear exactly as the model wrote it."""
     # Prompts are rendered without the tool declarations, which are long and always the same. They
     # stand before the first reply, so they only shift every position. That is checked below.
     draw, spec = _Renderer(family, ()), family.spec
@@ -127,7 +131,10 @@ def render(family: TextFamily, messages: Sequence[Message], tools: Sequence[Any]
         length += len(reply)
         copied = start + len(reply)
         replies.append(message)
-        _require_round_trip(family, message, reply)
+        if raw_tail and index == len(clean) - 1:
+            _require_verbatim(family, messages[index].content or "", reply)
+        else:
+            _require_round_trip(family, message, reply)
     if not spans:
         raise RenderError("no_reply")
     first = next(i for i, message in enumerate(clean) if message.role == "assistant")
@@ -149,6 +156,20 @@ def _require_round_trip(family: TextFamily, message: Message, reply: str) -> Non
         raise RenderError("unparsable_reply", error.reason) from None
     if (parsed.content, _calls(parsed)) != (message.content, _calls(message)):
         raise RenderError("changed_by_round_trip")
+
+
+# A malformed reply may contain broken call syntax, but nothing that opens or closes a turn.
+_TURN_MARKERS = {
+    "gemma4": ("<|turn>", "<turn|>", "<|tool_response>", "<tool_response|>", "<bos>", "<eos>"),
+    "ministral3": ("[INST]", "[/INST]", "[SYSTEM_PROMPT]", "[TOOL_RESULTS]", "<s>", "</s>"),
+}
+
+
+def _require_verbatim(family: TextFamily, raw: str, reply: str) -> None:
+    ending = next(end for end in family.spec.terminators if reply.endswith(end))
+    markers = _TURN_MARKERS[family.spec.parser] if family.spec.parser else ()
+    if reply.removesuffix(ending) != raw or any(marker in raw for marker in markers):
+        raise RenderError("malformed_reply_is_not_trainable")
 
 
 def _calls(message: Message) -> list[tuple[str, Any]]:

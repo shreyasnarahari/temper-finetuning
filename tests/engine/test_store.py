@@ -177,6 +177,20 @@ def test_old_snapshots_are_dropped(tmp_path):
     assert folders == {"000003", "000004", "000005"}
 
 
+def test_restore_takes_the_campaign_writer_lock(tmp_path):
+    store = remote(tmp_path, "local")
+    play(campaign(), tmp_path / "work", remote=store, max_batches=1)
+    push(
+        tmp_path / "work",
+        store,
+        json.loads(store.read_bytes("snapshots/000001/manifest.json"))["campaign_digest"],
+    )
+    target = tmp_path / "new"
+    target.mkdir()
+    with single_writer(target), pytest.raises(LedgerError, match="another process"):
+        restore(store, target, "d")
+
+
 def test_restore_refuses_to_overwrite_or_mix(tmp_path):
     store = remote(tmp_path, "local")
     play(campaign(), tmp_path / "work", max_batches=1)
@@ -212,7 +226,8 @@ def test_private_rows_need_a_private_repository():
 
 def test_the_production_campaign_is_pinned_and_waits_for_the_frozen_suite():
     config = load_campaign(ROOT / "configs/engine/v0.1.yaml")
-    assert config.quotas.minima(config.target_verified)["three_calls"] == 1800
+    minima = config.quotas.minima(config.target_verified)
+    assert (minima["three_calls"], minima["no_call"], minima["error_recovery"]) == (1800, 1380, 960)
     assert (config.audit_every, config.audit_sample) == (500, 20)
     with pytest.raises(ConfigError, match="is provisional"):
         evaluation_for(config, ROOT)
@@ -265,6 +280,7 @@ def test_speed_settings_do_not_change_the_campaign():
         ({"teacher": served(revision="main")}, "full commit hash"),
         ({"teacher": served()}, "a person must audit"),
         ({"max_tokens_per_turn": 20000}, "does not fit"),
+        ({"tasks": ["ops/flag_value/1100005"]}, "belongs to test"),
         ({"unknown": 1}, "Extra inputs"),
     ],
 )

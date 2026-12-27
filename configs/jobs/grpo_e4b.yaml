@@ -1,0 +1,10 @@
+# Launch it with --stop-after-checkpoint 400, then 600, and without it for the rest.
+name: grpo-gemma4-e4b
+kind: batch
+image: train
+command: ["temper-train", "grpo", "--config", "configs/train/grpo_gemma4_e4b.yaml", "--resume"]
+gpu: 48gb-ada
+max_hours: 6
+max_cost_usd: 8
+secrets: ["HF_TOKEN", "WANDB_API_KEY"]
+cache_dir: /cache

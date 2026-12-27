@@ -105,6 +105,46 @@ def test_tampering_quarantines_the_row(edit, reason):
     assert found["reasons"][0].startswith(reason)
 
 
+def edit_provenance(values):
+    values["trajectory"]["source"] = "policy"
+    values["trajectory"]["license"] = ""
+
+
+def edit_qwen(values):
+    from temper_sandbox.core.episode import trajectory_id
+
+    values["trajectory"]["model_id"] = "Qwen/Qwen3"
+    values["model_id"] = "Qwen/Qwen3"
+    values["trajectory"]["traj_id"] = trajectory_id(
+        values["task"]["task_id"], "Qwen/Qwen3", values["sample_index"]
+    )
+
+
+def edit_traj_id(values):
+    values["trajectory"]["traj_id"] = "0" * 64
+
+
+def edit_identity(values):
+    values["model_id"] = "other-teacher"
+    values["sample_index"] = 9
+
+
+@pytest.mark.parametrize(
+    ("edit", "reason"),
+    [
+        (edit_provenance, "provenance"),
+        (edit_qwen, "prohibited_generator"),
+        (edit_traj_id, "traj_id_mismatch"),
+        (edit_identity, "model_id_mismatch"),
+    ],
+)
+def test_identity_and_provenance_are_part_of_the_keep_gate(edit, reason):
+    envelope = golden()
+    found = judge(changed(envelope, edit), envelope.task)
+    assert found["disposition"] == "quarantined"
+    assert found["reasons"] == [reason]
+
+
 def test_a_failed_check_is_the_reason():
     compiled = OPS.compiled("rollback_one", 101)
     for wrong in compiled.wrong:

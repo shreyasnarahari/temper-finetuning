@@ -155,6 +155,14 @@ class ModalProvider(BaseProvider):
             self._gateway.stop_app(name)
         return None
 
+    def confirmed_stopped(self, attempt_id: str) -> bool:
+        """A missing app or a pending stop is insufficient evidence to release a reservation."""
+        name = app_name(attempt_id)
+        matches = [app for app in self._gateway.apps() if app["name"] == name]
+        return bool(matches) and all(
+            app["state"] == "stopped" and app["tasks"] == "0" for app in matches
+        )
+
     def live_attempts(self) -> dict[str, str]:
         return {
             app["name"].removeprefix(APP_PREFIX): app["name"]

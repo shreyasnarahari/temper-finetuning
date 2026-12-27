@@ -23,6 +23,8 @@ command:
   - "64"
   - "--quantization"
   - "fp8"
+  - "--chat-template-content-format"
+  - "string"
 gpu: 48gb-ada
 max_hours: 3
 max_cost_usd: 8

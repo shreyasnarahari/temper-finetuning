@@ -1,0 +1,894 @@
+{
+ "model": "gemma-4-e4b",
+ "parser": "gemma4",
+ "tokenizer": {
+  "template": "a99af86b958b65b203f273f39531a5aee00f23bc29dd230987b77c2eaead0026",
+  "vocabulary": "91d9cf86906f78e197021fda88214d448e5c120665d0243a8e776e046986c6bc"
+ },
+ "stops": {
+  "<turn|>": 106,
+  "<|tool_response>": 50
+ },
+ "markers": {
+  "<|tool_call>": 48,
+  "<tool_call|>": 49,
+  "<|\"|>": 52
+ },
+ "cases": [
+  {
+   "id": "direct",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You run operations. Use the tools. Ask if unsure."
+    },
+    {
+     "role": "user",
+     "content": "What is a feature flag?"
+    }
+   ],
+   "tools": [
+    {
+     "name": "ops.get_flag",
+     "description": "Read one flag, for example \"beta\".",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "key": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "key"
+      ]
+     }
+    },
+    {
+     "name": "ops.set_route",
+     "description": "Send traffic to a target.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "service": {
+        "type": "string",
+        "enum": [
+         "web",
+         "api"
+        ]
+       },
+       "rules": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "share": {
+           "type": "number"
+          }
+         }
+        }
+       },
+       "dry_run": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "dry_run"
+      ]
+     }
+    }
+   ],
+   "text": "<bos><|turn>system\nYou run operations. Use the tools. Ask if unsure.<|tool>declaration:ops__get_flag{description:<|\"|>Read one flag, for example \"beta\".<|\"|>,parameters:{properties:{key:{type:<|\"|>STRING<|\"|>}},required:[<|\"|>key<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><|tool>declaration:ops__set_route{description:<|\"|>Send traffic to a target.<|\"|>,parameters:{properties:{dry_run:{type:<|\"|>BOOLEAN<|\"|>},rules:{items:{properties:{share:{type:<|\"|>NUMBER<|\"|>}},type:<|\"|>OBJECT<|\"|>},type:<|\"|>ARRAY<|\"|>},service:{enum:[<|\"|>web<|\"|>,<|\"|>api<|\"|>],type:<|\"|>STRING<|\"|>}},required:[<|\"|>dry_run<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><turn|>\n<|turn>user\nWhat is a feature flag?<turn|>\n<|turn>model\n",
+   "ids": [2,105,9731,107,3048,1845,6675,236761,6890,506,6436,236761,29020,768,54538,236761,46,163688,236787,3667,1269,828,236779,16213,236782,7777,236787,52,6190,886,8134,236764,573,2591,623,3357,3056,52,236764,19031,29616,15921,29616,2478,29616,2084,236787,52,35410,52,5237,15979,24845,52,2478,52,1604,2084,236787,52,60688,52,1807,47,46,163688,236787,3667,1269,1025,236779,11679,236782,7777,236787,52,15617,8827,531,496,3328,236761,52,236764,19031,29616,15921,29616,51686,236779,4503,29616,2084,236787,52,166264,1536,52,1263,27590,29616,7633,29616,15921,29616,23788,29616,2084,236787,52,38631,52,5237,2084,236787,52,60688,52,1263,2084,236787,52,48832,52,1263,8114,29616,24626,24845,52,5166,52,236764,52,3677,52,1604,2084,236787,52,35410,52,5237,15979,24845,52,51686,236779,4503,52,1604,2084,236787,52,60688,52,1807,47,106,107,105,2364,107,3689,563,496,4926,8134,236881,106,107,105,4368,107]
+  },
+  {
+   "id": "no-system-prompt",
+   "messages": [
+    {
+     "role": "user",
+     "content": "What is a feature flag?"
+    }
+   ],
+   "tools": [
+    {
+     "name": "ops.get_flag",
+     "description": "Read one flag, for example \"beta\".",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "key": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "key"
+      ]
+     }
+    }
+   ],
+   "text": "<bos><|turn>system\n<|tool>declaration:ops__get_flag{description:<|\"|>Read one flag, for example \"beta\".<|\"|>,parameters:{properties:{key:{type:<|\"|>STRING<|\"|>}},required:[<|\"|>key<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><turn|>\n<|turn>user\nWhat is a feature flag?<turn|>\n<|turn>model\n",
+   "ids": [2,105,9731,107,46,163688,236787,3667,1269,828,236779,16213,236782,7777,236787,52,6190,886,8134,236764,573,2591,623,3357,3056,52,236764,19031,29616,15921,29616,2478,29616,2084,236787,52,35410,52,5237,15979,24845,52,2478,52,1604,2084,236787,52,60688,52,1807,47,106,107,105,2364,107,3689,563,496,4926,8134,236881,106,107,105,4368,107]
+  },
+  {
+   "id": "no-tools",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You run operations. Use the tools. Ask if unsure."
+    },
+    {
+     "role": "user",
+     "content": "Say hello."
+    }
+   ],
+   "tools": [],
+   "text": "<bos><|turn>system\nYou run operations. Use the tools. Ask if unsure.<turn|>\n<|turn>user\nSay hello.<turn|>\n<|turn>model\n",
+   "ids": [2,105,9731,107,3048,1845,6675,236761,6890,506,6436,236761,29020,768,54538,236761,106,107,105,2364,107,37889,29104,236761,106,107,105,4368,107]
+  },
+  {
+   "id": "clarify",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You run operations. Use the tools. Ask if unsure."
+    },
+    {
+     "role": "user",
+     "content": "Turn it on."
+    },
+    {
+     "role": "assistant",
+     "content": "Which flag do you mean?"
+    },
+    {
+     "role": "user",
+     "content": "b"
+    }
+   ],
+   "tools": [
+    {
+     "name": "ops.get_flag",
+     "description": "Read one flag, for example \"beta\".",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "key": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "key"
+      ]
+     }
+    }
+   ],
+   "text": "<bos><|turn>system\nYou run operations. Use the tools. Ask if unsure.<|tool>declaration:ops__get_flag{description:<|\"|>Read one flag, for example \"beta\".<|\"|>,parameters:{properties:{key:{type:<|\"|>STRING<|\"|>}},required:[<|\"|>key<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><turn|>\n<|turn>user\nTurn it on.<turn|>\n<|turn>model\nWhich flag do you mean?<turn|>\n<|turn>user\nb<turn|>\n<|turn>model\n",
+   "ids": [2,105,9731,107,3048,1845,6675,236761,6890,506,6436,236761,29020,768,54538,236761,46,163688,236787,3667,1269,828,236779,16213,236782,7777,236787,52,6190,886,8134,236764,573,2591,623,3357,3056,52,236764,19031,29616,15921,29616,2478,29616,2084,236787,52,35410,52,5237,15979,24845,52,2478,52,1604,2084,236787,52,60688,52,1807,47,106,107,105,2364,107,22354,625,580,236761,106,107,105,4368,107,24249,8134,776,611,2689,236881,106,107,105,2364,107,236763,106,107,105,4368,107]
+  },
+  {
+   "id": "single",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You run operations. Use the tools. Ask if unsure."
+    },
+    {
+     "role": "user",
+     "content": "Is a on?"
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_1_0",
+       "name": "ops.get_flag",
+       "arguments": {
+        "key": "a"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "content": "{\"on\":true}",
+     "tool_call_id": "call_1_0",
+     "name": "ops.get_flag"
+    }
+   ],
+   "tools": [
+    {
+     "name": "ops.get_flag",
+     "description": "Read one flag, for example \"beta\".",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "key": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "key"
+      ]
+     }
+    }
+   ],
+   "text": "<bos><|turn>system\nYou run operations. Use the tools. Ask if unsure.<|tool>declaration:ops__get_flag{description:<|\"|>Read one flag, for example \"beta\".<|\"|>,parameters:{properties:{key:{type:<|\"|>STRING<|\"|>}},required:[<|\"|>key<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><turn|>\n<|turn>user\nIs a on?<turn|>\n<|turn>model\n<|tool_call>call:ops__get_flag{key:<|\"|>a<|\"|>}<tool_call|><|tool_response>response:ops__get_flag{value:<|\"|>{\"on\":true}<|\"|>}<tool_response|>",
+   "ids": [2,105,9731,107,3048,1845,6675,236761,6890,506,6436,236761,29020,768,54538,236761,46,163688,236787,3667,1269,828,236779,16213,236782,7777,236787,52,6190,886,8134,236764,573,2591,623,3357,3056,52,236764,19031,29616,15921,29616,2478,29616,2084,236787,52,35410,52,5237,15979,24845,52,2478,52,1604,2084,236787,52,60688,52,1807,47,106,107,105,2364,107,4602,496,580,236881,106,107,105,4368,107,48,6639,236787,3667,1269,828,236779,16213,236782,2478,236787,52,236746,52,236783,49,50,6275,236787,3667,1269,828,236779,16213,236782,2394,236787,52,14937,498,1083,3397,236783,52,236783,51]
+  },
+  {
+   "id": "parallel",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You run operations. Use the tools. Ask if unsure."
+    },
+    {
+     "role": "user",
+     "content": "Are a and b on?"
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_1_0",
+       "name": "ops.get_flag",
+       "arguments": {
+        "key": "a"
+       }
+      },
+      {
+       "id": "call_1_1",
+       "name": "ops.get_flag",
+       "arguments": {
+        "key": "b"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "content": "{\"on\":true}",
+     "tool_call_id": "call_1_0",
+     "name": "ops.get_flag"
+    },
+    {
+     "role": "tool",
+     "content": "{\"on\":false}",
+     "tool_call_id": "call_1_1",
+     "name": "ops.get_flag"
+    }
+   ],
+   "tools": [
+    {
+     "name": "ops.get_flag",
+     "description": "Read one flag, for example \"beta\".",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "key": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "key"
+      ]
+     }
+    },
+    {
+     "name": "ops.set_route",
+     "description": "Send traffic to a target.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "service": {
+        "type": "string",
+        "enum": [
+         "web",
+         "api"
+        ]
+       },
+       "rules": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "share": {
+           "type": "number"
+          }
+         }
+        }
+       },
+       "dry_run": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "dry_run"
+      ]
+     }
+    }
+   ],
+   "text": "<bos><|turn>system\nYou run operations. Use the tools. Ask if unsure.<|tool>declaration:ops__get_flag{description:<|\"|>Read one flag, for example \"beta\".<|\"|>,parameters:{properties:{key:{type:<|\"|>STRING<|\"|>}},required:[<|\"|>key<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><|tool>declaration:ops__set_route{description:<|\"|>Send traffic to a target.<|\"|>,parameters:{properties:{dry_run:{type:<|\"|>BOOLEAN<|\"|>},rules:{items:{properties:{share:{type:<|\"|>NUMBER<|\"|>}},type:<|\"|>OBJECT<|\"|>},type:<|\"|>ARRAY<|\"|>},service:{enum:[<|\"|>web<|\"|>,<|\"|>api<|\"|>],type:<|\"|>STRING<|\"|>}},required:[<|\"|>dry_run<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><turn|>\n<|turn>user\nAre a and b on?<turn|>\n<|turn>model\n<|tool_call>call:ops__get_flag{key:<|\"|>a<|\"|>}<tool_call|><|tool_call>call:ops__get_flag{key:<|\"|>b<|\"|>}<tool_call|><|tool_response>response:ops__get_flag{value:<|\"|>{\"on\":true}<|\"|>}<tool_response|><|tool_response>response:ops__get_flag{value:<|\"|>{\"on\":false}<|\"|>}<tool_response|>",
+   "ids": [2,105,9731,107,3048,1845,6675,236761,6890,506,6436,236761,29020,768,54538,236761,46,163688,236787,3667,1269,828,236779,16213,236782,7777,236787,52,6190,886,8134,236764,573,2591,623,3357,3056,52,236764,19031,29616,15921,29616,2478,29616,2084,236787,52,35410,52,5237,15979,24845,52,2478,52,1604,2084,236787,52,60688,52,1807,47,46,163688,236787,3667,1269,1025,236779,11679,236782,7777,236787,52,15617,8827,531,496,3328,236761,52,236764,19031,29616,15921,29616,51686,236779,4503,29616,2084,236787,52,166264,1536,52,1263,27590,29616,7633,29616,15921,29616,23788,29616,2084,236787,52,38631,52,5237,2084,236787,52,60688,52,1263,2084,236787,52,48832,52,1263,8114,29616,24626,24845,52,5166,52,236764,52,3677,52,1604,2084,236787,52,35410,52,5237,15979,24845,52,51686,236779,4503,52,1604,2084,236787,52,60688,52,1807,47,106,107,105,2364,107,14219,496,532,518,580,236881,106,107,105,4368,107,48,6639,236787,3667,1269,828,236779,16213,236782,2478,236787,52,236746,52,236783,49,48,6639,236787,3667,1269,828,236779,16213,236782,2478,236787,52,236763,52,236783,49,50,6275,236787,3667,1269,828,236779,16213,236782,2394,236787,52,14937,498,1083,3397,236783,52,236783,51,50,6275,236787,3667,1269,828,236779,16213,236782,2394,236787,52,14937,498,1083,4530,236783,52,236783,51]
+  },
+  {
+   "id": "nested",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You run operations. Use the tools. Ask if unsure."
+    },
+    {
+     "role": "user",
+     "content": "Route a quarter."
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_1_0",
+       "name": "ops.set_route",
+       "arguments": {
+        "service": "web",
+        "rules": [
+         {
+          "share": 0.25,
+          "match": {
+           "path": "a \"quoted\" \\\\ path\\n",
+           "tags": [
+            "x",
+            "{y}: z,"
+           ]
+          }
+         },
+         {
+          "share": 1,
+          "match": null
+         }
+        ],
+        "dry_run": true
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "content": "{\"applied\":[{\"match\":{\"path\":\"a \\\"quoted\\\" \\\\\\\\ path\\\\n\",\"tags\":[\"x\",\"{y}: z,\"]},\"share\":0.25},{\"match\":null,\"share\":1}],\"ok\":true}",
+     "tool_call_id": "call_1_0",
+     "name": "ops.set_route"
+    }
+   ],
+   "tools": [
+    {
+     "name": "ops.set_route",
+     "description": "Send traffic to a target.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "service": {
+        "type": "string",
+        "enum": [
+         "web",
+         "api"
+        ]
+       },
+       "rules": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "share": {
+           "type": "number"
+          }
+         }
+        }
+       },
+       "dry_run": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "dry_run"
+      ]
+     }
+    }
+   ],
+   "text": "<bos><|turn>system\nYou run operations. Use the tools. Ask if unsure.<|tool>declaration:ops__set_route{description:<|\"|>Send traffic to a target.<|\"|>,parameters:{properties:{dry_run:{type:<|\"|>BOOLEAN<|\"|>},rules:{items:{properties:{share:{type:<|\"|>NUMBER<|\"|>}},type:<|\"|>OBJECT<|\"|>},type:<|\"|>ARRAY<|\"|>},service:{enum:[<|\"|>web<|\"|>,<|\"|>api<|\"|>],type:<|\"|>STRING<|\"|>}},required:[<|\"|>dry_run<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><turn|>\n<|turn>user\nRoute a quarter.<turn|>\n<|turn>model\n<|tool_call>call:ops__set_route{dry_run:true,rules:[{match:{path:<|\"|>a \"quoted\" \\\\ path\\n<|\"|>,tags:[<|\"|>x<|\"|>,<|\"|>{y}: z,<|\"|>]},share:0.25},{match:null,share:1}],service:<|\"|>web<|\"|>}<tool_call|><|tool_response>response:ops__set_route{value:<|\"|>{\"applied\":[{\"match\":{\"path\":\"a \\\"quoted\\\" \\\\\\\\ path\\\\n\",\"tags\":[\"x\",\"{y}: z,\"]},\"share\":0.25},{\"match\":null,\"share\":1}],\"ok\":true}<|\"|>}<tool_response|>",
+   "ids": [2,105,9731,107,3048,1845,6675,236761,6890,506,6436,236761,29020,768,54538,236761,46,163688,236787,3667,1269,1025,236779,11679,236782,7777,236787,52,15617,8827,531,496,3328,236761,52,236764,19031,29616,15921,29616,51686,236779,4503,29616,2084,236787,52,166264,1536,52,1263,27590,29616,7633,29616,15921,29616,23788,29616,2084,236787,52,38631,52,5237,2084,236787,52,60688,52,1263,2084,236787,52,48832,52,1263,8114,29616,24626,24845,52,5166,52,236764,52,3677,52,1604,2084,236787,52,35410,52,5237,15979,24845,52,51686,236779,4503,52,1604,2084,236787,52,60688,52,1807,47,106,107,105,2364,107,6870,496,7737,236761,106,107,105,4368,107,48,6639,236787,3667,1269,1025,236779,11679,236782,51686,236779,4503,236787,3397,236764,27590,24845,236782,10480,29616,2337,236787,52,236746,623,148758,236775,1704,2479,236785,236749,52,236764,19112,24845,52,236781,52,236764,52,236782,236762,7493,904,236764,52,59117,23788,236787,236771,236761,236778,236810,49365,10480,236787,6455,236764,23788,236787,236770,104960,8114,236787,52,5166,52,236783,49,50,6275,236787,3667,1269,1025,236779,11679,236782,2394,236787,52,14937,103411,119777,10480,68693,2337,12375,236746,7339,148758,8455,1704,4084,2479,4084,236749,4337,19112,138609,236781,4337,236782,236762,7493,904,236764,152254,236775,23788,1083,236771,236761,236778,236810,93163,10480,1083,6455,2098,23788,1083,236770,236783,84123,680,1083,3397,236783,52,236783,51]
+  },
+  {
+   "id": "recovery",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You run operations. Use the tools. Ask if unsure."
+    },
+    {
+     "role": "user",
+     "content": "Is c on?"
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_1_0",
+       "name": "ops.get_flag",
+       "arguments": {
+        "key": "C"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "content": "{\"error\":\"not_found\",\"hint\":\"keys are lower case\"}",
+     "tool_call_id": "call_1_0",
+     "name": "ops.get_flag"
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_2_0",
+       "name": "ops.get_flag",
+       "arguments": {
+        "key": "c"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "content": "{\"on\":true}",
+     "tool_call_id": "call_2_0",
+     "name": "ops.get_flag"
+    }
+   ],
+   "tools": [
+    {
+     "name": "ops.get_flag",
+     "description": "Read one flag, for example \"beta\".",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "key": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "key"
+      ]
+     }
+    }
+   ],
+   "text": "<bos><|turn>system\nYou run operations. Use the tools. Ask if unsure.<|tool>declaration:ops__get_flag{description:<|\"|>Read one flag, for example \"beta\".<|\"|>,parameters:{properties:{key:{type:<|\"|>STRING<|\"|>}},required:[<|\"|>key<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><turn|>\n<|turn>user\nIs c on?<turn|>\n<|turn>model\n<|tool_call>call:ops__get_flag{key:<|\"|>C<|\"|>}<tool_call|><|tool_response>response:ops__get_flag{value:<|\"|>{\"error\":\"not_found\",\"hint\":\"keys are lower case\"}<|\"|>}<tool_response|><|tool_call>call:ops__get_flag{key:<|\"|>c<|\"|>}<tool_call|><|tool_response>response:ops__get_flag{value:<|\"|>{\"on\":true}<|\"|>}<tool_response|>",
+   "ids": [2,105,9731,107,3048,1845,6675,236761,6890,506,6436,236761,29020,768,54538,236761,46,163688,236787,3667,1269,828,236779,16213,236782,7777,236787,52,6190,886,8134,236764,573,2591,623,3357,3056,52,236764,19031,29616,15921,29616,2478,29616,2084,236787,52,35410,52,5237,15979,24845,52,2478,52,1604,2084,236787,52,60688,52,1807,47,106,107,105,2364,107,4602,505,580,236881,106,107,105,4368,107,48,6639,236787,3667,1269,828,236779,16213,236782,2478,236787,52,236780,52,236783,49,50,6275,236787,3667,1269,828,236779,16213,236782,2394,236787,52,14937,1899,12375,2217,236779,13395,4337,45581,12375,10422,659,3718,1624,25938,52,236783,51,48,6639,236787,3667,1269,828,236779,16213,236782,2478,236787,52,236755,52,236783,49,50,6275,236787,3667,1269,828,236779,16213,236782,2394,236787,52,14937,498,1083,3397,236783,52,236783,51]
+  },
+  {
+   "id": "unicode",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You run operations. Use the tools. Ask if unsure."
+    },
+    {
+     "role": "user",
+     "content": "Ist „Zürich 東京 🚲“ an?\t\n\n  Danke…"
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_1_0",
+       "name": "ops.get_flag",
+       "arguments": {
+        "key": "Zürich 東京 🚲"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "content": "{\"key\":\"Zürich 東京 🚲\",\"on\":false}",
+     "tool_call_id": "call_1_0",
+     "name": "ops.get_flag"
+    }
+   ],
+   "tools": [
+    {
+     "name": "ops.get_flag",
+     "description": "Read one flag, for example \"beta\".",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "key": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "key"
+      ]
+     }
+    }
+   ],
+   "text": "<bos><|turn>system\nYou run operations. Use the tools. Ask if unsure.<|tool>declaration:ops__get_flag{description:<|\"|>Read one flag, for example \"beta\".<|\"|>,parameters:{properties:{key:{type:<|\"|>STRING<|\"|>}},required:[<|\"|>key<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><turn|>\n<|turn>user\nIst „Zürich 東京 🚲“ an?\t\n\n  Danke…<turn|>\n<|turn>model\n<|tool_call>call:ops__get_flag{key:<|\"|>Zürich 東京 🚲<|\"|>}<tool_call|><|tool_response>response:ops__get_flag{value:<|\"|>{\"key\":\"Zürich 東京 🚲\",\"on\":false}<|\"|>}<tool_response|>",
+   "ids": [2,105,9731,107,3048,1845,6675,236761,6890,506,6436,236761,29020,768,54538,236761,46,163688,236787,3667,1269,828,236779,16213,236782,7777,236787,52,6190,886,8134,236764,573,2591,623,3357,3056,52,236764,19031,29616,15921,29616,2478,29616,2084,236787,52,35410,52,5237,15979,24845,52,2478,52,1604,2084,236787,52,60688,52,1807,47,106,107,105,2364,107,90481,5876,236953,105214,86459,236743,251261,236913,614,236881,255968,108,138,186714,237064,106,107,105,4368,107,48,6639,236787,3667,1269,828,236779,16213,236782,2478,236787,52,236953,105214,86459,236743,251261,52,236783,49,50,6275,236787,3667,1269,828,236779,16213,236782,2394,236787,52,14937,2478,12375,236953,105214,86459,236743,251261,4337,498,1083,4530,236783,52,236783,51]
+  },
+  {
+   "id": "long",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You run operations. Use the tools. Ask if unsure."
+    },
+    {
+     "role": "user",
+     "content": "Step 1: is region-1/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. "
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_1_0",
+       "name": "ops.get_flag",
+       "arguments": {
+        "key": "region-1/checkout"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "content": "{\"key\":\"region-1/checkout\",\"on\":false,\"owner\":\"team-a\"}",
+     "tool_call_id": "call_1_0",
+     "name": "ops.get_flag"
+    },
+    {
+     "role": "assistant",
+     "content": "region-1/checkout is off."
+    },
+    {
+     "role": "user",
+     "content": "Step 2: is region-2/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. "
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_2_0",
+       "name": "ops.get_flag",
+       "arguments": {
+        "key": "region-2/checkout"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "content": "{\"key\":\"region-2/checkout\",\"on\":true,\"owner\":\"team-a\"}",
+     "tool_call_id": "call_2_0",
+     "name": "ops.get_flag"
+    },
+    {
+     "role": "assistant",
+     "content": "region-2/checkout is on."
+    },
+    {
+     "role": "user",
+     "content": "Step 3: is region-3/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. "
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_3_0",
+       "name": "ops.get_flag",
+       "arguments": {
+        "key": "region-3/checkout"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "content": "{\"key\":\"region-3/checkout\",\"on\":false,\"owner\":\"team-a\"}",
+     "tool_call_id": "call_3_0",
+     "name": "ops.get_flag"
+    },
+    {
+     "role": "assistant",
+     "content": "region-3/checkout is off."
+    },
+    {
+     "role": "user",
+     "content": "Step 4: is region-4/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. "
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_4_0",
+       "name": "ops.get_flag",
+       "arguments": {
+        "key": "region-4/checkout"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "content": "{\"key\":\"region-4/checkout\",\"on\":true,\"owner\":\"team-a\"}",
+     "tool_call_id": "call_4_0",
+     "name": "ops.get_flag"
+    },
+    {
+     "role": "assistant",
+     "content": "region-4/checkout is on."
+    },
+    {
+     "role": "user",
+     "content": "Step 5: is region-5/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. "
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_5_0",
+       "name": "ops.get_flag",
+       "arguments": {
+        "key": "region-5/checkout"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "content": "{\"key\":\"region-5/checkout\",\"on\":false,\"owner\":\"team-a\"}",
+     "tool_call_id": "call_5_0",
+     "name": "ops.get_flag"
+    },
+    {
+     "role": "assistant",
+     "content": "region-5/checkout is off."
+    },
+    {
+     "role": "user",
+     "content": "Step 6: is region-6/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. "
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_6_0",
+       "name": "ops.get_flag",
+       "arguments": {
+        "key": "region-6/checkout"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "content": "{\"key\":\"region-6/checkout\",\"on\":true,\"owner\":\"team-a\"}",
+     "tool_call_id": "call_6_0",
+     "name": "ops.get_flag"
+    },
+    {
+     "role": "assistant",
+     "content": "region-6/checkout is on."
+    },
+    {
+     "role": "user",
+     "content": "Step 7: is region-7/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. "
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_7_0",
+       "name": "ops.get_flag",
+       "arguments": {
+        "key": "region-7/checkout"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "content": "{\"key\":\"region-7/checkout\",\"on\":false,\"owner\":\"team-a\"}",
+     "tool_call_id": "call_7_0",
+     "name": "ops.get_flag"
+    },
+    {
+     "role": "assistant",
+     "content": "region-7/checkout is off."
+    },
+    {
+     "role": "user",
+     "content": "Step 8: is region-8/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. "
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_8_0",
+       "name": "ops.get_flag",
+       "arguments": {
+        "key": "region-8/checkout"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "content": "{\"key\":\"region-8/checkout\",\"on\":true,\"owner\":\"team-a\"}",
+     "tool_call_id": "call_8_0",
+     "name": "ops.get_flag"
+    },
+    {
+     "role": "assistant",
+     "content": "region-8/checkout is on."
+    },
+    {
+     "role": "user",
+     "content": "Step 9: is region-9/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. "
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_9_0",
+       "name": "ops.get_flag",
+       "arguments": {
+        "key": "region-9/checkout"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "content": "{\"key\":\"region-9/checkout\",\"on\":false,\"owner\":\"team-a\"}",
+     "tool_call_id": "call_9_0",
+     "name": "ops.get_flag"
+    },
+    {
+     "role": "assistant",
+     "content": "region-9/checkout is off."
+    },
+    {
+     "role": "user",
+     "content": "Step 10: is region-10/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. "
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_10_0",
+       "name": "ops.get_flag",
+       "arguments": {
+        "key": "region-10/checkout"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "content": "{\"key\":\"region-10/checkout\",\"on\":true,\"owner\":\"team-a\"}",
+     "tool_call_id": "call_10_0",
+     "name": "ops.get_flag"
+    },
+    {
+     "role": "assistant",
+     "content": "region-10/checkout is on."
+    },
+    {
+     "role": "user",
+     "content": "Step 11: is region-11/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. "
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_11_0",
+       "name": "ops.get_flag",
+       "arguments": {
+        "key": "region-11/checkout"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "content": "{\"key\":\"region-11/checkout\",\"on\":false,\"owner\":\"team-a\"}",
+     "tool_call_id": "call_11_0",
+     "name": "ops.get_flag"
+    },
+    {
+     "role": "assistant",
+     "content": "region-11/checkout is off."
+    },
+    {
+     "role": "user",
+     "content": "Step 12: is region-12/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. "
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_12_0",
+       "name": "ops.get_flag",
+       "arguments": {
+        "key": "region-12/checkout"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "content": "{\"key\":\"region-12/checkout\",\"on\":true,\"owner\":\"team-a\"}",
+     "tool_call_id": "call_12_0",
+     "name": "ops.get_flag"
+    },
+    {
+     "role": "assistant",
+     "content": "region-12/checkout is on."
+    },
+    {
+     "role": "user",
+     "content": "Which ones were off?"
+    }
+   ],
+   "tools": [
+    {
+     "name": "ops.get_flag",
+     "description": "Read one flag, for example \"beta\".",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "key": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "key"
+      ]
+     }
+    },
+    {
+     "name": "ops.set_route",
+     "description": "Send traffic to a target.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "service": {
+        "type": "string",
+        "enum": [
+         "web",
+         "api"
+        ]
+       },
+       "rules": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "share": {
+           "type": "number"
+          }
+         }
+        }
+       },
+       "dry_run": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "dry_run"
+      ]
+     }
+    }
+   ],
+   "text": "<bos><|turn>system\nYou run operations. Use the tools. Ask if unsure.<|tool>declaration:ops__get_flag{description:<|\"|>Read one flag, for example \"beta\".<|\"|>,parameters:{properties:{key:{type:<|\"|>STRING<|\"|>}},required:[<|\"|>key<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><|tool>declaration:ops__set_route{description:<|\"|>Send traffic to a target.<|\"|>,parameters:{properties:{dry_run:{type:<|\"|>BOOLEAN<|\"|>},rules:{items:{properties:{share:{type:<|\"|>NUMBER<|\"|>}},type:<|\"|>OBJECT<|\"|>},type:<|\"|>ARRAY<|\"|>},service:{enum:[<|\"|>web<|\"|>,<|\"|>api<|\"|>],type:<|\"|>STRING<|\"|>}},required:[<|\"|>dry_run<|\"|>],type:<|\"|>OBJECT<|\"|>}}<tool|><turn|>\n<|turn>user\nStep 1: is region-1/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer.<turn|>\n<|turn>model\n<|tool_call>call:ops__get_flag{key:<|\"|>region-1/checkout<|\"|>}<tool_call|><|tool_response>response:ops__get_flag{value:<|\"|>{\"key\":\"region-1/checkout\",\"on\":false,\"owner\":\"team-a\"}<|\"|>}<tool_response|>region-1/checkout is off.<turn|>\n<|turn>user\nStep 2: is region-2/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer.<turn|>\n<|turn>model\n<|tool_call>call:ops__get_flag{key:<|\"|>region-2/checkout<|\"|>}<tool_call|><|tool_response>response:ops__get_flag{value:<|\"|>{\"key\":\"region-2/checkout\",\"on\":true,\"owner\":\"team-a\"}<|\"|>}<tool_response|>region-2/checkout is on.<turn|>\n<|turn>user\nStep 3: is region-3/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer.<turn|>\n<|turn>model\n<|tool_call>call:ops__get_flag{key:<|\"|>region-3/checkout<|\"|>}<tool_call|><|tool_response>response:ops__get_flag{value:<|\"|>{\"key\":\"region-3/checkout\",\"on\":false,\"owner\":\"team-a\"}<|\"|>}<tool_response|>region-3/checkout is off.<turn|>\n<|turn>user\nStep 4: is region-4/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer.<turn|>\n<|turn>model\n<|tool_call>call:ops__get_flag{key:<|\"|>region-4/checkout<|\"|>}<tool_call|><|tool_response>response:ops__get_flag{value:<|\"|>{\"key\":\"region-4/checkout\",\"on\":true,\"owner\":\"team-a\"}<|\"|>}<tool_response|>region-4/checkout is on.<turn|>\n<|turn>user\nStep 5: is region-5/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer.<turn|>\n<|turn>model\n<|tool_call>call:ops__get_flag{key:<|\"|>region-5/checkout<|\"|>}<tool_call|><|tool_response>response:ops__get_flag{value:<|\"|>{\"key\":\"region-5/checkout\",\"on\":false,\"owner\":\"team-a\"}<|\"|>}<tool_response|>region-5/checkout is off.<turn|>\n<|turn>user\nStep 6: is region-6/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer.<turn|>\n<|turn>model\n<|tool_call>call:ops__get_flag{key:<|\"|>region-6/checkout<|\"|>}<tool_call|><|tool_response>response:ops__get_flag{value:<|\"|>{\"key\":\"region-6/checkout\",\"on\":true,\"owner\":\"team-a\"}<|\"|>}<tool_response|>region-6/checkout is on.<turn|>\n<|turn>user\nStep 7: is region-7/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer.<turn|>\n<|turn>model\n<|tool_call>call:ops__get_flag{key:<|\"|>region-7/checkout<|\"|>}<tool_call|><|tool_response>response:ops__get_flag{value:<|\"|>{\"key\":\"region-7/checkout\",\"on\":false,\"owner\":\"team-a\"}<|\"|>}<tool_response|>region-7/checkout is off.<turn|>\n<|turn>user\nStep 8: is region-8/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer.<turn|>\n<|turn>model\n<|tool_call>call:ops__get_flag{key:<|\"|>region-8/checkout<|\"|>}<tool_call|><|tool_response>response:ops__get_flag{value:<|\"|>{\"key\":\"region-8/checkout\",\"on\":true,\"owner\":\"team-a\"}<|\"|>}<tool_response|>region-8/checkout is on.<turn|>\n<|turn>user\nStep 9: is region-9/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer.<turn|>\n<|turn>model\n<|tool_call>call:ops__get_flag{key:<|\"|>region-9/checkout<|\"|>}<tool_call|><|tool_response>response:ops__get_flag{value:<|\"|>{\"key\":\"region-9/checkout\",\"on\":false,\"owner\":\"team-a\"}<|\"|>}<tool_response|>region-9/checkout is off.<turn|>\n<|turn>user\nStep 10: is region-10/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer.<turn|>\n<|turn>model\n<|tool_call>call:ops__get_flag{key:<|\"|>region-10/checkout<|\"|>}<tool_call|><|tool_response>response:ops__get_flag{value:<|\"|>{\"key\":\"region-10/checkout\",\"on\":true,\"owner\":\"team-a\"}<|\"|>}<tool_response|>region-10/checkout is on.<turn|>\n<|turn>user\nStep 11: is region-11/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer.<turn|>\n<|turn>model\n<|tool_call>call:ops__get_flag{key:<|\"|>region-11/checkout<|\"|>}<tool_call|><|tool_response>response:ops__get_flag{value:<|\"|>{\"key\":\"region-11/checkout\",\"on\":false,\"owner\":\"team-a\"}<|\"|>}<tool_response|>region-11/checkout is off.<turn|>\n<|turn>user\nStep 12: is region-12/checkout on? Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer. Compare it with the last answer.<turn|>\n<|turn>model\n<|tool_call>call:ops__get_flag{key:<|\"|>region-12/checkout<|\"|>}<tool_call|><|tool_response>response:ops__get_flag{value:<|\"|>{\"key\":\"region-12/checkout\",\"on\":true,\"owner\":\"team-a\"}<|\"|>}<tool_response|>region-12/checkout is on.<turn|>\n<|turn>user\nWhich ones were off?<turn|>\n<|turn>model\n",
+   "ids": [2,105,9731,107,3048,1845,6675,236761,6890,506,6436,236761,29020,768,54538,236761,46,163688,236787,3667,1269,828,236779,16213,236782,7777,236787,52,6190,886,8134,236764,573,2591,623,3357,3056,52,236764,19031,29616,15921,29616,2478,29616,2084,236787,52,35410,52,5237,15979,24845,52,2478,52,1604,2084,236787,52,60688,52,1807,47,46,163688,236787,3667,1269,1025,236779,11679,236782,7777,236787,52,15617,8827,531,496,3328,236761,52,236764,19031,29616,15921,29616,51686,236779,4503,29616,2084,236787,52,166264,1536,52,1263,27590,29616,7633,29616,15921,29616,23788,29616,2084,236787,52,38631,52,5237,2084,236787,52,60688,52,1263,2084,236787,52,48832,52,1263,8114,29616,24626,24845,52,5166,52,236764,52,3677,52,1604,2084,236787,52,35410,52,5237,15979,24845,52,51686,236779,4503,52,1604,2084,236787,52,60688,52,1807,47,106,107,105,2364,107,5471,236743,236770,236787,563,4128,236772,236770,236786,71733,580,236881,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,106,107,105,4368,107,48,6639,236787,3667,1269,828,236779,16213,236782,2478,236787,52,13647,236772,236770,236786,71733,52,236783,49,50,6275,236787,3667,1269,828,236779,16213,236782,2394,236787,52,14937,2478,12375,13647,236772,236770,236786,71733,4337,498,1083,4530,2098,17766,12375,14992,236772,236746,25938,52,236783,51,13647,236772,236770,236786,71733,563,1135,236761,106,107,105,2364,107,5471,236743,236778,236787,563,4128,236772,236778,236786,71733,580,236881,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,106,107,105,4368,107,48,6639,236787,3667,1269,828,236779,16213,236782,2478,236787,52,13647,236772,236778,236786,71733,52,236783,49,50,6275,236787,3667,1269,828,236779,16213,236782,2394,236787,52,14937,2478,12375,13647,236772,236778,236786,71733,4337,498,1083,3397,2098,17766,12375,14992,236772,236746,25938,52,236783,51,13647,236772,236778,236786,71733,563,580,236761,106,107,105,2364,107,5471,236743,236800,236787,563,4128,236772,236800,236786,71733,580,236881,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,106,107,105,4368,107,48,6639,236787,3667,1269,828,236779,16213,236782,2478,236787,52,13647,236772,236800,236786,71733,52,236783,49,50,6275,236787,3667,1269,828,236779,16213,236782,2394,236787,52,14937,2478,12375,13647,236772,236800,236786,71733,4337,498,1083,4530,2098,17766,12375,14992,236772,236746,25938,52,236783,51,13647,236772,236800,236786,71733,563,1135,236761,106,107,105,2364,107,5471,236743,236812,236787,563,4128,236772,236812,236786,71733,580,236881,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,106,107,105,4368,107,48,6639,236787,3667,1269,828,236779,16213,236782,2478,236787,52,13647,236772,236812,236786,71733,52,236783,49,50,6275,236787,3667,1269,828,236779,16213,236782,2394,236787,52,14937,2478,12375,13647,236772,236812,236786,71733,4337,498,1083,3397,2098,17766,12375,14992,236772,236746,25938,52,236783,51,13647,236772,236812,236786,71733,563,580,236761,106,107,105,2364,107,5471,236743,236810,236787,563,4128,236772,236810,236786,71733,580,236881,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,106,107,105,4368,107,48,6639,236787,3667,1269,828,236779,16213,236782,2478,236787,52,13647,236772,236810,236786,71733,52,236783,49,50,6275,236787,3667,1269,828,236779,16213,236782,2394,236787,52,14937,2478,12375,13647,236772,236810,236786,71733,4337,498,1083,4530,2098,17766,12375,14992,236772,236746,25938,52,236783,51,13647,236772,236810,236786,71733,563,1135,236761,106,107,105,2364,107,5471,236743,236825,236787,563,4128,236772,236825,236786,71733,580,236881,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,106,107,105,4368,107,48,6639,236787,3667,1269,828,236779,16213,236782,2478,236787,52,13647,236772,236825,236786,71733,52,236783,49,50,6275,236787,3667,1269,828,236779,16213,236782,2394,236787,52,14937,2478,12375,13647,236772,236825,236786,71733,4337,498,1083,3397,2098,17766,12375,14992,236772,236746,25938,52,236783,51,13647,236772,236825,236786,71733,563,580,236761,106,107,105,2364,107,5471,236743,236832,236787,563,4128,236772,236832,236786,71733,580,236881,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,106,107,105,4368,107,48,6639,236787,3667,1269,828,236779,16213,236782,2478,236787,52,13647,236772,236832,236786,71733,52,236783,49,50,6275,236787,3667,1269,828,236779,16213,236782,2394,236787,52,14937,2478,12375,13647,236772,236832,236786,71733,4337,498,1083,4530,2098,17766,12375,14992,236772,236746,25938,52,236783,51,13647,236772,236832,236786,71733,563,1135,236761,106,107,105,2364,107,5471,236743,236828,236787,563,4128,236772,236828,236786,71733,580,236881,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,106,107,105,4368,107,48,6639,236787,3667,1269,828,236779,16213,236782,2478,236787,52,13647,236772,236828,236786,71733,52,236783,49,50,6275,236787,3667,1269,828,236779,16213,236782,2394,236787,52,14937,2478,12375,13647,236772,236828,236786,71733,4337,498,1083,3397,2098,17766,12375,14992,236772,236746,25938,52,236783,51,13647,236772,236828,236786,71733,563,580,236761,106,107,105,2364,107,5471,236743,236819,236787,563,4128,236772,236819,236786,71733,580,236881,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,106,107,105,4368,107,48,6639,236787,3667,1269,828,236779,16213,236782,2478,236787,52,13647,236772,236819,236786,71733,52,236783,49,50,6275,236787,3667,1269,828,236779,16213,236782,2394,236787,52,14937,2478,12375,13647,236772,236819,236786,71733,4337,498,1083,4530,2098,17766,12375,14992,236772,236746,25938,52,236783,51,13647,236772,236819,236786,71733,563,1135,236761,106,107,105,2364,107,5471,236743,236770,236771,236787,563,4128,236772,236770,236771,236786,71733,580,236881,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,106,107,105,4368,107,48,6639,236787,3667,1269,828,236779,16213,236782,2478,236787,52,13647,236772,236770,236771,236786,71733,52,236783,49,50,6275,236787,3667,1269,828,236779,16213,236782,2394,236787,52,14937,2478,12375,13647,236772,236770,236771,236786,71733,4337,498,1083,3397,2098,17766,12375,14992,236772,236746,25938,52,236783,51,13647,236772,236770,236771,236786,71733,563,580,236761,106,107,105,2364,107,5471,236743,236770,236770,236787,563,4128,236772,236770,236770,236786,71733,580,236881,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,106,107,105,4368,107,48,6639,236787,3667,1269,828,236779,16213,236782,2478,236787,52,13647,236772,236770,236770,236786,71733,52,236783,49,50,6275,236787,3667,1269,828,236779,16213,236782,2394,236787,52,14937,2478,12375,13647,236772,236770,236770,236786,71733,4337,498,1083,4530,2098,17766,12375,14992,236772,236746,25938,52,236783,51,13647,236772,236770,236770,236786,71733,563,1135,236761,106,107,105,2364,107,5471,236743,236770,236778,236787,563,4128,236772,236770,236778,236786,71733,580,236881,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,44906,625,607,506,1774,3890,236761,106,107,105,4368,107,48,6639,236787,3667,1269,828,236779,16213,236782,2478,236787,52,13647,236772,236770,236778,236786,71733,52,236783,49,50,6275,236787,3667,1269,828,236779,16213,236782,2394,236787,52,14937,2478,12375,13647,236772,236770,236778,236786,71733,4337,498,1083,3397,2098,17766,12375,14992,236772,236746,25938,52,236783,51,13647,236772,236770,236778,236786,71733,563,580,236761,106,107,105,2364,107,24249,5906,964,1135,236881,106,107,105,4368,107]
+  }
+ ]
+}

@@ -1,0 +1,513 @@
+{
+  "release": "temper-v0.1",
+  "models": [
+    {
+      "model": "gemma-4-31b",
+      "title": "Temper Gemma 4 31B",
+      "reference": "g31-fp8",
+      "bases": [
+        {
+          "id": "google/gemma-4-31B-it@842da3794eaa0b77d5f08bae87a17459d91ff475",
+          "kind": "base",
+          "model": "gemma-4-31b",
+          "parents": [],
+          "status": "published",
+          "reason": null,
+          "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+          "sha256": null
+        }
+      ],
+      "adapters": [
+        {
+          "id": "sft/sft-gemma4-31b-r32",
+          "kind": "adapter",
+          "model": "gemma-4-31b",
+          "parents": [
+            "google/gemma-4-31B-it@842da3794eaa0b77d5f08bae87a17459d91ff475"
+          ],
+          "status": "missing",
+          "reason": "docs/results/m4/comparisons.json has not selected it yet",
+          "revision": null,
+          "sha256": null,
+          "stage": "sft",
+          "step": null,
+          "quality": "undecided",
+          "note": "docs/results/m4/comparisons.json does not exist"
+        }
+      ],
+      "builds": [
+        {
+          "id": "g31-bf16",
+          "kind": "merge",
+          "model": "gemma-4-31b",
+          "parents": [
+            "google/gemma-4-31B-it@842da3794eaa0b77d5f08bae87a17459d91ff475",
+            "sft/sft-gemma4-31b-r32"
+          ],
+          "status": "missing",
+          "reason": "not built; the adapter of sft-gemma4-31b-r32 has not been selected",
+          "revision": null,
+          "sha256": null,
+          "precision": "bf16",
+          "scored": false,
+          "recipe_sha256": null,
+          "parent_sha256": {},
+          "lineage": null,
+          "tools": {},
+          "repository": null,
+          "path": null,
+          "bytes": null,
+          "facts": {},
+          "loader": "",
+          "scores": []
+        },
+        {
+          "id": "g31-fp8",
+          "kind": "build",
+          "model": "gemma-4-31b",
+          "parents": [
+            "g31-bf16"
+          ],
+          "status": "missing",
+          "reason": "not built; the adapter of sft-gemma4-31b-r32 has not been selected",
+          "revision": null,
+          "sha256": null,
+          "precision": "fp8",
+          "scored": true,
+          "recipe_sha256": null,
+          "parent_sha256": {},
+          "lineage": null,
+          "tools": {},
+          "repository": null,
+          "path": null,
+          "bytes": null,
+          "facts": {},
+          "loader": "python packages/export/serve.py --config configs/export/gemma4_31b.yaml --served-model-name g31-fp8",
+          "scores": []
+        },
+        {
+          "id": "g31-awq",
+          "kind": "build",
+          "model": "gemma-4-31b",
+          "parents": [
+            "g31-bf16"
+          ],
+          "status": "missing",
+          "reason": "not built; the adapter of sft-gemma4-31b-r32 has not been selected",
+          "revision": null,
+          "sha256": null,
+          "precision": "awq",
+          "scored": true,
+          "recipe_sha256": null,
+          "parent_sha256": {},
+          "lineage": null,
+          "tools": {},
+          "repository": null,
+          "path": null,
+          "bytes": null,
+          "facts": {},
+          "loader": "python packages/export/serve.py --config configs/export/gemma4_31b.yaml --served-model-name g31-awq",
+          "scores": []
+        },
+        {
+          "id": "g31-q8",
+          "kind": "build",
+          "model": "gemma-4-31b",
+          "parents": [
+            "g31-bf16"
+          ],
+          "status": "missing",
+          "reason": "not built; the adapter of sft-gemma4-31b-r32 has not been selected",
+          "revision": null,
+          "sha256": null,
+          "precision": "q8_0",
+          "scored": true,
+          "recipe_sha256": null,
+          "parent_sha256": {},
+          "lineage": null,
+          "tools": {},
+          "repository": null,
+          "path": null,
+          "bytes": null,
+          "facts": {},
+          "loader": "python packages/export/serve.py --config configs/export/gemma4_31b.yaml --served-model-name g31-q8",
+          "scores": []
+        },
+        {
+          "id": "g31-q4",
+          "kind": "build",
+          "model": "gemma-4-31b",
+          "parents": [
+            "g31-bf16"
+          ],
+          "status": "missing",
+          "reason": "not built; the adapter of sft-gemma4-31b-r32 has not been selected",
+          "revision": null,
+          "sha256": null,
+          "precision": "q4_k_m",
+          "scored": true,
+          "recipe_sha256": null,
+          "parent_sha256": {},
+          "lineage": null,
+          "tools": {},
+          "repository": null,
+          "path": null,
+          "bytes": null,
+          "facts": {},
+          "loader": "python packages/export/serve.py --config configs/export/gemma4_31b.yaml --served-model-name g31-q4",
+          "scores": []
+        }
+      ]
+    },
+    {
+      "model": "gemma-4-e4b",
+      "title": "Temper Gemma 4 E4B",
+      "reference": "e4-bf16",
+      "bases": [
+        {
+          "id": "google/gemma-4-E4B-it@4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+          "kind": "base",
+          "model": "gemma-4-e4b",
+          "parents": [],
+          "status": "published",
+          "reason": null,
+          "revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+          "sha256": null
+        }
+      ],
+      "adapters": [
+        {
+          "id": "sft/sft-gemma4-e4b-r16",
+          "kind": "adapter",
+          "model": "gemma-4-e4b",
+          "parents": [
+            "google/gemma-4-E4B-it@4ecc2ba63bcac23ba4a767fc87025b1450f84c9c"
+          ],
+          "status": "missing",
+          "reason": "docs/results/m4/selection.json has not selected it yet",
+          "revision": null,
+          "sha256": null,
+          "stage": "sft",
+          "step": null,
+          "quality": "undecided",
+          "note": "docs/results/m4/selection.json does not exist"
+        },
+        {
+          "id": "grpo/grpo-gemma4-e4b",
+          "kind": "adapter",
+          "model": "gemma-4-e4b",
+          "parents": [
+            "google/gemma-4-E4B-it@4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+            "sft/sft-gemma4-e4b-r16"
+          ],
+          "status": "missing",
+          "reason": "docs/results/m6/decision.json has not selected it yet",
+          "revision": null,
+          "sha256": null,
+          "stage": "grpo",
+          "step": null,
+          "quality": "undecided",
+          "note": "docs/results/m6/decision.json does not exist"
+        }
+      ],
+      "builds": [
+        {
+          "id": "e4-bf16",
+          "kind": "merge",
+          "model": "gemma-4-e4b",
+          "parents": [
+            "google/gemma-4-E4B-it@4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+            "grpo/grpo-gemma4-e4b"
+          ],
+          "status": "missing",
+          "reason": "not built; the adapter of grpo-gemma4-e4b has not been selected",
+          "revision": null,
+          "sha256": null,
+          "precision": "bf16",
+          "scored": true,
+          "recipe_sha256": null,
+          "parent_sha256": {},
+          "lineage": null,
+          "tools": {},
+          "repository": null,
+          "path": null,
+          "bytes": null,
+          "facts": {},
+          "loader": "python packages/export/serve.py --config configs/export/gemma4_e4b.yaml --served-model-name e4-bf16",
+          "scores": []
+        },
+        {
+          "id": "e4-fp8",
+          "kind": "build",
+          "model": "gemma-4-e4b",
+          "parents": [
+            "e4-bf16"
+          ],
+          "status": "missing",
+          "reason": "not built; the adapter of grpo-gemma4-e4b has not been selected",
+          "revision": null,
+          "sha256": null,
+          "precision": "fp8",
+          "scored": true,
+          "recipe_sha256": null,
+          "parent_sha256": {},
+          "lineage": null,
+          "tools": {},
+          "repository": null,
+          "path": null,
+          "bytes": null,
+          "facts": {},
+          "loader": "python packages/export/serve.py --config configs/export/gemma4_e4b.yaml --served-model-name e4-fp8",
+          "scores": []
+        },
+        {
+          "id": "e4-awq",
+          "kind": "build",
+          "model": "gemma-4-e4b",
+          "parents": [
+            "e4-bf16"
+          ],
+          "status": "missing",
+          "reason": "not built; the adapter of grpo-gemma4-e4b has not been selected",
+          "revision": null,
+          "sha256": null,
+          "precision": "awq",
+          "scored": true,
+          "recipe_sha256": null,
+          "parent_sha256": {},
+          "lineage": null,
+          "tools": {},
+          "repository": null,
+          "path": null,
+          "bytes": null,
+          "facts": {},
+          "loader": "python packages/export/serve.py --config configs/export/gemma4_e4b.yaml --served-model-name e4-awq",
+          "scores": []
+        },
+        {
+          "id": "e4-q8",
+          "kind": "build",
+          "model": "gemma-4-e4b",
+          "parents": [
+            "e4-bf16"
+          ],
+          "status": "missing",
+          "reason": "not built; the adapter of grpo-gemma4-e4b has not been selected",
+          "revision": null,
+          "sha256": null,
+          "precision": "q8_0",
+          "scored": true,
+          "recipe_sha256": null,
+          "parent_sha256": {},
+          "lineage": null,
+          "tools": {},
+          "repository": null,
+          "path": null,
+          "bytes": null,
+          "facts": {},
+          "loader": "python packages/export/serve.py --config configs/export/gemma4_e4b.yaml --served-model-name e4-q8",
+          "scores": []
+        },
+        {
+          "id": "e4-q4",
+          "kind": "build",
+          "model": "gemma-4-e4b",
+          "parents": [
+            "e4-bf16"
+          ],
+          "status": "missing",
+          "reason": "not built; the adapter of grpo-gemma4-e4b has not been selected",
+          "revision": null,
+          "sha256": null,
+          "precision": "q4_k_m",
+          "scored": true,
+          "recipe_sha256": null,
+          "parent_sha256": {},
+          "lineage": null,
+          "tools": {},
+          "repository": null,
+          "path": null,
+          "bytes": null,
+          "facts": {},
+          "loader": "python packages/export/serve.py --config configs/export/gemma4_e4b.yaml --served-model-name e4-q4",
+          "scores": []
+        }
+      ]
+    },
+    {
+      "model": "ministral-3-14b",
+      "title": "Temper Ministral 3 14B",
+      "reference": "m14-bf16",
+      "bases": [
+        {
+          "id": "mistralai/Ministral-3-14B-Instruct-2512-BF16@e4cc03482199411cf0051723b3303e2c6a93c8b6",
+          "kind": "base",
+          "model": "ministral-3-14b",
+          "parents": [],
+          "status": "published",
+          "reason": null,
+          "revision": "e4cc03482199411cf0051723b3303e2c6a93c8b6",
+          "sha256": null
+        }
+      ],
+      "adapters": [
+        {
+          "id": "sft/sft-ministral3-14b-r32",
+          "kind": "adapter",
+          "model": "ministral-3-14b",
+          "parents": [
+            "mistralai/Ministral-3-14B-Instruct-2512-BF16@e4cc03482199411cf0051723b3303e2c6a93c8b6"
+          ],
+          "status": "missing",
+          "reason": "docs/results/m4/selection.json has not selected it yet",
+          "revision": null,
+          "sha256": null,
+          "stage": "sft",
+          "step": null,
+          "quality": "undecided",
+          "note": "docs/results/m4/selection.json does not exist"
+        },
+        {
+          "id": "dpo/dpo-ministral3-14b",
+          "kind": "adapter",
+          "model": "ministral-3-14b",
+          "parents": [
+            "mistralai/Ministral-3-14B-Instruct-2512-BF16@e4cc03482199411cf0051723b3303e2c6a93c8b6",
+            "sft/sft-ministral3-14b-r32"
+          ],
+          "status": "missing",
+          "reason": "docs/results/m5/decision.json has not selected it yet",
+          "revision": null,
+          "sha256": null,
+          "stage": "dpo",
+          "step": null,
+          "quality": "undecided",
+          "note": "docs/results/m5/decision.json does not exist"
+        }
+      ],
+      "builds": [
+        {
+          "id": "m14-bf16",
+          "kind": "merge",
+          "model": "ministral-3-14b",
+          "parents": [
+            "mistralai/Ministral-3-14B-Instruct-2512-BF16@e4cc03482199411cf0051723b3303e2c6a93c8b6",
+            "dpo/dpo-ministral3-14b"
+          ],
+          "status": "missing",
+          "reason": "not built; the adapter of dpo-ministral3-14b has not been selected",
+          "revision": null,
+          "sha256": null,
+          "precision": "bf16",
+          "scored": true,
+          "recipe_sha256": null,
+          "parent_sha256": {},
+          "lineage": null,
+          "tools": {},
+          "repository": null,
+          "path": null,
+          "bytes": null,
+          "facts": {},
+          "loader": "python packages/export/serve.py --config configs/export/ministral3_14b.yaml --served-model-name m14-bf16",
+          "scores": []
+        },
+        {
+          "id": "m14-fp8",
+          "kind": "build",
+          "model": "ministral-3-14b",
+          "parents": [
+            "m14-bf16"
+          ],
+          "status": "missing",
+          "reason": "not built; the adapter of dpo-ministral3-14b has not been selected",
+          "revision": null,
+          "sha256": null,
+          "precision": "fp8",
+          "scored": true,
+          "recipe_sha256": null,
+          "parent_sha256": {},
+          "lineage": null,
+          "tools": {},
+          "repository": null,
+          "path": null,
+          "bytes": null,
+          "facts": {},
+          "loader": "python packages/export/serve.py --config configs/export/ministral3_14b.yaml --served-model-name m14-fp8",
+          "scores": []
+        },
+        {
+          "id": "m14-awq",
+          "kind": "build",
+          "model": "ministral-3-14b",
+          "parents": [
+            "m14-bf16"
+          ],
+          "status": "missing",
+          "reason": "not built; the adapter of dpo-ministral3-14b has not been selected",
+          "revision": null,
+          "sha256": null,
+          "precision": "awq",
+          "scored": true,
+          "recipe_sha256": null,
+          "parent_sha256": {},
+          "lineage": null,
+          "tools": {},
+          "repository": null,
+          "path": null,
+          "bytes": null,
+          "facts": {},
+          "loader": "python packages/export/serve.py --config configs/export/ministral3_14b.yaml --served-model-name m14-awq",
+          "scores": []
+        },
+        {
+          "id": "m14-q8",
+          "kind": "build",
+          "model": "ministral-3-14b",
+          "parents": [
+            "m14-bf16"
+          ],
+          "status": "missing",
+          "reason": "not built; the adapter of dpo-ministral3-14b has not been selected",
+          "revision": null,
+          "sha256": null,
+          "precision": "q8_0",
+          "scored": true,
+          "recipe_sha256": null,
+          "parent_sha256": {},
+          "lineage": null,
+          "tools": {},
+          "repository": null,
+          "path": null,
+          "bytes": null,
+          "facts": {},
+          "loader": "python packages/export/serve.py --config configs/export/ministral3_14b.yaml --served-model-name m14-q8",
+          "scores": []
+        },
+        {
+          "id": "m14-q4",
+          "kind": "build",
+          "model": "ministral-3-14b",
+          "parents": [
+            "m14-bf16"
+          ],
+          "status": "missing",
+          "reason": "not built; the adapter of dpo-ministral3-14b has not been selected",
+          "revision": null,
+          "sha256": null,
+          "precision": "q4_k_m",
+          "scored": true,
+          "recipe_sha256": null,
+          "parent_sha256": {},
+          "lineage": null,
+          "tools": {},
+          "repository": null,
+          "path": null,
+          "bytes": null,
+          "facts": {},
+          "loader": "python packages/export/serve.py --config configs/export/ministral3_14b.yaml --served-model-name m14-q4",
+          "scores": []
+        }
+      ]
+    }
+  ]
+}

@@ -4,7 +4,7 @@ campaign: temper-pilot
 version: pilot
 namespace: pilot
 split: train
-license: unlicensed-internal
+license: MIT
 seed: 3407
 proposal_batch_size: 15
 sample_temperatures: [0.3, 0.7, 1.0]

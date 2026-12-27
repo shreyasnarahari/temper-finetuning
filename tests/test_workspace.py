@@ -57,16 +57,17 @@ def test_help_needs_no_configuration(command, tmp_path):
 
 
 @pytest.mark.parametrize(
-    "command",
+    "stage",
     [
-        ["temper-train", "dpo"],
-        ["temper-train", "grpo"],
+        "dpo --config configs/train/dpo_ministral3_14b.yaml",
+        "grpo --config configs/train/grpo_gemma4_e4b.yaml",
     ],
 )
-def test_planned_commands_never_report_success(command, tmp_path):
-    result = run([BIN / command[0], *command[1:]], tmp_path)
-    assert result.returncode == 64
-    assert "not implemented" in result.stderr
+def test_stages_refuse_to_start_without_a_selected_parent(stage, tmp_path):
+    ids = ["--run-id", "r", "--attempt-id", "a", "--output-dir", str(tmp_path)]
+    result = run([BIN / "temper-train", *stage.split(), *ids], ROOT)
+    assert result.returncode == 2
+    assert "is not pinned; M4 has to select one first" in result.stderr
 
 
 def test_outbound_network_is_blocked():
@@ -75,3 +76,11 @@ def test_outbound_network_is_blocked():
         socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe,
     ):
         probe.connect(("192.0.2.1", 443))
+
+
+@pytest.mark.parametrize("image", ["train", "serve"])
+def test_docker_build_context_includes_installer(image):
+    installer = "infra/docker/install_llama_cpp.py"
+    dockerfile = (ROOT / f"infra/docker/{image}.Dockerfile").read_text()
+    assert installer in dockerfile and (ROOT / installer).is_file()
+    assert f"!{installer}" in (ROOT / ".dockerignore").read_text().splitlines()

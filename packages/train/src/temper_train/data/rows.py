@@ -15,6 +15,7 @@ from temper_engine.dataset import (
     row_id,
 )
 from temper_sandbox.core.records import Message
+from temper_sandbox.core.splits import require_trainable
 from temper_sandbox.core.storage import AttemptEnvelope
 from temper_sandbox.domains import load_domain
 
@@ -66,4 +67,8 @@ def load_records(directory: Path, parent: Path, ids: Sequence[str]) -> list[Any]
             found |= {row_id(r): r for r in read_shard(parent, entry) if row_id(r) in wanted}
     if missing := [name for name in ids if name not in found]:
         raise MixError(f"{len(missing)} rows are not in {parent}, for example {missing[0]}")
-    return [found[name] for name in ids]
+    records = [found[name] for name in ids]
+    for record in records:
+        if isinstance(record, AttemptEnvelope):
+            require_trainable(record.task)
+    return records

@@ -1,0 +1,36 @@
+run: dpo-ministral3-14b
+purpose: Does preference training make Ministral succeed in repeated attempts? About 188 updates.
+family: ministral-3-14b
+base:
+  repository: mistralai/Ministral-3-14B-Instruct-2512-BF16
+  revision: e4cc03482199411cf0051723b3303e2c6a93c8b6
+  storage: bf16
+# The selected SFT checkpoint, from docs/results/m4/selection.json. Nothing runs without the pins.
+parent: { run: sft-ministral3-14b-r32, step: null, revision: null, adapter_sha256: null }
+adapter: { rank: 32, alpha: 64 }
+sampling: # `temper-train sample`, against configs/jobs/sample_ministral3_14b.yaml
+  dataset: data/v0.1
+  dataset_sha256: null
+  served_name: sft-ministral3-14b
+  temperature: 0.8
+  top_p: 1.0
+  max_tokens: 1024
+  attempts: 4
+  exclude: []
+pairs: # `temper-train pairs`
+  imports: data/imports-v2
+  per_task: 2
+  target: 6000
+  imported: 2000
+  imported_share: 0.3333333333333333
+data: { path: data/dpo-v1, rows: null, order_sha256: null } # printed by `temper-train pairs`
+optimizer: { name: adamw_8bit, learning_rate: 5.0e-6, weight_decay: 0.01, max_grad_norm: 1.0 }
+beta: 0.1
+loss_types: [sigmoid] # [sigmoid, sft] with weights [1.0, 0.2] only in a branch, see ADR 0007
+loss_weights: [1.0]
+context: 4096
+micro_batch: 1
+accumulation: 32
+warmup_share: 0.1
+seed: 3407
+diagnostic: { pairs: 64, every: 25 }

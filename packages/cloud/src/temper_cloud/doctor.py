@@ -79,10 +79,10 @@ def check_runpod(config: CloudConfig, provider: runpod.RunPodProvider) -> list[C
         return "credential exists"
 
     def secrets() -> str:
-        missing = {"HF_TOKEN", "WANDB_API_KEY"} - set(provider.secret_names())
+        missing = {"HF_TOKEN", "WANDB_API_KEY", "VLLM_API_KEY"} - set(provider.secret_names())
         if missing:
             raise ProviderError(f"missing secrets: {sorted(missing)}")
-        return "HF_TOKEN and WANDB_API_KEY exist"
+        return "HF_TOKEN, WANDB_API_KEY and VLLM_API_KEY exist"
 
     return [
         _guard("GPU availability and prices", prices),
@@ -113,7 +113,9 @@ def check_modal(config: CloudConfig) -> list[Check]:
         return [first]
     return [
         first,
-        _guard("job secret", secret(settings.secret, ["HF_TOKEN", "WANDB_API_KEY"])),
+        _guard(
+            "job secret", secret(settings.secret, ["HF_TOKEN", "WANDB_API_KEY", "VLLM_API_KEY"])
+        ),
         _guard("registry secret", secret(settings.registry_secret, [])),
     ]
 

@@ -1,0 +1,102 @@
+# The 14 builds of M7. Only builds listed in the staged file can be scored; their revisions come from
+# there. Each one is compared with the best build of its model that fits on a 48 GB card.
+staged: configs/export/staged.json
+runs:
+  - run_id: g31-fp8
+    base_model: gemma-4-31b
+    family: gemma4
+    precision: fp8
+    reference: g31-fp8
+    tokenizer_revision: 842da3794eaa0b77d5f08bae87a17459d91ff475
+    serve_job: configs/jobs/exports/g31-fp8.yaml
+  - run_id: g31-awq
+    base_model: gemma-4-31b
+    family: gemma4
+    precision: awq
+    reference: g31-fp8
+    tokenizer_revision: 842da3794eaa0b77d5f08bae87a17459d91ff475
+    serve_job: configs/jobs/exports/g31-awq.yaml
+  - run_id: g31-q8
+    base_model: gemma-4-31b
+    family: gemma4
+    precision: q8_0
+    reference: g31-fp8
+    tokenizer_revision: 842da3794eaa0b77d5f08bae87a17459d91ff475
+    serve_job: configs/jobs/exports/g31-q8.yaml
+  - run_id: g31-q4
+    base_model: gemma-4-31b
+    family: gemma4
+    precision: q4_k_m
+    reference: g31-fp8
+    tokenizer_revision: 842da3794eaa0b77d5f08bae87a17459d91ff475
+    serve_job: configs/jobs/exports/g31-q4.yaml
+  - run_id: m14-bf16
+    base_model: ministral-3-14b
+    family: ministral3
+    precision: bf16
+    reference: m14-bf16
+    tokenizer_revision: e4cc03482199411cf0051723b3303e2c6a93c8b6
+    serve_job: configs/jobs/exports/m14-bf16.yaml
+  - run_id: m14-fp8
+    base_model: ministral-3-14b
+    family: ministral3
+    precision: fp8
+    reference: m14-bf16
+    tokenizer_revision: e4cc03482199411cf0051723b3303e2c6a93c8b6
+    serve_job: configs/jobs/exports/m14-fp8.yaml
+  - run_id: m14-awq
+    base_model: ministral-3-14b
+    family: ministral3
+    precision: awq
+    reference: m14-bf16
+    tokenizer_revision: e4cc03482199411cf0051723b3303e2c6a93c8b6
+    serve_job: configs/jobs/exports/m14-awq.yaml
+  - run_id: m14-q8
+    base_model: ministral-3-14b
+    family: ministral3
+    precision: q8_0
+    reference: m14-bf16
+    tokenizer_revision: e4cc03482199411cf0051723b3303e2c6a93c8b6
+    serve_job: configs/jobs/exports/m14-q8.yaml
+  - run_id: m14-q4
+    base_model: ministral-3-14b
+    family: ministral3
+    precision: q4_k_m
+    reference: m14-bf16
+    tokenizer_revision: e4cc03482199411cf0051723b3303e2c6a93c8b6
+    serve_job: configs/jobs/exports/m14-q4.yaml
+  - run_id: e4-bf16
+    base_model: gemma-4-e4b
+    family: gemma4
+    precision: bf16
+    reference: e4-bf16
+    tokenizer_revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+    serve_job: configs/jobs/exports/e4-bf16.yaml
+  - run_id: e4-fp8
+    base_model: gemma-4-e4b
+    family: gemma4
+    precision: fp8
+    reference: e4-bf16
+    tokenizer_revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+    serve_job: configs/jobs/exports/e4-fp8.yaml
+  - run_id: e4-awq
+    base_model: gemma-4-e4b
+    family: gemma4
+    precision: awq
+    reference: e4-bf16
+    tokenizer_revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+    serve_job: configs/jobs/exports/e4-awq.yaml
+  - run_id: e4-q8
+    base_model: gemma-4-e4b
+    family: gemma4
+    precision: q8_0
+    reference: e4-bf16
+    tokenizer_revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+    serve_job: configs/jobs/exports/e4-q8.yaml
+  - run_id: e4-q4
+    base_model: gemma-4-e4b
+    family: gemma4
+    precision: q4_k_m
+    reference: e4-bf16
+    tokenizer_revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+    serve_job: configs/jobs/exports/e4-q4.yaml

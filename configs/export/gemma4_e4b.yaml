@@ -1,0 +1,30 @@
+model: gemma-4-e4b
+title: Temper Gemma 4 E4B
+prefix: e4
+license: apache-2.0
+base:
+  repository: google/gemma-4-E4B-it
+  revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+# In training order. GRPO trained the SFT adapter further, so only the last one is merged.
+adapters:
+  - stage: sft
+    run: sft-gemma4-e4b-r16
+    step: null
+    revision: null
+    adapter_sha256: null
+    evidence: docs/results/m4/selection.json
+  - stage: grpo
+    run: grpo-gemma4-e4b
+    step: null
+    revision: null
+    adapter_sha256: null
+    evidence: docs/results/m6/decision.json
+exploratory: null
+builds: [bf16, fp8, awq, q8_0, q4_k_m]
+reference: bf16
+calibration: # `calibration.py` chooses the rows and prints the checksum
+  mixture: data/sft-v1
+  parent: data/v0.1
+  manifest: configs/export/calibration/gemma-4-e4b.json
+  sha256: null
+  tokens: 2048

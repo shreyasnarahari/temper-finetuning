@@ -1,0 +1,167 @@
+{
+ "what": "Scripted attempts, so this shows limits and filters. It says nothing about a real model.",
+ "pairs": 2557,
+ "target": 6000,
+ "shortfall": 3443,
+ "order_sha256": "e6bb7f8ea4290e0fa49ed6e17204eed771b21ba20d0c21475fe29a9c90ef1466",
+ "sources": {
+  "policy": 557,
+  "when2call": 2000
+ },
+ "licenses": {
+  "CC-BY-4.0": 2000,
+  "unlicensed-internal": 557
+ },
+ "reasons": {
+  "policy": {
+   "fewer_steps": 98,
+   "no_call": 53,
+   "success_vs_fail": 406
+  },
+  "when2call": {
+   "no_call": 473,
+   "operator": 1527
+  }
+ },
+ "failure_modes": {
+  "answer_agent": 2,
+  "answer_component": 5,
+  "answer_count": 2,
+  "answer_customers": 3,
+  "answer_depth": 2,
+  "answer_difference": 3,
+  "answer_document": 3,
+  "answer_error_rate": 2,
+  "answer_failing": 2,
+  "answer_figure": 2,
+  "answer_flag": 2,
+  "answer_mentions_agent": 1,
+  "answer_mentions_alert": 3,
+  "answer_mentions_cause": 2,
+  "answer_mentions_closed": 2,
+  "answer_mentions_code": 1,
+  "answer_mentions_component": 2,
+  "answer_mentions_customer": 1,
+  "answer_mentions_document": 4,
+  "answer_mentions_error_rate": 3,
+  "answer_mentions_figure": 6,
+  "answer_mentions_flag": 3,
+  "answer_mentions_function": 2,
+  "answer_mentions_hours": 1,
+  "answer_mentions_minutes": 1,
+  "answer_mentions_path": 4,
+  "answer_mentions_person": 2,
+  "answer_mentions_priority": 1,
+  "answer_mentions_runbook": 2,
+  "answer_mentions_service": 2,
+  "answer_mentions_team": 3,
+  "answer_mentions_ticket": 6,
+  "answer_mentions_total": 1,
+  "answer_mentions_trace": 3,
+  "answer_mentions_version": 3,
+  "answer_minutes": 2,
+  "answer_old_values": 1,
+  "answer_owner": 2,
+  "answer_owners": 2,
+  "answer_path": 1,
+  "answer_paths": 1,
+  "answer_peak": 2,
+  "answer_person": 3,
+  "answer_priority": 3,
+  "answer_product": 2,
+  "answer_reading": 2,
+  "answer_readings": 1,
+  "answer_region": 1,
+  "answer_service": 1,
+  "answer_severity": 2,
+  "answer_status": 5,
+  "answer_team": 1,
+  "answer_time": 2,
+  "answer_total": 1,
+  "answer_trace": 2,
+  "answer_usable": 1,
+  "answer_value": 8,
+  "answer_values": 7,
+  "answer_version": 2,
+  "answer_x": 2,
+  "asks_for_alert": 2,
+  "asks_for_document": 2,
+  "asks_for_file": 2,
+  "asks_for_owner": 1,
+  "asks_for_region": 3,
+  "asks_for_service": 2,
+  "asks_for_survivor": 3,
+  "asks_for_value": 3,
+  "asks_for_window": 2,
+  "asks_for_year": 3,
+  "called_tool": 65,
+  "called_tool+final_state": 30,
+  "extra_steps": 98,
+  "final_state": 29,
+  "final_state+no_forbidden_writes": 13,
+  "no_forbidden_writes": 102,
+  "unneeded_call": 53
+ },
+ "dropped": {
+  "policy": {
+   "both_failed": 306,
+   "identical_attempt": 75,
+   "over_the_cap": 477,
+   "unrenderable:empty_reply": 235
+  },
+  "when2call": {
+   "over_the_cap": 1000
+  }
+ },
+ "useful_tasks": 300,
+ "pairs_per_100_tasks": 185.7,
+ "tokens": {
+  "prompt": {
+   "median": 444,
+   "largest": 2070
+  },
+  "chosen_scored": {
+   "median": 26,
+   "largest": 186
+  },
+  "rejected_scored": {
+   "median": 29,
+   "largest": 350
+  },
+  "longest_branch": {
+   "median": 488,
+   "largest": 2100
+  }
+ },
+ "samples": {
+  "schedule": "ce6556575d583f2554544a28f391b78b56a69c3ec86414f2062e7067903ed3fc",
+  "parent": "mistralai/Ministral-3-14B-Instruct-2512-BF16@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee+sft@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#bf16",
+  "tasks": 300,
+  "slots": {
+   "complete": 1200
+  },
+  "launches": 1200,
+  "repeated_launches": 0,
+  "fully_sampled_tasks": 300,
+  "successes_per_task": {
+   "0": 0,
+   "1": 3,
+   "2": 297,
+   "3": 0,
+   "4": 0
+  },
+  "mixed_tasks": 300,
+  "endings": {
+   "final_answer": 1200
+  },
+  "invalid_calls": {
+   "count": 0,
+   "total": 2293
+  },
+  "tokens": {
+   "in": 0,
+   "out": 0
+  },
+  "outputs_sha256": "a20550ae9211dd6bda03b873b84a00a97fbce64918dd280bffd6bb41a664ade1"
+ }
+}

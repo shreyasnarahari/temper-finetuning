@@ -10,6 +10,7 @@
     "--resume"
   ],
   "cpu": null,
+  "data_hash": null,
   "gpu": "48gb-ada",
   "idle_seconds": null,
   "image_ref": "ghcr.io/example/temper-train@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
@@ -69,6 +70,7 @@
     "HF_TOKEN",
     "WANDB_API_KEY"
   ],
+  "seed": null,
   "stop_at": "2026-12-26T13:00:00+00:00",
   "submitted_at": "2026-12-26T12:00:00+00:00",
   "training_identity": "cc172e30d22ab77d710dc8f2ebae1ba65d67747ff6b28d96da650d634d4f7521",

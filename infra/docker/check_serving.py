@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 import httpx
-from temper_cloud.entrypoint import vllm_activity
+from temper_cloud.entrypoint import server_activity
 from temper_cloud.readiness import http_probe, wait_ready
 
 PORT, KEY, MODEL = 8000, "local-check-key", "tiny-random"
@@ -64,7 +64,7 @@ def main() -> None:
         )
         report["ready_seconds"] = round(time.monotonic() - started, 1)
         report["status_without_key"] = httpx.get(f"{BASE}/models").status_code
-        activity = vllm_activity(PORT)
+        activity = server_activity(PORT)
         before = activity()
         for _ in range(3):
             http_probe(BASE, KEY)()

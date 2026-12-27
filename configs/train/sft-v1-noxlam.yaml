@@ -1,6 +1,6 @@
 name: sft-v1-noxlam
 replaces: sft-v1
-reason: xLAM is gated and its terms are not accepted. Its 800 rows go to Toucan, the other source of credited calls.
+reason: Fallback in case xLAM stays unavailable. Its 800 rows go to Toucan, the other source of credited calls.
 parent: { version: v0.1, path: data/v0.1, manifest_sha256: null }
 families: configs/train/families.yaml
 evaluation: configs/eval/suites.yaml

@@ -1,4 +1,4 @@
-# One image for the smoke test, SFT, DPO and GRPO. Build from the repository root:
+# One image for the smoke test, SFT, DPO, GRPO and the exports. Build from the repository root:
 #   infra/docker/build.sh train
 # Avoids BuildKit-only syntax so that it also builds without buildx.
 FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
@@ -29,16 +29,22 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends g++ gcc libc6-dev python3.12-dev \
  && rm -rf /var/lib/apt/lists/*
 
+# llama.cpp converts and quantizes GGUF files. Pinned by commit and checksum, and placed before the code,
+# so that an edit does not download it again.
+COPY configs/export/llama_cpp.json infra/docker/install_llama_cpp.py /opt/temper/
+RUN python /opt/temper/install_llama_cpp.py /opt/temper/llama_cpp.json /opt/llama.cpp cpu source
+
 COPY pyproject.toml uv.lock .python-version ./
 COPY packages packages
 COPY configs configs
 COPY infra/docker/write_image_json.py /opt/temper/
 # Modal requires pip next to python in a registry image. uv environments leave it out.
-RUN uv sync --locked --no-default-groups --group train --no-editable \
+RUN uv sync --locked --no-default-groups --group export --no-editable \
  && uv pip install --python /opt/venv pip==26.3.1 \
  && python -m pip --version
 
 ARG CODE_SHA
-RUN python /opt/temper/write_image_json.py train "${CODE_SHA}" \
- && python -c "import temper_cloud.entrypoint, temper_train.smoke, torch, transformers, trl, peft, datasets, bitsandbytes"
+RUN python /opt/temper/write_image_json.py export "${CODE_SHA}" \
+ && python -c "import temper_cloud.entrypoint, temper_train.smoke, torch, transformers, trl, peft, datasets, bitsandbytes, llmcompressor" \
+ && /opt/llama.cpp/bin/llama-quantize --help > /dev/null
 CMD ["python", "-m", "temper_cloud.entrypoint"]

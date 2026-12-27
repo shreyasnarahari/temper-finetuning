@@ -1,0 +1,19 @@
+# Merges the 31B and makes its GGUF files without a GPU. The proof loads the whole bf16 model, about
+# 63 GB. Only Modal has a price for CPU jobs so far.
+name: merge-gemma4-31b
+kind: batch
+image: train
+command:
+  - "python"
+  - "packages/export/build.py"
+  - "--config"
+  - "configs/export/gemma4_31b.yaml"
+  - "--steps"
+  - "merge,prove,gguf"
+  - "--push"
+cpu: { vcpus: 16, ram_gb: 96 }
+disk_gb: 260 # original 63, merge 63, bf16 GGUF 62, Q8_0 33, Q4_K_M 19
+max_hours: 5
+max_cost_usd: 8
+secrets: ["HF_TOKEN"]
+cache_dir: /cache

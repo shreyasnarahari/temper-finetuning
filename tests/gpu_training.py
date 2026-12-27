@@ -56,9 +56,9 @@ def main(name: str, storage: str) -> dict[str, object]:
         model.get_output_embeddings().weight[letters] *= 12
     model.to(torch.bfloat16).save_pretrained(root / "model")
     # Unsloth loads a tokenizer beside the model.
-    from temper_train.sft import _tokenizer
+    from temper_train.sft import wrap_tokenizer
 
-    _tokenizer(family).save_pretrained(root / "model")
+    wrap_tokenizer(family).save_pretrained(root / "model")
     del model
     config = SftConfig.model_validate(
         {

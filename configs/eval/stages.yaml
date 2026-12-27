@@ -1,0 +1,33 @@
+# The eight rows of the release's main table. `decision` is the acceptance record of each plan.
+rows:
+  - { model: gemma-4-31b, stage: base, run_id: base-gemma4-31b-fp8, matrix: configs/eval/bases.yaml }
+  - model: gemma-4-31b
+    stage: sft
+    run_id: g31-fp8 # merged, because bf16 does not fit on the card
+    matrix: configs/eval/exports.yaml
+    decision: docs/results/m4/comparisons.json
+    key: g31-fp8
+  - { model: ministral-3-14b, stage: base, run_id: base-ministral3-14b-bf16, matrix: configs/eval/bases.yaml }
+  - model: ministral-3-14b
+    stage: sft
+    run_id: sft-ministral3-14b
+    matrix: configs/eval/trained.yaml
+    decision: docs/results/m4/comparisons.json
+    key: sft-ministral3-14b
+  - model: ministral-3-14b
+    stage: dpo
+    run_id: m14-bf16
+    matrix: configs/eval/exports.yaml
+    decision: docs/results/m5/decision.json
+  - { model: gemma-4-e4b, stage: base, run_id: base-gemma4-e4b-bf16, matrix: configs/eval/bases.yaml }
+  - model: gemma-4-e4b
+    stage: sft
+    run_id: sft-gemma4-e4b
+    matrix: configs/eval/trained.yaml
+    decision: docs/results/m4/comparisons.json
+    key: sft-gemma4-e4b
+  - model: gemma-4-e4b
+    stage: grpo
+    run_id: e4-bf16
+    matrix: configs/eval/exports.yaml
+    decision: docs/results/m6/decision.json

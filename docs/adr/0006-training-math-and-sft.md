@@ -6,7 +6,7 @@
 
 - We render with the pinned official template of each model, not with Unsloth's `gemma-4` and
   `gemma-4-thinking`. The server uses the official ones. `infra/docker/check_rendering.py` compares our
-  tokens with vLLM's own tokenizers inside the serving image: 1,188 of 1,188 prompts agree per model.
+  tokens with vLLM's own tokenizers inside the serving image: 1,308 of 1,308 prompts agree per model.
 - **Gemma 31B primer.** With thinking off, its prompt ends in an empty thought channel, but the template
   drops that channel from finished turns. We put it back at the start of each turn, unsupervised. Every
   first reply then has its exact inference prompt. Later replies differ by the channels of earlier turns.
@@ -43,8 +43,8 @@ damaged a run without an error, and each now has a test:
 ## Mixtures
 
 - A refusal is not counted as `no_call`. Recovery is unknown for imported rows and never claimed.
-- `sft-v1` stays as the plan defines it. `sft-v1-noxlam` is the candidate that can be built. It gives
-  xLAM's 800 rows to Toucan.
+- The runs use `sft-v1` as the plan defines it. `sft-v1-noxlam` is a fallback without xLAM.
+  It gives xLAM's 800 rows to Toucan.
 - Files hold row IDs and digests. The payload stays in the dataset version.
 - Building needs the CPU environment. Reading works in the training image.
 

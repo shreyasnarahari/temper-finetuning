@@ -109,14 +109,33 @@ class ChatEndpoint:
 
     async def verify(self, expected: str | None = None) -> None:
         """Stop before the first rollout if the key, the model or its context is wrong."""
-        listing = await self._send("GET", "models")
-        served = {row["id"]: row for row in listing["data"]}
+        served = await self.models()
         name = expected or self.model
         if name not in served or name != self.model:
             raise EndpointError(f"the endpoint serves {sorted(served)}, not {name}")
         limit = served[name].get("max_model_len")
         if self.context and limit and limit < self.context:
             raise EndpointError(f"{name} accepts {limit} tokens, the campaign needs {self.context}")
+
+    async def models(self) -> dict[str, dict[str, Any]]:
+        """What the server lists. An adapter names its base as `parent` and its files as `root`."""
+        listing = await self._send("GET", "models")
+        return {row["id"]: row for row in listing["data"]}
+
+    async def tokenize(self, body: dict[str, Any]) -> dict[str, Any]:
+        """The prompt of a request as the server's own token IDs, and their `count`."""
+        keys = ("model", "chat_template_kwargs", "messages", "tools")
+        return await self.ask("tokenize", {key: body[key] for key in keys if key in body})
+
+    async def ask(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
+        """A request outside the OpenAI interface, such as `apply-template` of llama-server."""
+        root = self.base_url.rstrip("/").removesuffix("/v1")
+        return await self._send("POST", f"{root}/{path}", body)
+
+    async def properties(self) -> dict[str, Any]:
+        """What llama-server says about the file it has loaded."""
+        root = self.base_url.rstrip("/").removesuffix("/v1")
+        return await self._send("GET", f"{root}/props")
 
     async def complete(
         self, body: dict[str, Any], observe: Observer | None = None
@@ -136,9 +155,7 @@ class ChatEndpoint:
         # a prompt that could be too long is worth a request to the tokenizer.
         if len(canonical_json(prompt).encode("utf-8")) <= room:
             return
-        options = {k: body[k] for k in ("model", "chat_template_kwargs") if k in body}
-        root = self.base_url.rstrip("/").removesuffix("/v1")
-        counted = await self._send("POST", f"{root}/tokenize", {**options, **prompt})
+        counted = await self.tokenize(body)
         if counted["count"] > room:
             raise ContextOverflowError(f"the prompt has {counted['count']} tokens, {room} fit")
 

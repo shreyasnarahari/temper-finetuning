@@ -1,0 +1,10 @@
+# Memory, learning and speed on the real card. Run it before the first paid segment.
+name: qualify-dpo-ministral3-14b
+kind: batch
+image: train
+command: ["temper-train", "qualify", "--stage", "dpo", "--config", "configs/train/dpo_ministral3_14b.yaml"]
+gpu: 48gb-ada
+max_hours: 1
+max_cost_usd: 2
+secrets: ["HF_TOKEN"]
+cache_dir: /cache

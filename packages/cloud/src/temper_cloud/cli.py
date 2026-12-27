@@ -43,7 +43,14 @@ app = typer.Typer(
     pretty_exceptions_enable=False,
     help="Launch, watch, stop and price Temper jobs on any provider.",
 )
-CREDENTIALS = ("RUNPOD_API_KEY", "HF_TOKEN", "WANDB_API_KEY", "MODAL_TOKEN_SECRET", SERVE_API_KEY)
+CREDENTIALS = (
+    "RUNPOD_API_KEY",
+    "HF_TOKEN",
+    "WANDB_API_KEY",
+    "MODAL_TOKEN_ID",
+    "MODAL_TOKEN_SECRET",
+    SERVE_API_KEY,
+)
 EXPECTED = (
     AmbiguousReferenceError,
     ConfigError,
@@ -192,13 +199,15 @@ def run(
         typer.echo(json.dumps({"attempt_id": attempt, "handle": handle, "run_id": plan.job.run_id}))
         if detach:
             return
+        redactor = Redactor.from_environment(os.environ, CREDENTIALS)
         try:
-            adapter.watch(handle, typer.echo)
+            adapter.watch(handle, lambda line: typer.echo(redactor.text(line)))
         except KeyboardInterrupt:
             typer.echo(f"the job is still running; end it with: temper-cloud stop {attempt}")
             raise typer.Exit(130) from None
         row = refresh(adapter, ledger, ledger.find(attempt))
-        typer.echo(json.dumps({"state": row["state"], "detail": json.loads(row["detail"])}))
+        detail = redactor.data(json.loads(row["detail"]))
+        typer.echo(json.dumps({"state": row["state"], "detail": detail}))
     except EXPECTED as error:
         raise _fail(error) from None
     raise typer.Exit(0 if row["state"] in ("done", "stopped") else 1)
@@ -330,6 +339,7 @@ def reconcile(
     stopped, because another machine may have started it.
     """
     from .launch import refresh
+    from .providers.modal import ModalProvider
 
     problems = 0
     try:
@@ -350,8 +360,23 @@ def reconcile(
             adapter = _provider(row["provider"], config)
             if not row["handle"]:
                 found = adapter.find(row["attempt_id"])
-                state = {"state": "unknown"} if found else {"state": "failed", "settled": 0}
-                ledger.update(row["attempt_id"], handle=found, **state)
+                if found:
+                    ledger.update(row["attempt_id"], handle=found, state="unknown")
+                elif isinstance(adapter, ModalProvider):
+                    if adapter.confirmed_stopped(row["attempt_id"]):
+                        ledger.update(
+                            row["attempt_id"],
+                            state="stopped",
+                            settled=row["reserved"],
+                            detail={
+                                "reason": "lost handle, confirmed stopped, charged reservation"
+                            },
+                        )
+                        typer.echo(f"{row['attempt_id']}: stopped, charged full reservation")
+                        continue
+                    ledger.update(row["attempt_id"], state="unknown")
+                else:
+                    ledger.update(row["attempt_id"], state="failed", settled=0)
                 typer.echo(f"{row['attempt_id']}: no handle recorded; provider has {found}")
                 problems += 1
                 continue

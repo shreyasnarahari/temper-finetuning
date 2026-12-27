@@ -186,7 +186,9 @@ def build_release(
 # Validation, from the files alone
 
 
-def _check_kept(expected_hash: str, envelope: AttemptEnvelope) -> tuple[list[str], tuple[str, ...]]:
+def _check_kept(
+    expected_hash: str, envelope: AttemptEnvelope, namespace: str = ""
+) -> tuple[list[str], tuple[str, ...]]:
     """Problems of one published trajectory, and its behavior as the replay shows it."""
     trajectory, label = envelope.trajectory, envelope.task.task_id
     if trajectory is None:
@@ -196,7 +198,7 @@ def _check_kept(expected_hash: str, envelope: AttemptEnvelope) -> tuple[list[str
         require_trainable(envelope.task)
         domain = load_domain(envelope.task.domain)
         task = domain.task(envelope.task.template, envelope.task.seed, "train")
-        found = judge(envelope, task)
+        found = judge(envelope, task, namespace=namespace)
         if found["disposition"] is not None:
             return [f"{label} is {found['disposition']}: {', '.join(found['reasons'])}"], ()
         events = replay(envelope, domain).backend.events
@@ -212,8 +214,8 @@ def _check_kept(expected_hash: str, envelope: AttemptEnvelope) -> tuple[list[str
     return problems, observed(task, events)
 
 
-def _check_many(expected_hash: str, envelopes: list[AttemptEnvelope]) -> list[Any]:
-    return [_check_kept(expected_hash, envelope) for envelope in envelopes]
+def _check_many(expected_hash: str, namespace: str, envelopes: list[AttemptEnvelope]) -> list[Any]:
+    return [_check_kept(expected_hash, envelope, namespace) for envelope in envelopes]
 
 
 def validate_release(root: Path, evaluation: EvaluationIndex, processes: int = 4) -> list[str]:
@@ -237,7 +239,8 @@ def validate_release(root: Path, evaluation: EvaluationIndex, processes: int = 4
         if entry.kind == "failures":
             good = [r for r in records if r.trajectory and r.trajectory.verdict.success]
             return found + [f"{row_id(r)} succeeded but is listed as a failure" for r in good]
-        check = partial(_check_many, manifest["sandbox_hash"])
+        namespace = manifest["campaign"]["identity"]["config"].get("namespace", "")
+        check = partial(_check_many, manifest["sandbox_hash"], namespace)
         checked = [item for part in run(check, in_chunks(records, 50)) for item in part]
         for record, (problems, behaviors) in zip(records, checked, strict=True):
             found += problems

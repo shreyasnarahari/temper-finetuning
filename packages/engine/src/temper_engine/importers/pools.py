@@ -170,6 +170,7 @@ def build_imports(
     files: list[FileEntry] = []
     reports: dict[str, Any] = {}
     repeats: list[dict[str, Any]] = []
+    curve: dict[str, Any] | None = None
     for pool, settings in pools.items():
         if settings.excluded:
             reports[pool] = {"excluded": settings.excluded, "stages": dict.fromkeys(STAGES, 0)}
@@ -178,6 +179,8 @@ def build_imports(
         selected, report = build_pool(pool, parts, settings.cap, config.seed)
         reports[pool] = report.document()
         repeats += report.repeats
+        if not selected:
+            continue
         source = selected[0].source
         kind = "import_pairs" if pool.endswith("_pref") else "imports"
         files += write_shards(
@@ -185,6 +188,8 @@ def build_imports(
         )
         if pool == "when2call_train_sft":
             curve = write_curve(selected, target, config)
+    if curve is None:
+        raise RuntimeError("when2call_train_sft produced no curve sample")
     evaluation = load_evaluation(root, Path(config.evaluation), sandbox_hash())
     removed = target / REPEATS
     removed.parent.mkdir(parents=True)

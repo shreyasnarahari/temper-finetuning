@@ -2,7 +2,7 @@
 campaign: temper-v0.1
 version: v0.1
 split: train
-license: unlicensed-internal
+license: MIT
 seed: 3407
 proposal_batch_size: 16
 sample_temperatures: [0.3, 0.7, 1.0]
@@ -13,7 +13,9 @@ max_model_len: 16384
 rollout_deadline_seconds: 120
 target_verified: 6000
 quotas:
-  minimum: { no_call: 0.15, clarify: 0.10, parallel: 0.15, three_calls: 0.30, error_recovery: 0.10 }
+  # Direct answers and recoveries come from here only. sft-v1 needs 1,200 and 800 of them, and no
+  # imported dataset can supply them, so their shares are above the plan's 0.15 and 0.10.
+  minimum: { no_call: 0.23, clarify: 0.10, parallel: 0.15, three_calls: 0.30, error_recovery: 0.16 }
   template_share: 0.02
 audit_every: 500
 audit_sample: 20

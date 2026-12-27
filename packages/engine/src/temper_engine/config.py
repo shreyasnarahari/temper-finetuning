@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from temper_sandbox.core.hashing import stable_hash
 from temper_sandbox.core.identity import sandbox_hash
 from temper_sandbox.core.records import SCHEMA_VERSION
-from temper_sandbox.core.splits import HELDOUT_DOMAIN
+from temper_sandbox.core.splits import HELDOUT_DOMAIN, SplitError, split_of
 from temper_sandbox.domains import TRAINING_DOMAINS
 
 from .overlap import EvaluationIndex
@@ -146,8 +146,17 @@ class Campaign(_Section):
     def _is_consistent(self) -> "Campaign":
         if HELDOUT_DOMAIN in self.domains or set(self.domains) - set(TRAINING_DOMAINS):
             raise ValueError(f"domains must be training domains, never {HELDOUT_DOMAIN}")
-        if any(task.split("/")[0] not in self.domains for task in self.tasks or ()):
-            raise ValueError("a listed task is outside the campaign's domains")
+        for task_id in self.tasks or ():
+            parts = task_id.split("/")
+            if len(parts) != 3 or parts[0] not in self.domains:
+                raise ValueError("a listed task is outside the campaign's domains")
+            try:
+                seed = int(parts[2])
+                split = split_of(seed)
+            except (ValueError, SplitError) as error:
+                raise ValueError(f"{task_id} is not a training task: {error}") from error
+            if split != "train":
+                raise ValueError(f"{task_id} belongs to {split}, not train")
         if self.reviewer == "scripted" and self.teacher.kind != "scripted":
             raise ValueError("a person must audit the output of a real teacher")
         if self.fallback and self.fallback.served_name == self.teacher.served_name:
@@ -198,12 +207,17 @@ def store_directory(
     """A writable directory on a local disk. SQLite files on a shared mount can be corrupted."""
     chosen = override or environment.get(STORE_VARIABLE)
     base = Path(chosen) if chosen else Path.home() / ".cache" / "temper" / "engine"
-    path = (base / campaign.campaign).resolve()
+    return local_directory(base / campaign.campaign, STORE_VARIABLE)
+
+
+def local_directory(path: Path, variable: str) -> Path:
+    """Create a directory for SQLite files, or refuse a mount on which their locks do not work."""
+    path = path.resolve()
     path.mkdir(parents=True, exist_ok=True)
     mounts = Path("/proc/mounts")
     kind = filesystem_of(path, mounts.read_text("utf-8")) if mounts.exists() else ""
     if kind.split(".")[0] in SHARED_FILESYSTEMS:
-        raise ConfigError(f"{path} is on a {kind} mount; set {STORE_VARIABLE} to a local disk")
+        raise ConfigError(f"{path} is on a {kind} mount; set {variable} to a local disk")
     if not os.access(path, os.W_OK):
         raise ConfigError(f"{path} is not writable")
     return path

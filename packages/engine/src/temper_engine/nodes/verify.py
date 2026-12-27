@@ -2,7 +2,7 @@
 
 from collections.abc import Iterator
 
-from temper_sandbox.core.episode import replay
+from temper_sandbox.core.episode import replay, trajectory_id
 from temper_sandbox.core.identity import sandbox_hash
 from temper_sandbox.core.records import Task, TranscriptError
 from temper_sandbox.core.splits import SplitError, require_trainable
@@ -10,6 +10,7 @@ from temper_sandbox.core.storage import AttemptEnvelope
 from temper_sandbox.domains import load_domain
 
 from ..engine import Engine, State, attempt_name
+from ..provenance import prohibited
 from ..quotas import observed
 from ..similarity import calls_hash
 from ..store import Key
@@ -26,7 +27,14 @@ def batch_keys(engine: Engine, state: State) -> Iterator[Key]:
             yield engine.key(work["task"]["task_id"], index)
 
 
-def judge(envelope: AttemptEnvelope, expected: Task) -> dict:
+def judge(
+    envelope: AttemptEnvelope,
+    expected: Task,
+    *,
+    namespace: str = "",
+    sample_index: int | None = None,
+    model_id: str | None = None,
+) -> dict:
     """The verdict on one stored attempt, computed from scratch."""
     trajectory = envelope.trajectory
     assert trajectory is not None
@@ -39,6 +47,21 @@ def judge(envelope: AttemptEnvelope, expected: Task) -> dict:
         return {**found, "disposition": "quarantined", "reasons": ["task_differs_from_proposal"]}
     if trajectory.sandbox_hash != sandbox_hash():
         return {**found, "disposition": "quarantined", "reasons": ["sandbox_hash_mismatch"]}
+    if envelope.model_id != trajectory.model_id or (
+        model_id is not None and envelope.model_id != model_id
+    ):
+        return {**found, "disposition": "quarantined", "reasons": ["model_id_mismatch"]}
+    if sample_index is not None and envelope.sample_index != sample_index:
+        return {**found, "disposition": "quarantined", "reasons": ["sample_index_mismatch"]}
+    if trajectory.source != "teacher" or not trajectory.license:
+        return {**found, "disposition": "quarantined", "reasons": ["provenance"]}
+    if prohibited([trajectory.model_id, envelope.model_id]):
+        return {**found, "disposition": "quarantined", "reasons": ["prohibited_generator"]}
+    expected_id = trajectory_id(
+        expected.task_id, trajectory.model_id, envelope.sample_index, namespace
+    )
+    if trajectory.traj_id != expected_id:
+        return {**found, "disposition": "quarantined", "reasons": ["traj_id_mismatch"]}
     try:
         result = replay(envelope, load_domain(expected.domain))
     except TranscriptError as error:
@@ -65,7 +88,13 @@ async def verify(engine: Engine, state: State) -> State:
     for key in batch_keys(engine, state):
         envelope = engine.ledger.attempt(key)
         if envelope is not None:
-            decisions[attempt_name(key)] = judge(envelope, tasks[key.task_id])
+            decisions[attempt_name(key)] = judge(
+                envelope,
+                tasks[key.task_id],
+                namespace=engine.config.namespace,
+                sample_index=key.sample_index,
+                model_id=key.model_id,
+            )
             continue
         failures = engine.ledger.failures(key)
         if not failures:

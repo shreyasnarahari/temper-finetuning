@@ -1,373 +1,6 @@
 {
   "campaigns": {
-    "raised quotas": {
-      "eligible": {
-        "domains": {
-          "coding": 1188,
-          "incident": 1191,
-          "ops": 1178,
-          "research": 1199,
-          "triage": 1192
-        },
-        "fullest_template": 96,
-        "fullest_template_share_of_temper": 0.0161,
-        "licenses": {
-          "Apache-2.0": 2864,
-          "CC-BY-4.0": 3000,
-          "unlicensed-internal": 5948
-        },
-        "rows": 11812,
-        "sources": {
-          "temper": 5948,
-          "toucan": 2864,
-          "when2call": 3000
-        },
-        "tags": {
-          "clarify": 2075,
-          "error_recovery": 960,
-          "no_call": 1380,
-          "parallel": 2145,
-          "refuse": 1503,
-          "three_calls": 3342
-        },
-        "tags_by_source": {
-          "temper": {
-            "clarify": 579,
-            "error_recovery": 960,
-            "no_call": 1379,
-            "parallel": 1732,
-            "three_calls": 2334
-          },
-          "toucan": {
-            "parallel": 413,
-            "three_calls": 1008
-          },
-          "when2call": {
-            "clarify": 1496,
-            "no_call": 1,
-            "refuse": 1503
-          }
-        },
-        "templates": 100,
-        "tokens": {
-          "gemma-4-31b": {
-            "longest": 8012,
-            "supervised": 4240322,
-            "total": 12961056
-          },
-          "gemma-4-e4b": {
-            "longest": 7992,
-            "supervised": 4240322,
-            "total": 12880332
-          },
-          "ministral-3-14b": {
-            "longest": 7911,
-            "supervised": 4270803,
-            "total": 14450633
-          }
-        },
-        "unknown_by_source": {
-          "toucan:error_recovery": 2864
-        }
-      },
-      "kinds": {
-        "clarify": 600,
-        "direct": 1380,
-        "distract": 200,
-        "multi": 1700,
-        "parallel": 820,
-        "recover": 960,
-        "single": 340
-      },
-      "mixture": {
-        "reasons": {
-          "balance": 3338,
-          "minimum:clarify": 800,
-          "minimum:error_recovery": 800,
-          "minimum:no_call": 1200,
-          "minimum:parallel": 38,
-          "minimum:three_calls": 1824
-        },
-        "rebuilt_for_shorter_context": false,
-        "replaced_no_call_rows": 613,
-        "subsets": {
-          "all": {
-            "domains": {
-              "coding": 962,
-              "incident": 939,
-              "ops": 930,
-              "research": 973,
-              "triage": 996
-            },
-            "fullest_template": 96,
-            "fullest_template_share_of_temper": 0.02,
-            "ids_sha256": "0cdffd3d2f152af6289de12715d5f3527ad5d1cedc2da1e1ef0bef68e9edfe4b",
-            "licenses": {
-              "Apache-2.0": 2400,
-              "CC-BY-4.0": 800,
-              "unlicensed-internal": 4800
-            },
-            "path": "all.ids",
-            "rows": 8000,
-            "sources": {
-              "temper": 4800,
-              "toucan": 2400,
-              "when2call": 800
-            },
-            "tags": {
-              "clarify": 1378,
-              "error_recovery": 960,
-              "no_call": 1200,
-              "parallel": 1520,
-              "three_calls": 2999
-            },
-            "tags_by_source": {
-              "temper": {
-                "clarify": 579,
-                "error_recovery": 960,
-                "no_call": 1199,
-                "parallel": 1107,
-                "three_calls": 1991
-              },
-              "toucan": {
-                "parallel": 413,
-                "three_calls": 1008
-              },
-              "when2call": {
-                "clarify": 799,
-                "no_call": 1
-              }
-            },
-            "templates": 97,
-            "tokens": {
-              "gemma-4-31b": {
-                "longest": 8012,
-                "supervised": 3491808,
-                "total": 10236326
-              },
-              "gemma-4-e4b": {
-                "longest": 7992,
-                "supervised": 3491808,
-                "total": 10176142
-              },
-              "ministral-3-14b": {
-                "longest": 7911,
-                "supervised": 3531742,
-                "total": 11392337
-              }
-            },
-            "unknown_by_source": {
-              "toucan:error_recovery": 2400
-            }
-          },
-          "hard": {
-            "domains": {
-              "coding": 747,
-              "incident": 738,
-              "ops": 727,
-              "research": 780,
-              "triage": 803
-            },
-            "fullest_template": 96,
-            "fullest_template_share_of_temper": 0.0253,
-            "ids_sha256": "3f5747b37d9d89b8bc98c8246ec3a62cb7c012b9f9a10e737e948229fc36bed4",
-            "licenses": {
-              "Apache-2.0": 1770,
-              "CC-BY-4.0": 435,
-              "unlicensed-internal": 3795
-            },
-            "path": "hard.ids",
-            "rows": 6000,
-            "sources": {
-              "temper": 3795,
-              "toucan": 1770,
-              "when2call": 435
-            },
-            "tags": {
-              "clarify": 600,
-              "error_recovery": 960,
-              "no_call": 900,
-              "parallel": 1507,
-              "three_calls": 2980
-            },
-            "tags_by_source": {
-              "temper": {
-                "clarify": 166,
-                "error_recovery": 960,
-                "no_call": 899,
-                "parallel": 1107,
-                "three_calls": 1991
-              },
-              "toucan": {
-                "parallel": 400,
-                "three_calls": 989
-              },
-              "when2call": {
-                "clarify": 434,
-                "no_call": 1
-              }
-            },
-            "templates": 97,
-            "tokens": {
-              "gemma-4-31b": {
-                "longest": 6117,
-                "supervised": 2560486,
-                "total": 7869188
-              },
-              "gemma-4-e4b": {
-                "longest": 6105,
-                "supervised": 2560486,
-                "total": 7824600
-              },
-              "ministral-3-14b": {
-                "longest": 7386,
-                "supervised": 2595405,
-                "total": 8766218
-              }
-            },
-            "unknown_by_source": {
-              "toucan:error_recovery": 1770
-            }
-          },
-          "no-call-ablation": {
-            "domains": {
-              "coding": 502,
-              "incident": 420,
-              "ops": 530,
-              "research": 531,
-              "triage": 410
-            },
-            "fullest_template": 55,
-            "fullest_template_share_of_temper": 0.023,
-            "ids_sha256": "f125707ebe1bc0e6831f8bf196a650085f0e3e059da48d5c9c26257b0f1c316a",
-            "licenses": {
-              "Apache-2.0": 1197,
-              "CC-BY-4.0": 410,
-              "unlicensed-internal": 2393
-            },
-            "path": "no-call-ablation.ids",
-            "rows": 4000,
-            "sources": {
-              "temper": 2393,
-              "toucan": 1197,
-              "when2call": 410
-            },
-            "tags": {
-              "clarify": 700,
-              "error_recovery": 448,
-              "parallel": 1161,
-              "three_calls": 1487
-            },
-            "tags_by_source": {
-              "temper": {
-                "clarify": 290,
-                "error_recovery": 448,
-                "parallel": 957,
-                "three_calls": 1002
-              },
-              "toucan": {
-                "parallel": 204,
-                "three_calls": 485
-              },
-              "when2call": {
-                "clarify": 410
-              }
-            },
-            "templates": 82,
-            "tokens": {
-              "gemma-4-31b": {
-                "longest": 8012,
-                "supervised": 1764690,
-                "total": 5172495
-              },
-              "gemma-4-e4b": {
-                "longest": 7992,
-                "supervised": 1764690,
-                "total": 5142603
-              },
-              "ministral-3-14b": {
-                "longest": 7911,
-                "supervised": 1784725,
-                "total": 5734685
-              }
-            },
-            "unknown_by_source": {
-              "toucan:error_recovery": 1197
-            }
-          },
-          "prefix": {
-            "domains": {
-              "coding": 470,
-              "incident": 482,
-              "ops": 452,
-              "research": 497,
-              "triage": 492
-            },
-            "fullest_template": 51,
-            "fullest_template_share_of_temper": 0.0213,
-            "ids_sha256": "45e3ad4abc7819dd1893fef2da8fac79e923d83422a590663b98b9d95796496f",
-            "licenses": {
-              "Apache-2.0": 1196,
-              "CC-BY-4.0": 411,
-              "unlicensed-internal": 2393
-            },
-            "path": "prefix.ids",
-            "rows": 4000,
-            "sources": {
-              "temper": 2393,
-              "toucan": 1196,
-              "when2call": 411
-            },
-            "tags": {
-              "clarify": 700,
-              "error_recovery": 448,
-              "no_call": 613,
-              "parallel": 770,
-              "three_calls": 1473
-            },
-            "tags_by_source": {
-              "temper": {
-                "clarify": 290,
-                "error_recovery": 448,
-                "no_call": 612,
-                "parallel": 566,
-                "three_calls": 988
-              },
-              "toucan": {
-                "parallel": 204,
-                "three_calls": 485
-              },
-              "when2call": {
-                "clarify": 410,
-                "no_call": 1
-              }
-            },
-            "templates": 96,
-            "tokens": {
-              "gemma-4-31b": {
-                "longest": 8012,
-                "supervised": 1737404,
-                "total": 5106170
-              },
-              "gemma-4-e4b": {
-                "longest": 7992,
-                "supervised": 1737404,
-                "total": 5076282
-              },
-              "ministral-3-14b": {
-                "longest": 7911,
-                "supervised": 1761502,
-                "total": 5694716
-              }
-            },
-            "unknown_by_source": {
-              "toucan:error_recovery": 1196
-            }
-          }
-        }
-      }
-    },
-    "v0.1 as configured": {
+    "first quotas": {
       "eligible": {
         "domains": {
           "coding": 1175,
@@ -380,22 +13,23 @@
         "fullest_template_share_of_temper": 0.0125,
         "licenses": {
           "Apache-2.0": 2864,
-          "CC-BY-4.0": 3000,
+          "CC-BY-4.0": 5999,
           "unlicensed-internal": 5917
         },
-        "rows": 11781,
+        "rows": 14780,
         "sources": {
           "temper": 5917,
           "toucan": 2864,
-          "when2call": 3000
+          "when2call": 3000,
+          "xlam": 2999
         },
         "tags": {
           "clarify": 2075,
           "error_recovery": 600,
           "no_call": 900,
-          "parallel": 2463,
+          "parallel": 4087,
           "refuse": 1503,
-          "three_calls": 3186
+          "three_calls": 3505
         },
         "tags_by_source": {
           "temper": {
@@ -413,28 +47,33 @@
             "clarify": 1496,
             "no_call": 1,
             "refuse": 1503
+          },
+          "xlam": {
+            "parallel": 1624,
+            "three_calls": 319
           }
         },
         "templates": 100,
         "tokens": {
           "gemma-4-31b": {
             "longest": 8012,
-            "supervised": 4240886,
-            "total": 12972931
+            "supervised": 4369757,
+            "total": 14112366
           },
           "gemma-4-e4b": {
             "longest": 7992,
-            "supervised": 4240886,
-            "total": 12892331
+            "supervised": 4369757,
+            "total": 14019770
           },
           "ministral-3-14b": {
             "longest": 7911,
-            "supervised": 4270134,
-            "total": 14446198
+            "supervised": 4388511,
+            "total": 15757223
           }
         },
         "unknown_by_source": {
-          "toucan:error_recovery": 2864
+          "toucan:error_recovery": 2864,
+          "xlam:error_recovery": 2999
         }
       },
       "kinds": {
@@ -450,14 +89,410 @@
         "1200 no_call rows needed, 900 eligible",
         "800 error_recovery rows needed, 600 eligible"
       ]
+    },
+    "raised quotas": {
+      "eligible": {
+        "domains": {
+          "coding": 1188,
+          "incident": 1191,
+          "ops": 1178,
+          "research": 1199,
+          "triage": 1192
+        },
+        "fullest_template": 96,
+        "fullest_template_share_of_temper": 0.0161,
+        "licenses": {
+          "Apache-2.0": 2864,
+          "CC-BY-4.0": 5999,
+          "unlicensed-internal": 5948
+        },
+        "rows": 14811,
+        "sources": {
+          "temper": 5948,
+          "toucan": 2864,
+          "when2call": 3000,
+          "xlam": 2999
+        },
+        "tags": {
+          "clarify": 2075,
+          "error_recovery": 960,
+          "no_call": 1380,
+          "parallel": 3769,
+          "refuse": 1503,
+          "three_calls": 3661
+        },
+        "tags_by_source": {
+          "temper": {
+            "clarify": 579,
+            "error_recovery": 960,
+            "no_call": 1379,
+            "parallel": 1732,
+            "three_calls": 2334
+          },
+          "toucan": {
+            "parallel": 413,
+            "three_calls": 1008
+          },
+          "when2call": {
+            "clarify": 1496,
+            "no_call": 1,
+            "refuse": 1503
+          },
+          "xlam": {
+            "parallel": 1624,
+            "three_calls": 319
+          }
+        },
+        "templates": 100,
+        "tokens": {
+          "gemma-4-31b": {
+            "longest": 8012,
+            "supervised": 4369193,
+            "total": 14100491
+          },
+          "gemma-4-e4b": {
+            "longest": 7992,
+            "supervised": 4369193,
+            "total": 14007771
+          },
+          "ministral-3-14b": {
+            "longest": 7911,
+            "supervised": 4389180,
+            "total": 15761658
+          }
+        },
+        "unknown_by_source": {
+          "toucan:error_recovery": 2864,
+          "xlam:error_recovery": 2999
+        }
+      },
+      "kinds": {
+        "clarify": 600,
+        "direct": 1380,
+        "distract": 200,
+        "multi": 1700,
+        "parallel": 820,
+        "recover": 960,
+        "single": 340
+      },
+      "mixture": {
+        "reasons": {
+          "balance": 3376,
+          "minimum:clarify": 800,
+          "minimum:error_recovery": 800,
+          "minimum:no_call": 1200,
+          "minimum:three_calls": 1824
+        },
+        "rebuilt_for_shorter_context": false,
+        "replaced_no_call_rows": 615,
+        "subsets": {
+          "all": {
+            "domains": {
+              "coding": 915,
+              "incident": 953,
+              "ops": 954,
+              "research": 987,
+              "triage": 991
+            },
+            "fullest_template": 96,
+            "fullest_template_share_of_temper": 0.02,
+            "ids_sha256": "844466fcc6243356416a6886c7367257e132b319e58733e2e99c8b6d29ad6151",
+            "licenses": {
+              "Apache-2.0": 1600,
+              "CC-BY-4.0": 1600,
+              "unlicensed-internal": 4800
+            },
+            "path": "all.ids",
+            "rows": 8000,
+            "sources": {
+              "temper": 4800,
+              "toucan": 1600,
+              "when2call": 800,
+              "xlam": 800
+            },
+            "tags": {
+              "clarify": 1378,
+              "error_recovery": 960,
+              "no_call": 1200,
+              "parallel": 2011,
+              "three_calls": 3166
+            },
+            "tags_by_source": {
+              "temper": {
+                "clarify": 579,
+                "error_recovery": 960,
+                "no_call": 1199,
+                "parallel": 1130,
+                "three_calls": 1968
+              },
+              "toucan": {
+                "parallel": 321,
+                "three_calls": 879
+              },
+              "when2call": {
+                "clarify": 799,
+                "no_call": 1
+              },
+              "xlam": {
+                "parallel": 560,
+                "three_calls": 319
+              }
+            },
+            "templates": 97,
+            "tokens": {
+              "gemma-4-31b": {
+                "longest": 8012,
+                "supervised": 2471123,
+                "total": 8610815
+              },
+              "gemma-4-e4b": {
+                "longest": 7992,
+                "supervised": 2471123,
+                "total": 8559679
+              },
+              "ministral-3-14b": {
+                "longest": 7911,
+                "supervised": 2493129,
+                "total": 9773454
+              }
+            },
+            "unknown_by_source": {
+              "toucan:error_recovery": 1600,
+              "xlam:error_recovery": 800
+            }
+          },
+          "hard": {
+            "domains": {
+              "coding": 687,
+              "incident": 746,
+              "ops": 744,
+              "research": 784,
+              "triage": 782
+            },
+            "fullest_template": 96,
+            "fullest_template_share_of_temper": 0.0256,
+            "ids_sha256": "c12f7a4aba5a3c563754e22559c196ce078ca4d63e4d3c34676a16c2fb4ff949",
+            "licenses": {
+              "Apache-2.0": 1213,
+              "CC-BY-4.0": 1044,
+              "unlicensed-internal": 3743
+            },
+            "path": "hard.ids",
+            "rows": 6000,
+            "sources": {
+              "temper": 3743,
+              "toucan": 1213,
+              "when2call": 435,
+              "xlam": 609
+            },
+            "tags": {
+              "clarify": 600,
+              "error_recovery": 960,
+              "no_call": 900,
+              "parallel": 2001,
+              "three_calls": 3149
+            },
+            "tags_by_source": {
+              "temper": {
+                "clarify": 166,
+                "error_recovery": 960,
+                "no_call": 899,
+                "parallel": 1130,
+                "three_calls": 1968
+              },
+              "toucan": {
+                "parallel": 311,
+                "three_calls": 862
+              },
+              "when2call": {
+                "clarify": 434,
+                "no_call": 1
+              },
+              "xlam": {
+                "parallel": 560,
+                "three_calls": 319
+              }
+            },
+            "templates": 89,
+            "tokens": {
+              "gemma-4-31b": {
+                "longest": 6117,
+                "supervised": 1886367,
+                "total": 6730514
+              },
+              "gemma-4-e4b": {
+                "longest": 6097,
+                "supervised": 1886367,
+                "total": 6692134
+              },
+              "ministral-3-14b": {
+                "longest": 7386,
+                "supervised": 1904555,
+                "total": 7616608
+              }
+            },
+            "unknown_by_source": {
+              "toucan:error_recovery": 1213,
+              "xlam:error_recovery": 609
+            }
+          },
+          "no-call-ablation": {
+            "domains": {
+              "coding": 473,
+              "incident": 432,
+              "ops": 540,
+              "research": 546,
+              "triage": 412
+            },
+            "fullest_template": 55,
+            "fullest_template_share_of_temper": 0.0229,
+            "ids_sha256": "3c3d56c473c6f5d1ab16ab45eb3a2810b89cb6fb578ee3ec4774937b80704a40",
+            "licenses": {
+              "Apache-2.0": 776,
+              "CC-BY-4.0": 821,
+              "unlicensed-internal": 2403
+            },
+            "path": "no-call-ablation.ids",
+            "rows": 4000,
+            "sources": {
+              "temper": 2403,
+              "toucan": 776,
+              "when2call": 410,
+              "xlam": 411
+            },
+            "tags": {
+              "clarify": 700,
+              "error_recovery": 448,
+              "parallel": 1417,
+              "three_calls": 1572
+            },
+            "tags_by_source": {
+              "temper": {
+                "clarify": 290,
+                "error_recovery": 448,
+                "parallel": 973,
+                "three_calls": 993
+              },
+              "toucan": {
+                "parallel": 158,
+                "three_calls": 418
+              },
+              "when2call": {
+                "clarify": 410
+              },
+              "xlam": {
+                "parallel": 286,
+                "three_calls": 161
+              }
+            },
+            "templates": 83,
+            "tokens": {
+              "gemma-4-31b": {
+                "longest": 8012,
+                "supervised": 1220232,
+                "total": 4307453
+              },
+              "gemma-4-e4b": {
+                "longest": 7992,
+                "supervised": 1220232,
+                "total": 4282281
+              },
+              "ministral-3-14b": {
+                "longest": 7911,
+                "supervised": 1227713,
+                "total": 4866908
+              }
+            },
+            "unknown_by_source": {
+              "toucan:error_recovery": 776,
+              "xlam:error_recovery": 411
+            }
+          },
+          "prefix": {
+            "domains": {
+              "coding": 449,
+              "incident": 491,
+              "ops": 470,
+              "research": 502,
+              "triage": 491
+            },
+            "fullest_template": 51,
+            "fullest_template_share_of_temper": 0.0212,
+            "ids_sha256": "ac942ef2f960a33858a572a76ef0c6631731f06d977a1a8b46c6bbdb0895718a",
+            "licenses": {
+              "Apache-2.0": 776,
+              "CC-BY-4.0": 821,
+              "unlicensed-internal": 2403
+            },
+            "path": "prefix.ids",
+            "rows": 4000,
+            "sources": {
+              "temper": 2403,
+              "toucan": 776,
+              "when2call": 411,
+              "xlam": 410
+            },
+            "tags": {
+              "clarify": 700,
+              "error_recovery": 448,
+              "no_call": 615,
+              "parallel": 1024,
+              "three_calls": 1558
+            },
+            "tags_by_source": {
+              "temper": {
+                "clarify": 290,
+                "error_recovery": 448,
+                "no_call": 614,
+                "parallel": 580,
+                "three_calls": 979
+              },
+              "toucan": {
+                "parallel": 158,
+                "three_calls": 418
+              },
+              "when2call": {
+                "clarify": 410,
+                "no_call": 1
+              },
+              "xlam": {
+                "parallel": 286,
+                "three_calls": 161
+              }
+            },
+            "templates": 96,
+            "tokens": {
+              "gemma-4-31b": {
+                "longest": 8012,
+                "supervised": 1192682,
+                "total": 4238444
+              },
+              "gemma-4-e4b": {
+                "longest": 7992,
+                "supervised": 1192682,
+                "total": 4213272
+              },
+              "ministral-3-14b": {
+                "longest": 7911,
+                "supervised": 1204199,
+                "total": 4823906
+              }
+            },
+            "unknown_by_source": {
+              "toucan:error_recovery": 776,
+              "xlam:error_recovery": 410
+            }
+          }
+        }
+      }
     }
   },
   "excluded": {
     "duplicate_of": 83,
     "not_multi_turn": 3101,
     "too_long": 14,
-    "unrenderable": 21
+    "unrenderable": 22
   },
-  "seconds": 109,
-  "what": "sft-v1-noxlam built from golden solutions of a scripted teacher and the real imports, with the real tokenizers. It shows which quotas can be met. It says nothing about a real teacher, and no row of it may be trained on."
+  "seconds": 118,
+  "what": "sft-v1 built from golden solutions of a scripted teacher and the real imports, with the real tokenizers. It shows which quotas can be met. It says nothing about a real teacher, and no row of it may be trained on."
 }

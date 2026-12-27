@@ -62,8 +62,21 @@ def mask(family: TextFamily, rendered: Rendered) -> Example:
     return example
 
 
-def build(family: TextFamily, messages: Sequence[Message], tools: Sequence[Any]) -> Example:
-    return mask(family, render(family, messages, tools))
+def build(
+    family: TextFamily, messages: Sequence[Message], tools: Sequence[Any], raw_tail: bool = False
+) -> Example:
+    return mask(family, render(family, messages, tools, raw_tail))
+
+
+def only_from(example: Example, first_reply: int) -> Example:
+    """Ignore the replies before this one, which both branches of a pair share."""
+    kept = example.spans[first_reply:]
+    if not kept:
+        raise RenderError("nothing_supervised")
+    labels = [IGNORE] * len(example.labels)
+    for start, end in kept:
+        labels[start:end] = example.labels[start:end]
+    return Example(example.input_ids, labels, kept)
 
 
 def show(family: TextFamily, example: Example) -> str:

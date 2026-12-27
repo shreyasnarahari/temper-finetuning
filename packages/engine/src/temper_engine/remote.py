@@ -48,6 +48,10 @@ class BranchStore(Protocol):
         """Give a revision a permanent name that rolling retention cannot remove."""
         ...
 
+    def pinned(self, name: str) -> str | None:
+        """The revision that a name stands for, or None. Tells a retry what already happened."""
+        ...
+
 
 class LocalStore:
     """Directory-backed store. Each revision is a manifest over content-addressed blobs."""
@@ -144,6 +148,10 @@ class LocalStore:
             raise StoreError(f"pin {name} already names {target.read_text('utf-8')}")
         target.write_text(revision, "utf-8")
         return revision
+
+    def pinned(self, name: str) -> str | None:
+        target = self._pins / name.replace("/", "__")
+        return target.read_text("utf-8") if target.exists() else None
 
 
 class HubStore:
@@ -269,6 +277,10 @@ class HubStore:
             repo_id=self._repo, tag=name, revision=revision, repo_type=self._type, exist_ok=False
         )
         return revision
+
+    def pinned(self, name: str) -> str | None:
+        refs = self._api.list_repo_refs(repo_id=self._repo, repo_type=self._type)
+        return next((tag.target_commit for tag in refs.tags if tag.name == name), None)
 
 
 def _status(error: Any) -> int | None:

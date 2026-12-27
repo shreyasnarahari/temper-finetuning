@@ -24,7 +24,7 @@ jobs:
           # The training image's library versions on CPU, including huggingface-hub 1.x.
           - name: parity
             sync: uv sync --no-default-groups --group dev --group parity
-            pytest: -n auto tests/train
+            pytest: -n auto tests/train tests/export
     env:
       UV_NO_SYNC: "1"
     steps:

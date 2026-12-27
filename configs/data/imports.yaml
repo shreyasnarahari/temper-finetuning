@@ -1,4 +1,5 @@
-# Public training data. Files are pinned by checksum and named below the --raw directory.
+# Public training data without xLAM. Files are pinned by checksum and named below the --raw directory.
+# Kept because the M3 curve is pinned to it. v0.1 uses imports-v2.yaml.
 version: imports-v1
 seed: 3407
 evaluation: configs/eval/suites.yaml

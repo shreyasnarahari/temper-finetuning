@@ -8,7 +8,7 @@ from pydantic import ValidationError
 from support import ROOT
 from temper_cloud.spec import JobSpec
 from temper_train.cli import app
-from temper_train.config import SftConfig, load_sft
+from temper_train.config import SftConfig, load_grpo, load_sft
 from typer.testing import CliRunner
 
 RUNS = {
@@ -55,6 +55,7 @@ def test_the_training_bases_are_the_evaluated_bases():
     families = yaml.safe_load((ROOT / "configs/train/families.yaml").read_text("utf-8"))
     for name in RUNS:
         config = load(name)
+        assert config.data.mixture.name == "sft-v1"
         assert (config.base.repository, config.base.revision) in evaluated
         family = families[config.family]
         assert (family["repository"], family["revision"]) in evaluated
@@ -153,3 +154,12 @@ def test_a_published_directory_is_fetched_by_its_tag(monkeypatch, tmp_path):
     other.mkdir()
     _fetch(other, Path("data/toy"))
     assert (other / "data/toy/nested/rows").read_text("utf-8") == "1"
+
+
+def test_grpo_refuses_adapter_dropout(tmp_path):
+    document = yaml.safe_load((ROOT / "configs/train/grpo_gemma4_e4b.yaml").read_text("utf-8"))
+    document["adapter"] = {**document["adapter"], "dropout": 0.1}
+    path = tmp_path / "grpo.yaml"
+    path.write_text(yaml.safe_dump(document), "utf-8")
+    with pytest.raises(ValidationError, match="dropout 0"):
+        load_grpo(path)

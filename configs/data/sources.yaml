@@ -1,0 +1,41 @@
+# Where training rows come from, and what may be passed on. Licenses were read from each dataset's card
+# on 2026-12-27; read them again before a release and update the date.
+read_on: 2026-12-27
+sources:
+  - id: temper
+    name: Temper sandbox trajectories
+    origin: google/gemma-4-26B-A4B-it and google/gemma-4-31B-it as teachers, checked by code
+    license: MIT # chosen by the owner on 2026-12-27, like the code
+    credit: Generated with Gemma 4 (Google DeepMind)
+    stages: [sft, dpo, grpo]
+    redistribute: true
+  - id: when2call
+    name: When2Call
+    origin: nvidia/When2Call@0582f7749df63a96fdc3070932e83e72396ace53
+    license: CC-BY-4.0
+    credit: NVIDIA When2Call (Ross et al., NAACL 2025), derived from APIGen and BFCL Live
+    stages: [sft, dpo]
+    redistribute: true
+  - id: toucan
+    name: Toucan-1.5M, Kimi-K2 and OSS configurations
+    origin: Agent-Ark/Toucan-1.5M@0df3cf37f2abefb380370cfb02eabea2a35ae782
+    license: Apache-2.0
+    credit: Toucan-1.5M (Xu et al., 2025)
+    stages: [sft]
+    redistribute: true
+  - id: xlam
+    name: xLAM function calling 60k
+    origin: Salesforce/xlam-function-calling-60k@26d14ebfe18b1f7b524bd39b404b50af5dc97866
+    license: CC-BY-4.0
+    credit: Salesforce xLAM and APIGen (Liu et al., 2024)
+    stages: [sft]
+    redistribute: false
+    reason: The source is gated and limits its use to research. The importer rebuilds the rows from it
+    use_limit: research only
+excluded:
+  - name: ToolACE
+    reason: Its generators are not documented well enough
+  - name: Toucan-1.5M, SFT configuration
+    reason: Its card does not say which model wrote each row
+  - name: Rows with questions or answers by an excluded model family
+    reason: The project does not train on output of that family

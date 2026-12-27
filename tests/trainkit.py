@@ -196,8 +196,8 @@ def record_rendered() -> None:
     RENDERED.write_text(json.dumps(document, ensure_ascii=False) + "\n", "utf-8")
 
 
-# The rehearsal. Behavior counts come from docs/results/m2/rehearsal.json, which used the quotas of
-# configs/engine/v0.1.yaml, and from the same campaign with larger shares for the scarce behaviors.
+# The rehearsal. Behavior counts come from docs/results/m2/rehearsal.json, which used the first
+# quotas, and from the larger shares that configs/engine/v0.1.yaml has had since.
 
 PLANNED = {
     "direct": 900,
@@ -218,7 +218,7 @@ RAISED = {
 }
 
 
-CAMPAIGNS = {"v0.1 as configured": PLANNED, "raised quotas": RAISED}
+CAMPAIGNS = {"first quotas": PLANNED, "raised quotas": RAISED}
 
 
 def rehearse(output: Path, processes: int = 7) -> None:
@@ -230,7 +230,7 @@ def rehearse(output: Path, processes: int = 7) -> None:
     from temper_sandbox.core.identity import sandbox_hash
     from temper_train.data import mix
 
-    base = mix.load_config(ROOT / "configs" / "train" / "sft-v1-noxlam.yaml")
+    base = mix.load_config(ROOT / "configs" / "train" / "sft-v1.yaml")
     evaluation = load_evaluation(ROOT, base.evaluation, sandbox_hash())
     campaigns: dict[str, Any] = {}
     with tempfile.TemporaryDirectory() as scratch:
@@ -243,7 +243,7 @@ def rehearse(output: Path, processes: int = 7) -> None:
             Path(scratch) / "parent",
             [row for rows in by_kind.values() for row in rows],
             episodes({"multi": 200, "recover": 100}, wrong=True),
-            imports=ROOT / "data" / "imports-v1",
+            imports=ROOT / "data" / "imports-v2",
         )
         source = mix.Parent(version="rehearsal", path=parent, allow_candidate=True)
         config = base.model_copy(update={"parent": source})
@@ -265,7 +265,7 @@ def rehearse(output: Path, processes: int = 7) -> None:
             campaigns[label] = entry
             print(label, entry.get("shortage", "built"))
     report = {
-        "what": "sft-v1-noxlam built from golden solutions of a scripted teacher and the real "
+        "what": "sft-v1 built from golden solutions of a scripted teacher and the real "
         "imports, with the real tokenizers. It shows which quotas can be met. It says nothing "
         "about a real teacher, and no row of it may be trained on.",
         "seconds": seconds,

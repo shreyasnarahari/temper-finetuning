@@ -220,6 +220,12 @@ def test_model_ids_name_revision_adapter_and_precision():
     assert run.model_id == f"{RUN.model}@{RUN.revision}+temper-ckpt@abc#fp8"
 
 
+def test_a_local_store_revision_can_enter_the_matrix():
+    local = "79f5b79128654ea3bc6399afc24eea99"
+    run = ModelRun.model_validate({**RUN.model_dump(), "revision": local})
+    assert run.revision == local
+
+
 # The command line
 
 
@@ -244,6 +250,18 @@ def test_report_refuses_without_results(invoke):
     assert "has no results" in result.stderr
 
 
+def test_scoring_refuses_a_changed_suite(invoke, tmp_path, monkeypatch):
+    import shutil
+
+    shutil.copytree(ROOT / "configs", tmp_path / "configs")
+    task = tmp_path / "configs" / "eval" / "tasks" / "dev.jsonl"
+    task.write_text(task.read_text("utf-8") + "\n", "utf-8")
+    monkeypatch.chdir(tmp_path)
+    result = invoke("report", "--stage", "base")
+    assert result.exit_code == 1
+    assert "missing or changed" in result.output
+
+
 def test_run_needs_an_endpoint_that_serves_the_named_model(invoke, monkeypatch):
     result = invoke("run", "--run-id", RUN.run_id)
     assert result.exit_code == 2
@@ -265,3 +283,45 @@ def test_the_index_can_be_read_line_by_line():
 def test_messages_reach_the_oracle_unchanged():
     message = Message(role="user", content=next(iter(TASKS)))
     assert TASKS[message.content]
+
+
+@pytest.mark.parametrize("kind", ["adapter", "vllm", "llamacpp"])
+def test_scoring_checks_the_loaded_revision_even_on_resume(invoke, monkeypatch, tmp_path, kind):
+    revision = "c" * 40
+    adapter = kind == "adapter"
+    expected = f"sft-training@{revision}" if adapter else f"e4-q4@{revision}"
+    run = RUN.model_copy(
+        update={
+            "run_id": "e4-q4",
+            "stage": "sft" if adapter else "export",
+            "revision": RUN.revision if adapter else revision,
+            "adapter": expected if adapter else None,
+        }
+    )
+    monkeypatch.setattr("temper_eval.runner.load_matrix", lambda matrix: [run])
+    monkeypatch.setattr(cli, "_suite", lambda config: SUITE)
+    root = f"/models/{expected}-stale"
+
+    def respond(request):
+        if request.url.path == "/v1/models":
+            card = {"id": run.run_id, "root": root, "owned_by": kind}
+            return httpx.Response(200, json={"data": [card]})
+        assert request.url.path == "/props"
+        return httpx.Response(200, json={"model_path": f"{root}/e4-q4.gguf"})
+
+    def endpoint(cls, **options):
+        return cls("http://host/v1", run.run_id, transport=httpx.MockTransport(respond), **options)
+
+    monkeypatch.setattr(ChatEndpoint, "from_environment", classmethod(endpoint))
+    args = ("run", "--run-id", run.run_id, "--limit", "1")
+    for extra in ((), ("--resume",)):
+        refused = invoke(*args, *extra)
+        assert refused.exit_code == 2 and "expected weights" in refused.output
+    path = store_path(tmp_path / "store", run, SUITE)
+    assert not path.exists() or not ResultStore(path, run.identity(SUITE)).rows()
+    root = f"/models/{expected}"
+    monkeypatch.setattr(
+        "temper_eval.runner.endpoint_policies", lambda *args: lambda *args: Oracle()
+    )
+    accepted = invoke(*args, "--resume")
+    assert accepted.exit_code == 1 and '"completed": 1' in accepted.output

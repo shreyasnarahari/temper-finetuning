@@ -34,7 +34,7 @@ def export(target: Path, per_shard: int = 60) -> dict[str, Any]:
     from temper_train.data.rows import conversation
     from trainkit import _episode, real_family
 
-    root = Path("data/imports-v1")
+    root = Path("data/imports-v2")
     records = [
         record
         for entry in map(FileEntry.model_validate, read_manifest(root)["files"])

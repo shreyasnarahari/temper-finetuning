@@ -6,16 +6,16 @@ from typing import Any
 import torch
 from torch import nn
 
-from .config import ConfigError, SftConfig
+from .config import ConfigError, RunConfig
 from .scratch.lora import FROZEN_TOWERS, Match, find_targets
 
 
-def load_model(config: SftConfig) -> tuple[Any, list[Match]]:
+def load_model(config: RunConfig) -> tuple[Any, list[Match]]:
     """The base at its pinned revision, wrapped by PEFT. Returns the layers that were covered."""
     return (_unsloth if config.loader == "unsloth" else _transformers)(config)
 
 
-def _unsloth(config: SftConfig) -> tuple[Any, list[Match]]:
+def _unsloth(config: RunConfig) -> tuple[Any, list[Match]]:
     from unsloth import FastModel
 
     model, _ = FastModel.from_pretrained(
@@ -47,7 +47,7 @@ def _unsloth(config: SftConfig) -> tuple[Any, list[Match]]:
     return model, matches
 
 
-def _transformers(config: SftConfig) -> tuple[Any, list[Match]]:
+def _transformers(config: RunConfig) -> tuple[Any, list[Match]]:
     from transformers import AutoConfig, AutoModelForCausalLM, AutoModelForImageTextToText
 
     if config.base.storage != "bf16":
@@ -60,7 +60,7 @@ def _transformers(config: SftConfig) -> tuple[Any, list[Match]]:
     return attach(model, config)
 
 
-def attach(model: Any, config: SftConfig) -> tuple[Any, list[Match]]:
+def attach(model: Any, config: RunConfig) -> tuple[Any, list[Match]]:
     """Name every layer by its full path, so that nothing outside the language model can match."""
     from peft import LoraConfig, get_peft_model
 
@@ -77,7 +77,7 @@ def attach(model: Any, config: SftConfig) -> tuple[Any, list[Match]]:
     return get_peft_model(model, settings), matches
 
 
-def inventory(model: nn.Module, matches: list[Match], config: SftConfig) -> dict[str, Any]:
+def inventory(model: nn.Module, matches: list[Match], config: RunConfig) -> dict[str, Any]:
     """Compare every trainable tensor with the layers that should have an adapter."""
     rank = config.adapter.rank
     expected = {

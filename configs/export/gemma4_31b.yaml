@@ -1,0 +1,27 @@
+# The adapter is trained on NF4 weights and merged into the bf16 original. bf16 does not fit on a 48 GB
+# card, so FP8 is the reference and the bf16 merge is only the parent of the four builds.
+model: gemma-4-31b
+title: Temper Gemma 4 31B
+prefix: g31
+license: apache-2.0
+base:
+  repository: google/gemma-4-31B-it
+  revision: 842da3794eaa0b77d5f08bae87a17459d91ff475
+adapters: # copy the pins from docs/results/m4/selection.json; nothing is built without them
+  - stage: sft
+    run: sft-gemma4-31b-r32
+    step: null
+    revision: null
+    adapter_sha256: null
+    evidence: docs/results/m4/comparisons.json
+    key: g31-fp8
+exploratory: null # required if a gate was missed: why it is released anyway
+builds: [fp8, awq, q8_0, q4_k_m]
+reference: fp8
+gguf: { slots: 4, tokens: 32768 } # Q8_0 leaves about 13 GB of a 48 GB card for the cache
+calibration: # `calibration.py` chooses the rows and prints the checksum
+  mixture: data/sft-v1
+  parent: data/v0.1
+  manifest: configs/export/calibration/gemma-4-31b.json
+  sha256: null
+  tokens: 2048

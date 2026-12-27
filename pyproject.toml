@@ -151,7 +151,7 @@ extend-immutable-calls = ["typer.Argument", "typer.Option"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers --import-mode=importlib --dist=loadfile"
-pythonpath = ["tests"]
+pythonpath = ["tests", "tests/export", "packages/export"]
 markers = [
   "trainer: needs the parity group (transformers on CPU)",
   "gpu: needs a CUDA device",

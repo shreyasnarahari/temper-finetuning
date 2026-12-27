@@ -1,5 +1,6 @@
 """Glue between plans, the ledger and providers."""
 
+import os
 from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
@@ -10,8 +11,22 @@ from .money import charge, micro_usd
 from .prices import LOCAL, Rate
 from .providers import modal_spec, runpod
 from .providers.base import BaseProvider, NotReadyError, ProviderError, UnknownSubmissionError
-from .resolve import LaunchRefusedError, SubmissionPlan
+from .redact import Redactor
+from .resolve import SERVE_API_KEY, LaunchRefusedError, SubmissionPlan
 from .spec import Endpoint, JobSpec
+
+_CREDENTIALS = (
+    "RUNPOD_API_KEY",
+    "HF_TOKEN",
+    "WANDB_API_KEY",
+    "MODAL_TOKEN_ID",
+    "MODAL_TOKEN_SECRET",
+    SERVE_API_KEY,
+)
+
+
+def _redacted(error: Exception) -> str:
+    return Redactor.from_environment(os.environ, _CREDENTIALS).text(str(error))
 
 
 def rate_for(job: JobSpec, provider: str, config: CloudConfig) -> Rate:
@@ -43,11 +58,11 @@ def _submit(ledger: Ledger, plan: SubmissionPlan, cap: int, call: Callable[[], A
     try:
         return call()
     except ProviderError as error:
-        ledger.update(attempt, state="failed", settled=0, detail={"error": str(error)})
+        ledger.update(attempt, state="failed", settled=0, detail={"error": _redacted(error)})
         raise
     except UnknownSubmissionError as error:
         # Something may be running. Keep the reservation until someone has looked.
-        ledger.update(attempt, state="unknown", detail={"error": str(error)})
+        ledger.update(attempt, state="unknown", detail={"error": _redacted(error)})
         raise
 
 

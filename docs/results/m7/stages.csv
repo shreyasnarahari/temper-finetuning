@@ -1,0 +1,9 @@
+model,stage,run_id,model_id,suite_id,test_success_at_1,heldout_success_at_1,heldout_pass_at_3,no_call_accuracy,bfcl_v4_subset,ifeval_strict,acceptance,missing
+gemma-4-31b,base,base-gemma4-31b-fp8,google/gemma-4-31B-it@842da3794eaa0b77d5f08bae87a17459d91ff475#fp8,m1-6da401818bd9,,,,,,,not applicable,Temper's own suites have not been scored; bfcl has not been run; ifeval has not been run
+gemma-4-31b,sft,g31-fp8,,m1-6da401818bd9,,,,,,,unmeasured,no model has been selected for this stage
+ministral-3-14b,base,base-ministral3-14b-bf16,mistralai/Ministral-3-14B-Instruct-2512-BF16@e4cc03482199411cf0051723b3303e2c6a93c8b6#bf16,m1-6da401818bd9,,,,,,,not applicable,Temper's own suites have not been scored; bfcl has not been run; ifeval has not been run
+ministral-3-14b,sft,sft-ministral3-14b,,m1-6da401818bd9,,,,,,,unmeasured,no model has been selected for this stage
+ministral-3-14b,dpo,m14-bf16,,m1-6da401818bd9,,,,,,,unmeasured,no model has been selected for this stage
+gemma-4-e4b,base,base-gemma4-e4b-bf16,google/gemma-4-E4B-it@4ecc2ba63bcac23ba4a767fc87025b1450f84c9c#bf16,m1-6da401818bd9,,,,,,,not applicable,Temper's own suites have not been scored; bfcl has not been run; ifeval has not been run
+gemma-4-e4b,sft,sft-gemma4-e4b,,m1-6da401818bd9,,,,,,,unmeasured,no model has been selected for this stage
+gemma-4-e4b,grpo,e4-bf16,,m1-6da401818bd9,,,,,,,unmeasured,no model has been selected for this stage

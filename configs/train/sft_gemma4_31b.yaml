@@ -6,8 +6,7 @@ base:
   revision: 842da3794eaa0b77d5f08bae87a17459d91ff475
   storage: nf4
 data:
-  # xLAM has no eligible rows, so this is the candidate mixture. See configs/train/sft-v1-noxlam.yaml.
-  mixture: data/sft-v1-noxlam
+  mixture: data/sft-v1
   parent: data/v0.1
   subset: hard
   rows: 6000

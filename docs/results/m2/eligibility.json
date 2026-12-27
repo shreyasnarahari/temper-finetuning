@@ -1,11 +1,11 @@
 {
-  "imports": "imports-v1",
+  "imports": "imports-v2",
   "supply": {
     "temper": 0,
     "toucan": 6000,
     "when2call_sft": 3000,
     "when2call_pref": 3000,
-    "xlam": 0
+    "xlam": 3000
   },
   "needs": {
     "m3_curve": {
@@ -33,8 +33,8 @@
       },
       "xlam": {
         "needed": 800,
-        "available": 0,
-        "shortfall": 800
+        "available": 3000,
+        "shortfall": 0
       }
     },
     "m5_preferences": {
@@ -67,6 +67,9 @@
       "clarify": 1496,
       "direct": 1,
       "refuse": 1503
+    },
+    "xlam": {
+      "call": 3000
     }
   },
   "token_lengths": "not measured; M4 counts them per family"

@@ -9,6 +9,7 @@ pytest.importorskip("datasketch", reason="mixtures are built in the CPU environm
 
 import yaml
 from enginekit import evaluation
+from temper_engine.config import load_campaign
 from temper_engine.importers.base import ImportedTool, ImportEnvelope, Lineage
 from temper_sandbox.core.hashing import stable_hash
 from temper_sandbox.core.records import Message, ToolCall
@@ -321,3 +322,44 @@ def test_the_shipped_definitions():
     raw = yaml.safe_load((ROOT / "configs/train/sft-v1.yaml").read_text("utf-8"))
     with pytest.raises(ValueError, match="names what it replaces"):
         mix.MixConfig.model_validate({**raw, "replaces": "x"})
+
+
+def test_load_records_refuses_a_held_out_trajectory(tmp_path):
+    import asyncio
+
+    from temper_engine.dataset import file_sha256, write_manifest
+    from temper_sandbox.core.episode import run_attempt
+    from temper_sandbox.core.scripted import ScriptedPolicy
+    from temper_sandbox.core.splits import SplitError
+    from temper_sandbox.domains import load_domain
+
+    domain = load_domain("pr_review")
+    task = domain.task(sorted(domain.templates)[0], 1_200_001, "heldout")
+    held = asyncio.run(
+        run_attempt(
+            task,
+            domain,
+            ScriptedPolicy.of(domain, domain.compiled(task.template, task.seed).golden),
+            source="teacher",
+        )
+    )
+    parent = write_parent(tmp_path / "parent", [held])
+    mixture = tmp_path / "mix"
+    mixture.mkdir()
+    row = held.trajectory.traj_id
+    (mixture / "rows.jsonl").write_text(
+        json.dumps({"row_id": row, "shard": "traj/train/part-00000.parquet"}) + "\n", "utf-8"
+    )
+    write_manifest(mixture, {"parent": {"manifest_sha256": file_sha256(parent / "manifest.json")}})
+    with pytest.raises(SplitError, match="heldout"):
+        load_records(mixture, parent, [row])
+
+
+def test_the_campaign_generates_what_only_it_can_supply():
+    """No import holds direct answers, and none shows whether an error was repaired."""
+    campaign = load_campaign(ROOT / "configs/engine/v0.1.yaml")
+    supply = campaign.quotas.minima(campaign.target_verified)
+    for name in ("sft-v1", "sft-v1-noxlam"):
+        needed = mix.load_config(ROOT / "configs/train" / f"{name}.yaml").minimum
+        for tag in ("no_call", "error_recovery"):
+            assert supply[tag] >= needed[tag] * 1.1, f"{name} leaves no margin for {tag}"

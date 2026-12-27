@@ -4,7 +4,7 @@
 
 **Status — 02A–02D COMPLETE. 02E complete except for freezing. 02F BLOCKED on the owner setup in [Handoff 01](01-foundation-and-cloud.md#owner-setup).**
 
-**Last updated 2026-12-26 (Asia/Kolkata), Claude Code session for shreyasnarahari**
+**Last updated 2026-12-27 (Asia/Kolkata), Codex**
 
 **Next action — once endpoints are available, serve each base with `temper-cloud serve <serve_job>` and probe difficulty on pilot seeds. Then freeze the suite and score the three bases. Plan 03 work with fake generation can start now.**
 
@@ -79,6 +79,9 @@ Append one entry per session. Keep the summary above current and preserve earlie
 
 | Date and owner | Revision | Steps attempted | Outcomes and evidence | Next action |
 | --- | --- | --- | --- | --- |
+| 2026-12-27, Codex | Uncommitted on `ff28891` | 02F review fixes | The scorer checks the loaded revision directory before starting or resuming. `tests/evalkit/test_runner.py` covers vLLM, llama-server and SFT. `tests/evalkit/test_stages.py` exercises both stage decisions with separate matrices. Real scoring skipped because no model is served. CPU `uv run --no-sync pytest -n auto` exited 0 (1,580 passed, 14 skipped). `uv run --no-sync temper-cloud reconcile` exited 0. No live jobs or spend. | When endpoints are available, run `temper-eval check-server` and `temper-eval probe` for each base. |
+| 2026-12-27, Cursor | Uncommitted review fixes | None. Review repairs | Scoring commands call `validate()` and `endpoint.verify()`. Dev selection checks the frozen task IDs. `decide` binds the candidate run and revision. Local 32-character revisions can enter the matrix. `uv run pytest tests/evalkit`: passed as part of 1556 CPU tests | Unchanged |
+| 2026-12-27, Claude Code | During Plan 06 | None. Note only | vLLM turns text messages into lists for Gemma, and its template then adds a space after the system prompt that training never had. The Gemma serving jobs now pass `--chat-template-content-format string`. No base has been scored, so nothing has to be repeated | Before scoring any base, run `temper-eval check-server --prompts configs/export/prompts/<model>.json` against it |
 | 2026-12-26, Claude Code | See `git log` | 02A–02E, 02F tooling | 691 CPU tests and 55 parity tests pass. Suite provisional. No model scored, no spend | Owner setup, then probe, freeze and score |
 
 ## Prompt for a fresh session

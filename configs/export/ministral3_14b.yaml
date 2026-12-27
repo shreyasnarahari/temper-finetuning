@@ -1,0 +1,30 @@
+model: ministral-3-14b
+title: Temper Ministral 3 14B
+prefix: m14
+license: apache-2.0
+base:
+  repository: mistralai/Ministral-3-14B-Instruct-2512-BF16
+  revision: e4cc03482199411cf0051723b3303e2c6a93c8b6
+# In training order. DPO trained the SFT adapter further, so only the last one is merged.
+adapters:
+  - stage: sft
+    run: sft-ministral3-14b-r32
+    step: null
+    revision: null
+    adapter_sha256: null
+    evidence: docs/results/m4/selection.json
+  - stage: dpo
+    run: dpo-ministral3-14b
+    step: null
+    revision: null
+    adapter_sha256: null
+    evidence: docs/results/m5/decision.json
+exploratory: null
+builds: [bf16, fp8, awq, q8_0, q4_k_m]
+reference: bf16
+calibration: # `calibration.py` chooses the rows and prints the checksum
+  mixture: data/sft-v1
+  parent: data/v0.1
+  manifest: configs/export/calibration/ministral-3-14b.json
+  sha256: null
+  tokens: 2048

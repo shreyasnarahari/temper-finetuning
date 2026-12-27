@@ -27,7 +27,7 @@ supply with the needs of M3, M4 and M5.
 | When2Call SFT | 15,000 | 3,000 | 0 | 5 |
 | When2Call preferences | 9,000 | 3,000 | 0 | 3 |
 | Toucan, 10 of 87 files | 113,445 | 6,000 | 3,245 | 60 |
-| xLAM | – | 0 | gated, not acquired | – |
+| xLAM | 60,000 | 3,000 | 0 | 102 |
 
 Checks run in a fixed order, so the provenance column only counts rows that had passed the earlier ones.
 

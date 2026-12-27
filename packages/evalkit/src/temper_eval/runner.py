@@ -24,6 +24,17 @@ TRANSPORT_RETRIES = 3
 PolicyFactory = Callable[[Decoding, int], Policy]
 
 
+class Checkpoint(BaseModel):
+    """One training step, independent of the base and export repository revisions."""
+
+    model_config = ConfigDict(frozen=True)
+    stage: Literal["sft", "dpo", "grpo"]
+    run: str
+    step: int = Field(gt=0)
+    revision: str = Field(pattern=r"^[0-9a-f]{32}(?:[0-9a-f]{8})?$")
+    adapter_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
 class ModelRun(BaseModel):
     """Everything that identifies what was scored."""
 
@@ -32,9 +43,11 @@ class ModelRun(BaseModel):
     run_id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]*$")
     stage: Literal["base", "sft", "dpo", "grpo", "export"]
     model: str
-    revision: str = Field(pattern=r"^[0-9a-f]{40}$")
-    tokenizer_revision: str = Field(pattern=r"^[0-9a-f]{40}$")
+    revision: str = Field(pattern=r"^[0-9a-f]{32}(?:[0-9a-f]{8})?$")
+    tokenizer_revision: str = Field(pattern=r"^[0-9a-f]{32}(?:[0-9a-f]{8})?$")
     adapter: str | None = None
+    checkpoints: tuple[Checkpoint, ...] = ()
+    origin: str | None = None
     family: Family
     precision: Literal["bf16", "fp8", "awq", "q8_0", "q4_k_m"]
     serve_job: str
@@ -55,9 +68,34 @@ class ModelRun(BaseModel):
         }
 
 
-def load_matrix(path: Path) -> list[ModelRun]:
-    rows = yaml.safe_load(path.read_text("utf-8"))["runs"]
-    runs = [ModelRun.model_validate(row) for row in rows]
+def _trained(row: dict[str, Any], root: Path) -> dict[str, Any] | None:
+    """A selected adapter on its base. The pins stay in the export config, where M7 reads them."""
+    config = yaml.safe_load((root / row.pop("export")).read_text("utf-8"))
+    index = next(i for i, a in enumerate(config["adapters"]) if a["stage"] == row["stage"])
+    adapter = config["adapters"][index]
+    if adapter["revision"] is None:
+        return None
+    base = config["base"]
+    return {
+        **row,
+        "model": base["repository"],
+        "origin": f"{base['repository']}@{base['revision']}",
+        "checkpoints": config["adapters"][: index + 1],
+        "revision": base["revision"],
+        "tokenizer_revision": base["revision"],
+        "adapter": f"{adapter['run']}@{adapter['revision']}",
+    }
+
+
+def load_matrix(path: Path, root: Path = Path()) -> list[ModelRun]:
+    """Everything in the file that can be scored now. Rows without a pinned revision are not."""
+    document = yaml.safe_load(path.read_text("utf-8"))
+    if "staged" in document:
+        from .exports import load_grid, staged_runs
+
+        return list(staged_runs(load_grid(path), root).values())
+    rows = [_trained(row, root) if "export" in row else row for row in document["runs"]]
+    runs = [ModelRun.model_validate(row) for row in rows if row is not None]
     if len({run.run_id for run in runs}) != len(runs):
         raise ValueError("run IDs must be unique")
     return runs
@@ -70,13 +108,15 @@ class Progress:
     missing: tuple[Key, ...]
 
 
-def required(suite: SuiteFile, root: Path, names: tuple[str, ...]) -> dict[Key, tuple[str, Task]]:
+def required(
+    suite: SuiteFile, root: Path, names: tuple[str, ...], greedy_only: bool = False
+) -> dict[Key, tuple[str, Task]]:
     """Every attempt that a complete scorecard needs. Dev tasks get one greedy attempt."""
     protocol = suite.protocol
     found: dict[Key, tuple[str, Task]] = {}
     for name in names:
         tasks = {task.task_id: task for task in suite.tasks(root, name)}
-        sampled = 0 if name == "dev" else protocol["sampled_attempts"]
+        sampled = 0 if greedy_only or name == "dev" else protocol["sampled_attempts"]
         for key in expected_keys(tasks, protocol["greedy_attempts"], sampled):
             found[key] = (name, tasks[key[0]])
     return found
@@ -156,6 +196,8 @@ def endpoint_policies(endpoint: ChatEndpoint, family: Family) -> PolicyFactory:
 
 
 def store_path(directory: Path, run: ModelRun, suite: SuiteFile, purpose: str = "") -> Path:
+    if run.stage == "export" and not purpose:
+        purpose = run.revision[:12]  # a rebuilt artifact keeps the results of the old one
     suffix = f"-{purpose}" if purpose else ""
     return directory / suite.suite_id / f"{run.run_id}{suffix}.sqlite"
 

@@ -1,0 +1,19 @@
+# FP8 and AWQ of the 31B. Repeats the merge, which costs less than downloading its result. AWQ keeps the
+# whole model in main memory, so the machine needs about 80 GB of it.
+name: quantize-gemma4-31b
+kind: batch
+image: train
+command:
+  - "python"
+  - "packages/export/build.py"
+  - "--config"
+  - "configs/export/gemma4_31b.yaml"
+  - "--steps"
+  - "merge,quantize"
+  - "--push"
+gpu: 48gb-ada
+disk_gb: 200
+max_hours: 3
+max_cost_usd: 5
+secrets: ["HF_TOKEN"]
+cache_dir: /cache

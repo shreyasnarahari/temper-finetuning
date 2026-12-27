@@ -175,6 +175,35 @@ def test_metrics_are_parsed_across_labels():
     assert parse_activity(text) == (True, 6.0)
 
 
+def test_a_busy_llama_server_is_not_taken_for_an_idle_one():
+    text = (
+        "# TYPE llamacpp:requests_processing gauge\n"
+        "llamacpp:tokens_predicted_total 120\n"
+        "llamacpp:requests_processing {}\n"
+        "llamacpp:requests_deferred {}\n"
+    )
+    assert parse_activity(text.format(1, 0)) == (True, 120.0)
+    assert parse_activity(text.format(0, 3)) == (True, 120.0)
+    assert parse_activity(text.format(0, 0)) == (False, 120.0)
+    # Unknown metrics say nothing about activity. The time limit still ends such a job.
+    assert parse_activity("other_server_requests 4\n") is None
+
+
+def test_the_metrics_probe_sends_the_key(monkeypatch):
+    from temper_cloud import entrypoint
+
+    asked = []
+
+    def refuse(request, timeout):
+        asked.append(request.headers.get("Authorization"))
+        raise OSError("401")
+
+    monkeypatch.setattr(entrypoint.urllib.request, "urlopen", refuse)
+    assert entrypoint.server_activity(8000, "k" * 8)() is None
+    assert entrypoint.server_activity(8000)() is None
+    assert asked == ["Bearer " + "k" * 8, None]
+
+
 # The whole entrypoint
 
 
@@ -219,6 +248,7 @@ def test_the_full_sequence_is_recorded(environment, tmp_path):
     saved = record(tmp_path)
     assert (saved["reason"], saved["exit_code"], saved["run_id"]) == ("completed", 0, "run-1")
     assert saved["training_identity"]
+    assert "seed" in saved and "data_hash" in saved
     assert outcome.exit_code == DONE
 
 
@@ -328,6 +358,8 @@ def test_hub_records_share_the_run_branch():
     records.put("a10", {"started.json": b"{}"})
     assert records.segments("a1") == {"a1": {"started.json": {"x": 1}}}
     assert "run/r" in hub.branches
+    with pytest.raises(FileExistsError, match="immutable"):
+        records.put("a1", {"started.json": b'{"x": 2}'})
 
 
 # Hardware checks

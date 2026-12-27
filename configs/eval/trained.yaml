@@ -1,0 +1,15 @@
+# SFT checkpoints that are scored as an adapter on their base. The pins are in configs/export, so a
+# row can be scored as soon as M4 has selected its checkpoint.
+runs:
+  - run_id: sft-ministral3-14b
+    export: configs/export/ministral3_14b.yaml
+    stage: sft
+    family: ministral3
+    precision: bf16
+    serve_job: configs/jobs/sample_ministral3_14b.yaml
+  - run_id: sft-gemma4-e4b
+    export: configs/export/gemma4_e4b.yaml
+    stage: sft
+    family: gemma4
+    precision: bf16
+    serve_job: configs/jobs/serve_sft_gemma4_e4b.yaml

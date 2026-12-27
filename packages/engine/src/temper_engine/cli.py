@@ -250,21 +250,22 @@ def restore(config: Path = ConfigOption, store: Path | None = StoreOption) -> No
     from .campaign import evaluation_for
     from .snapshots import SnapshotError
     from .snapshots import restore as fetch
+    from .store import LedgerError
 
     campaign, directory = _open(config, store)
     open_suite = campaign.model_copy(update={"require_frozen_evaluation": False})
     digest = campaign.digest(evaluation_for(open_suite, Path.cwd()))
     try:
         _print(fetch(_needed(f"campaign/{campaign.campaign}"), directory, digest))
-    except SnapshotError as error:
+    except (SnapshotError, LedgerError) as error:
         raise _refuse(error) from None
 
 
 @app.command("import-data")
 def import_data(
     raw: Path = typer.Option(..., help="Directory with the pinned downloads."),
-    config: Path = typer.Option(Path("configs/data/imports.yaml"), "--config"),
-    out: Path = typer.Option(Path("data/imports-v1"), help="A new, empty directory."),
+    config: Path = typer.Option(Path("configs/data/imports-v2.yaml"), "--config"),
+    out: Path = typer.Option(Path("data/imports-v2"), help="A new, empty directory."),
     processes: int = typer.Option(4, min=1),
 ) -> None:
     """Convert, screen and sample the public datasets."""
@@ -288,7 +289,7 @@ def _commit() -> str:
 def release(
     config: Path = ConfigOption,
     store: Path | None = StoreOption,
-    imports: Path = typer.Option(Path("data/imports-v1"), help="Imported pools to include."),
+    imports: Path = typer.Option(Path("data/imports-v2"), help="Imported pools to include."),
     out: Path | None = typer.Option(None, help="Defaults to data/<version>."),
     publish: bool = typer.Option(False, help="Upload, validate the download and tag it."),
 ) -> None:
@@ -344,7 +345,7 @@ def validate(
 
 @app.command("eligibility")
 def eligibility_report(
-    imports: Path = typer.Option(Path("data/imports-v1"), help="Imported pools."),
+    imports: Path = typer.Option(Path("data/imports-v2"), help="Imported pools."),
     version: Path = typer.Option(Path("data/v0.1"), help="A frozen version, if there is one."),
     out: Path = typer.Option(Path("docs/results/m2"), help="Where the two reports go."),
 ) -> None:

@@ -296,6 +296,17 @@ def test_pools_are_built_from_pinned_files(imports):
     assert "Sacré-Cœur" in (first.model_dump_json() + second.model_dump_json())
 
 
+def test_an_excluded_sft_pool_fails_with_a_clear_error(tmp_path):
+    raw, _ = small_pools(tmp_path)
+    document = json.loads((tmp_path / "imports.yaml").read_text("utf-8"))
+    document["when2call_train_sft"] = {"cap": 5, "excluded": "not this build"}
+    (tmp_path / "imports.yaml").write_text(json.dumps(document), "utf-8")
+    with pytest.raises(RuntimeError, match="no curve sample"):
+        build_imports(
+            load_imports(tmp_path / "imports.yaml"), raw, tmp_path / "out", ROOT, processes=1
+        )
+
+
 def test_another_file_under_a_pinned_name_is_refused(tmp_path):
     raw, config = small_pools(tmp_path)
     with (raw / "when2call/when2call_train_sft.jsonl").open("a") as handle:

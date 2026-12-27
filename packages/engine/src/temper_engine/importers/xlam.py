@@ -1,7 +1,7 @@
 """Salesforce xLAM function calling 60k (APIGen): one request answered by one round of calls.
 
-The repository is gated and its card limits the release to research. Rows are imported only after
-the owner has accepted both, see `configs/data/imports.yaml`.
+The repository is gated and its card limits the release to research. The owner accepted both, so
+`configs/data/imports-v2.yaml` includes it. A model trained on these rows carries the same limit.
 """
 
 import json

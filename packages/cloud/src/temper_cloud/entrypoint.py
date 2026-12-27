@@ -89,29 +89,37 @@ def inspect_container(job: Mapping[str, Any], image_file: Path = IMAGE_FILE) -> 
 
 
 _METRIC = re.compile(
-    r"^vllm:(num_requests_running|num_requests_waiting|request_success_total)(?:\{[^}]*\})?\s+(\S+)",
+    r"^(vllm:num_requests_running|vllm:num_requests_waiting|vllm:request_success_total"
+    r"|llamacpp:requests_processing|llamacpp:requests_deferred|llamacpp:tokens_predicted_total)"
+    r"(?:\{[^}]*\})?\s+(\S+)",
     re.M,
 )
+_COUNTERS = ("vllm:request_success_total", "llamacpp:tokens_predicted_total")
 
 
-def parse_activity(text: str) -> tuple[bool, float]:
-    """(requests in flight, requests completed). Readiness probes do not appear in either."""
-    totals = {
-        "num_requests_running": 0.0,
-        "num_requests_waiting": 0.0,
-        "request_success_total": 0.0,
-    }
-    for name, value in _METRIC.findall(text):
-        totals[name] += float(value)
-    busy = totals["num_requests_running"] + totals["num_requests_waiting"] > 0
-    return busy, totals["request_success_total"]
+def parse_activity(text: str) -> tuple[bool, float] | None:
+    """(requests in flight, work completed). Readiness probes do not appear in either.
+
+    None for a server that reports neither, so that it is never taken for an idle one.
+    """
+    busy = completed = 0.0
+    found = _METRIC.findall(text)
+    for name, value in found:
+        if name in _COUNTERS:
+            completed += float(value)
+        else:
+            busy += float(value)
+    return (busy > 0, completed) if found else None
 
 
-def vllm_activity(port: int) -> ActivityProbe:
+def server_activity(port: int, api_key: str | None = None) -> ActivityProbe:
+    """Works for vLLM and llama-server. The second one asks for the key here as well."""
+    headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+    request = urllib.request.Request(f"http://127.0.0.1:{port}/metrics", headers=headers)
+
     def probe() -> tuple[bool, float] | None:
         try:
-            url = f"http://127.0.0.1:{port}/metrics"
-            with urllib.request.urlopen(url, timeout=2) as response:
+            with urllib.request.urlopen(request, timeout=2) as response:
                 return parse_activity(response.read().decode("utf-8"))
         except OSError:
             return None
@@ -201,7 +209,9 @@ def execute(
                 kind=job["kind"],
                 log_path=output / "output.log",
                 redactor=redactor,
-                activity=vllm_activity(job["port"]) if job["kind"] == "serve" else None,
+                activity=server_activity(job["port"], environment.get("VLLM_API_KEY"))
+                if job["kind"] == "serve"
+                else None,
             )
             if install_signals:
                 for signum in STOP_SIGNALS:
@@ -233,6 +243,8 @@ def _identity(job: Mapping[str, Any]) -> dict[str, Any]:
         "code_sha",
         "lock_sha256",
         "training_identity",
+        "seed",
+        "data_hash",
         "rate_micro_usd_per_hour",
         "limited_by",
     ]
@@ -273,6 +285,8 @@ def _finish(
             "last_step": progress.get("last_step"),
             "training": progress,
         }
+        if progress.get("data_sha256"):
+            document["data_hash"] = progress["data_sha256"]
         files: dict[str, Path | bytes] = {
             path.name: path for path in sorted(output.glob("*")) if path.is_file()
         }

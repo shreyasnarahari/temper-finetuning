@@ -57,7 +57,8 @@ class FakeHub:
 
     def list_repo_refs(self, repo_id, repo_type):
         branches = [SimpleNamespace(name=n, target_commit=c) for n, c in self.branches.items()]
-        return SimpleNamespace(branches=branches)
+        tags = [SimpleNamespace(name=n, target_commit=c) for n, c in self.tags.items()]
+        return SimpleNamespace(branches=branches, tags=tags)
 
     def list_repo_commits(self, repo_id, repo_type):
         return [SimpleNamespace(commit_id="c0")]

@@ -1,0 +1,40 @@
+# The selected SFT adapter of E4B on its base, for the stage table. The checkpoint is the one that the
+# GRPO config pins as its parent.
+name: serve-sft-gemma4-e4b
+kind: serve
+image: serve
+command:
+  - "temper-eval"
+  - "serve-adapter"
+  - "--config"
+  - "configs/train/grpo_gemma4_e4b.yaml"
+  - "--served-model-name"
+  - "sft-gemma4-e4b"
+  - "--"
+  - "vllm"
+  - "serve"
+  - "google/gemma-4-E4B-it"
+  - "--revision"
+  - "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c"
+  - "--tokenizer-revision"
+  - "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c"
+  - "--host"
+  - "0.0.0.0"
+  - "--port"
+  - "8000"
+  - "--max-model-len"
+  - "16384"
+  - "--gpu-memory-utilization"
+  - "0.92"
+  - "--max-num-seqs"
+  - "64"
+  - "--dtype"
+  - "bfloat16"
+  - "--chat-template-content-format"
+  - "string"
+gpu: 48gb-ada
+max_hours: 3
+max_cost_usd: 8
+secrets: ["HF_TOKEN"]
+port: 8000
+idle_minutes: 15

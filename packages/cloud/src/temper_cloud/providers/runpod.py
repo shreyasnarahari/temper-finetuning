@@ -144,7 +144,7 @@ class RunPodProvider(BaseProvider):
             "image": job.image_ref,
             "cloud": "SECURE",
             "gpu": {"id": gpu, "count": 1},
-            "disk": settings.container_disk_gb,
+            "disk": job.disk_gb or settings.container_disk_gb,
             "cmd": ["python", "-m", "temper_cloud.entrypoint"],
             "env": environment,
             # The pod stops when the entrypoint exits, and at stopAt even if the entrypoint hangs.

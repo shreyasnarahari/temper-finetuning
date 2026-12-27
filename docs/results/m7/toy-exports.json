@@ -1,0 +1,553 @@
+{
+ "what": "Toy models with random weights. Production code, real converters and servers, one local GTX 1650.",
+ "date": "2026-12-27",
+ "versions": {
+  "vllm": "0.36.0",
+  "llama.cpp": "b13729 (CUDA)",
+  "llmcompressor": "0.15.0",
+  "transformers": "5.18.0"
+ },
+ "serving_image": "8a17a50 with the working tree mounted",
+ "models": {
+  "gemma-4-31b": {
+   "proof": {
+    "status": "investigate",
+    "prompts": 4,
+    "residual": 0.3468891209657854,
+    "allowed_residual": 0.6,
+    "applied": 0.9334159837739001,
+    "max_logit_error": 0.80615234375,
+    "max_adapter_effect": 2.29296875,
+    "token_mismatches": 4,
+    "changed_replies": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "equal_to_peft": {
+     "layers": 54,
+     "elements": 4980736
+    }
+   },
+   "builds": {
+    "g31-bf16": {
+     "bytes": 177801070,
+     "layers": 54,
+     "largest_change": 0.0494384765625,
+     "scale": 2.0,
+     "compared": {
+      "unchanged_tensors": 76,
+      "changed_tensors": 54
+     }
+    },
+    "g31-q8": {
+     "bytes": 92426432,
+     "architecture": "gemma4",
+     "tensor_types": {
+      "F32": 58,
+      "Q8_0": 55
+     },
+     "tokens": 262144
+    },
+    "g31-q4": {
+     "bytes": 73835200,
+     "architecture": "gemma4",
+     "tensor_types": {
+      "F32": 58,
+      "Q4_K": 48,
+      "Q6_K": 7
+     },
+     "tokens": 262144
+    },
+    "g31-fp8": {
+     "bytes": 172877925,
+     "quantized_layers": 54,
+     "tensor_types": {
+      "BF16": 130,
+      "F8_E4M3": 54
+     }
+    },
+    "g31-awq": {
+     "bytes": 170423209,
+     "calibration_rows": 8,
+     "quantized_layers": 54,
+     "tensor_types": {
+      "BF16": 130,
+      "I32": 54,
+      "I64": 54
+     }
+    }
+   },
+   "serving": {
+    "g31-awq": {
+     "ready_seconds": 72.3,
+     "status_without_key": 401,
+     "server": "vllm",
+     "model": "g31-awq",
+     "weights": "cb5a43f1842138b8",
+     "prompts": 10,
+     "problems": [],
+     "log_probability_error": {
+      "merged": 0.80828,
+      "base": 1.09445
+     },
+     "controls": {
+      "missing_tools_found": 9,
+      "of": 9,
+      "wrong_stop_found": true
+     },
+     "passed": true
+    },
+    "g31-fp8": {
+     "ready_seconds": 77.4,
+     "status_without_key": 401,
+     "server": "vllm",
+     "model": "g31-fp8",
+     "weights": "5105c3f17cc40d91",
+     "prompts": 10,
+     "problems": [],
+     "log_probability_error": {
+      "merged": 0.44708,
+      "base": 1.0946
+     },
+     "controls": {
+      "missing_tools_found": 9,
+      "of": 9,
+      "wrong_stop_found": true
+     },
+     "passed": true
+    },
+    "g31-gguf": {
+     "ready_seconds": 2.3,
+     "status_without_key": 401,
+     "server": "llama-server",
+     "model": "g31-gguf",
+     "weights": "g31-gguf.gguf",
+     "prompts": 10,
+     "problems": [],
+     "log_probability_error": {
+      "merged": 0.10926,
+      "base": 1.07913
+     },
+     "controls": {
+      "missing_tools_found": 9,
+      "of": 9,
+      "wrong_stop_found": true
+     },
+     "passed": true
+    },
+    "g31-q4": {
+     "ready_seconds": 4.7,
+     "status_without_key": 401,
+     "server": "llama-server",
+     "model": "g31-q4",
+     "weights": "g31-q4.gguf",
+     "prompts": 10,
+     "problems": [],
+     "log_probability_error": {
+      "merged": 0.74144,
+      "base": 1.09723
+     },
+     "controls": {
+      "missing_tools_found": 9,
+      "of": 9,
+      "wrong_stop_found": true
+     },
+     "passed": true
+    },
+    "g31-q8": {
+     "ready_seconds": 4.7,
+     "status_without_key": 401,
+     "server": "llama-server",
+     "model": "g31-q8",
+     "weights": "g31-q8.gguf",
+     "prompts": 10,
+     "problems": [],
+     "log_probability_error": {
+      "merged": 0.25845,
+      "base": 1.05409
+     },
+     "controls": {
+      "missing_tools_found": 9,
+      "of": 9,
+      "wrong_stop_found": true
+     },
+     "passed": true
+    }
+   }
+  },
+  "ministral-3-14b": {
+   "proof": {
+    "status": "passed",
+    "prompts": 4,
+    "residual": 0.009747540970536862,
+    "allowed_residual": 0.6,
+    "applied": 0.9999818150602693,
+    "max_logit_error": 0.015625,
+    "max_adapter_effect": 1.609375,
+    "token_mismatches": 0,
+    "changed_replies": [],
+    "equal_to_peft": {
+     "layers": 56,
+     "elements": 4718592
+    }
+   },
+   "builds": {
+    "m14-bf16": {
+     "bytes": 110967884,
+     "layers": 56,
+     "largest_change": 0.0540771484375,
+     "scale": 2.0,
+     "compared": {
+      "unchanged_tensors": 33,
+      "changed_tensors": 56
+     }
+    },
+    "m14-q8": {
+     "bytes": 48562656,
+     "architecture": "mistral3",
+     "tensor_types": {
+      "F32": 17,
+      "Q8_0": 57
+     },
+     "tokens": 131072
+    },
+    "m14-q4": {
+     "bytes": 38245856,
+     "architecture": "mistral3",
+     "tensor_types": {
+      "F32": 17,
+      "Q4_K": 48,
+      "Q6_K": 9
+     },
+     "tokens": 131072
+    },
+    "m14-fp8": {
+     "bytes": 106302623,
+     "quantized_layers": 56,
+     "tensor_types": {
+      "BF16": 89,
+      "F8_E4M3": 56
+     }
+    },
+    "m14-awq": {
+     "bytes": 103979662,
+     "calibration_rows": 8,
+     "quantized_layers": 56,
+     "tensor_types": {
+      "BF16": 89,
+      "I32": 56,
+      "I64": 56
+     }
+    }
+   },
+   "serving": {
+    "m14-awq": {
+     "ready_seconds": 58.5,
+     "status_without_key": 401,
+     "server": "vllm",
+     "model": "m14-awq",
+     "weights": "e8d2655eb4b92929",
+     "prompts": 10,
+     "problems": [],
+     "log_probability_error": {
+      "merged": 0.0783,
+      "base": 0.57129
+     },
+     "controls": {
+      "missing_tools_found": 9,
+      "of": 9,
+      "wrong_stop_found": true
+     },
+     "passed": true
+    },
+    "m14-bf16": {
+     "ready_seconds": 65.5,
+     "status_without_key": 401,
+     "server": "vllm",
+     "model": "m14-bf16",
+     "weights": "a583e6523bfa156b",
+     "prompts": 10,
+     "problems": [],
+     "log_probability_error": {
+      "merged": 0.00261,
+      "base": 0.53058
+     },
+     "controls": {
+      "missing_tools_found": 9,
+      "of": 9,
+      "wrong_stop_found": true
+     },
+     "passed": true
+    },
+    "m14-fp8": {
+     "ready_seconds": 67.8,
+     "status_without_key": 401,
+     "server": "vllm",
+     "model": "m14-fp8",
+     "weights": "3080334cd689ea7e",
+     "prompts": 10,
+     "problems": [],
+     "log_probability_error": {
+      "merged": 0.01933,
+      "base": 0.54076
+     },
+     "controls": {
+      "missing_tools_found": 9,
+      "of": 9,
+      "wrong_stop_found": true
+     },
+     "passed": true
+    },
+    "m14-gguf": {
+     "ready_seconds": 1.8,
+     "status_without_key": 401,
+     "server": "llama-server",
+     "model": "m14-gguf",
+     "weights": "m14-gguf.gguf",
+     "prompts": 10,
+     "problems": [],
+     "log_probability_error": {
+      "merged": 0.00258,
+      "base": 0.5426
+     },
+     "controls": {
+      "missing_tools_found": 9,
+      "of": 9,
+      "wrong_stop_found": true
+     },
+     "passed": true
+    },
+    "m14-q4": {
+     "ready_seconds": 3.2,
+     "status_without_key": 401,
+     "server": "llama-server",
+     "model": "m14-q4",
+     "weights": "m14-q4.gguf",
+     "prompts": 10,
+     "problems": [],
+     "log_probability_error": {
+      "merged": 0.04207,
+      "base": 0.50359
+     },
+     "controls": {
+      "missing_tools_found": 9,
+      "of": 9,
+      "wrong_stop_found": true
+     },
+     "passed": true
+    },
+    "m14-q8": {
+     "ready_seconds": 3.2,
+     "status_without_key": 401,
+     "server": "llama-server",
+     "model": "m14-q8",
+     "weights": "m14-q8.gguf",
+     "prompts": 10,
+     "problems": [],
+     "log_probability_error": {
+      "merged": 0.00633,
+      "base": 0.54577
+     },
+     "controls": {
+      "missing_tools_found": 9,
+      "of": 9,
+      "wrong_stop_found": true
+     },
+     "passed": true
+    }
+   }
+  },
+  "gemma-4-e4b": {
+   "proof": {
+    "status": "investigate",
+    "prompts": 4,
+    "residual": 0.29494630320855025,
+    "allowed_residual": 0.6,
+    "applied": 0.9589097621046005,
+    "max_logit_error": 0.724609375,
+    "max_adapter_effect": 1.890625,
+    "token_mismatches": 4,
+    "changed_replies": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "equal_to_peft": {
+     "layers": 48,
+     "elements": 4784128
+    }
+   },
+   "builds": {
+    "e4-bf16": {
+     "bytes": 313103810,
+     "layers": 48,
+     "largest_change": 0.04718017578125,
+     "scale": 2.0,
+     "compared": {
+      "unchanged_tensors": 195,
+      "changed_tensors": 48
+     }
+    },
+    "e4-q8": {
+     "bytes": 163793984,
+     "architecture": "gemma4",
+     "tensor_types": {
+      "BF16": 1,
+      "F32": 63,
+      "Q8_0": 66
+     },
+     "tokens": 262144
+    },
+    "e4-q4": {
+     "bytes": 128999232,
+     "architecture": "gemma4",
+     "tensor_types": {
+      "BF16": 1,
+      "F32": 63,
+      "Q4_K": 50,
+      "Q5_0": 8,
+      "Q6_K": 8
+     },
+     "tokens": 262144
+    },
+    "e4-fp8": {
+     "bytes": 308384366,
+     "quantized_layers": 48,
+     "tensor_types": {
+      "BF16": 243,
+      "F8_E4M3": 48
+     }
+    },
+    "e4-awq": {
+     "bytes": 306018370,
+     "calibration_rows": 8,
+     "quantized_layers": 48,
+     "tensor_types": {
+      "BF16": 243,
+      "I32": 48,
+      "I64": 48
+     }
+    }
+   },
+   "serving": {
+    "e4-awq": {
+     "ready_seconds": 76.0,
+     "status_without_key": 401,
+     "server": "vllm",
+     "model": "e4-awq",
+     "weights": "f27ee28b246f83a6",
+     "prompts": 10,
+     "problems": [],
+     "log_probability_error": {
+      "merged": 0.66798,
+      "base": 0.94017
+     },
+     "controls": {
+      "missing_tools_found": 9,
+      "of": 9,
+      "wrong_stop_found": true
+     },
+     "passed": true
+    },
+    "e4-bf16": {
+     "ready_seconds": 72.3,
+     "status_without_key": 401,
+     "server": "vllm",
+     "model": "e4-bf16",
+     "weights": "64ad4881303925c7",
+     "prompts": 10,
+     "problems": [],
+     "log_probability_error": {
+      "merged": 0.04447,
+      "base": 0.90837
+     },
+     "controls": {
+      "missing_tools_found": 9,
+      "of": 9,
+      "wrong_stop_found": true
+     },
+     "passed": true
+    },
+    "e4-fp8": {
+     "ready_seconds": 75.4,
+     "status_without_key": 401,
+     "server": "vllm",
+     "model": "e4-fp8",
+     "weights": "ce24c8bbc76a2ccc",
+     "prompts": 10,
+     "problems": [],
+     "log_probability_error": {
+      "merged": 0.27194,
+      "base": 0.95853
+     },
+     "controls": {
+      "missing_tools_found": 9,
+      "of": 9,
+      "wrong_stop_found": true
+     },
+     "passed": true
+    },
+    "e4-gguf": {
+     "ready_seconds": 2.3,
+     "status_without_key": 401,
+     "server": "llama-server",
+     "model": "e4-gguf",
+     "weights": "e4-gguf.gguf",
+     "prompts": 10,
+     "problems": [],
+     "log_probability_error": {
+      "merged": 0.04557,
+      "base": 0.90928
+     },
+     "controls": {
+      "missing_tools_found": 9,
+      "of": 9,
+      "wrong_stop_found": true
+     },
+     "passed": true
+    },
+    "e4-q4": {
+     "ready_seconds": 4.7,
+     "status_without_key": 401,
+     "server": "llama-server",
+     "model": "e4-q4",
+     "weights": "e4-q4.gguf",
+     "prompts": 10,
+     "problems": [],
+     "log_probability_error": {
+      "merged": 0.48189,
+      "base": 0.98962
+     },
+     "controls": {
+      "missing_tools_found": 9,
+      "of": 9,
+      "wrong_stop_found": true
+     },
+     "passed": true
+    },
+    "e4-q8": {
+     "ready_seconds": 5.2,
+     "status_without_key": 401,
+     "server": "llama-server",
+     "model": "e4-q8",
+     "weights": "e4-q8.gguf",
+     "prompts": 10,
+     "problems": [],
+     "log_probability_error": {
+      "merged": 0.07848,
+      "base": 0.94886
+     },
+     "controls": {
+      "missing_tools_found": 9,
+      "of": 9,
+      "wrong_stop_found": true
+     },
+     "passed": true
+    }
+   }
+  }
+ }
+}

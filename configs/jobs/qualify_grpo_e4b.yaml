@@ -1,0 +1,10 @@
+# Memory, learning and speed on the real card. Run it before the first paid segment.
+name: qualify-grpo-gemma4-e4b
+kind: batch
+image: train
+command: ["temper-train", "qualify", "--stage", "grpo", "--config", "configs/train/grpo_gemma4_e4b.yaml"]
+gpu: 48gb-ada
+max_hours: 1
+max_cost_usd: 2
+secrets: ["HF_TOKEN"]
+cache_dir: /cache

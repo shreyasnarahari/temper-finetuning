@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from .remote import BranchStore
-from .store import GRAPH_FILE, LEDGER_FILE
+from .store import GRAPH_FILE, LEDGER_FILE, single_writer
 
 MANIFEST = "manifest.json"
 STEP = "SELECT COALESCE(MAX(json_extract(metadata, '$.step')), 0) FROM checkpoints"
@@ -140,12 +140,17 @@ def _problem(folder: Path, campaign_digest: str) -> str | None:
 
 def restore(store: BranchStore, directory: Path, campaign_digest: str) -> dict[str, Any]:
     """Put the newest valid snapshot into a directory that holds no campaign yet."""
+    directory.mkdir(parents=True, exist_ok=True)
+    with single_writer(directory):
+        return _restore(store, directory, campaign_digest)
+
+
+def _restore(store: BranchStore, directory: Path, campaign_digest: str) -> dict[str, Any]:
     present = [name for name in (LEDGER_FILE, GRAPH_FILE) if (directory / name).exists()]
     if present:
         raise SnapshotError(f"{directory} already holds {', '.join(present)}")
     head = store.head()
     skipped: dict[str, str] = {}
-    directory.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=directory) as scratch:
         for number in reversed(_folders(store, head) if head else []):
             store.download(f"{FOLDER}/{number}/", Path(scratch), head)

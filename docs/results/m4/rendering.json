@@ -1,43 +1,43 @@
 {
-  "what": "infra/docker/check_rendering.py on 300 imported rows and 100 golden solutions, rows over 6,000 tokens left out. `serving` compares the tokens before every reply with the prompt that vLLM 0.36.0 builds. `unsloth` compares labels with train_on_responses_only of Unsloth 2026.12.8.",
+  "what": "infra/docker/check_rendering.py on 420 imported rows and 100 golden solutions, rows over 6,000 tokens left out. `serving` compares the tokens before every reply with the prompt that vLLM 0.36.0 builds. `unsloth` compares labels with train_on_responses_only of Unsloth 2026.12.8.",
   "serving": {
     "gemma-4-31b": {
-      "rows": 392,
-      "prompts": 1188,
-      "identical": 392,
-      "identical_but_for_primers": 1188
+      "rows": 512,
+      "prompts": 1308,
+      "identical": 512,
+      "identical_but_for_primers": 1308
     },
     "gemma-4-e4b": {
-      "rows": 392,
-      "prompts": 1188,
-      "identical": 1188,
-      "identical_but_for_primers": 1188
+      "rows": 512,
+      "prompts": 1308,
+      "identical": 1308,
+      "identical_but_for_primers": 1308
     },
     "ministral-3-14b": {
-      "rows": 392,
-      "prompts": 1188,
-      "identical": 1188,
-      "identical_but_for_primers": 1188
+      "rows": 512,
+      "prompts": 1308,
+      "identical": 1308,
+      "identical_but_for_primers": 1308
     }
   },
   "unsloth": {
     "gemma-4-31b": {
-      "rows": 392,
+      "rows": 512,
       "only_ours": 0,
       "only_unsloth": {
-        "<|channel>thought\n<channel|>": 666,
+        "<|channel>thought\n<channel|>": 786,
         "\n": 666
       }
     },
     "gemma-4-e4b": {
-      "rows": 392,
+      "rows": 512,
       "only_ours": 0,
       "only_unsloth": {
         "\n": 666
       }
     },
     "ministral-3-14b": {
-      "rows": 392,
+      "rows": 512,
       "only_ours": 0,
       "only_unsloth": {}
     }

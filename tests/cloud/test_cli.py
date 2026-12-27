@@ -1,7 +1,7 @@
 import json
 
 import pytest
-from support import BATCH, ROOT, write_job
+from support import BATCH, ROOT, make_plan, write_job
 from temper_cloud import cli
 from typer.testing import CliRunner
 
@@ -102,3 +102,36 @@ def test_reconcile_reports_a_job_the_ledger_does_not_know(invoke, monkeypatch):
 def test_reconcile_is_quiet_when_nothing_is_live(invoke):
     result = invoke("reconcile")
     assert (result.exit_code, result.stdout) == (0, "")
+
+
+def test_modal_reconcile_does_not_settle_a_handle_less_attempt_at_zero(
+    invoke, monkeypatch, tmp_path
+):
+    from fake_providers import FakeGateway
+    from support import config
+    from temper_cloud.ledger import Ledger
+    from temper_cloud.providers.modal import ModalProvider
+
+    ledger = Ledger(tmp_path / "state" / "launches.sqlite")
+    plan = make_plan(tmp_path, provider="modal")
+    ledger.reserve(plan, 150_000_000)
+    gateway = FakeGateway()
+    provider = ModalProvider(config().modal, gateway=gateway)
+    monkeypatch.setattr("temper_cloud.cli._provider", lambda *args: provider)
+    result = invoke("reconcile")
+    row = ledger.find(plan.job.attempt_id)
+    assert result.exit_code == 1
+    assert (row["state"], row["settled"]) == ("unknown", None)
+
+    provider.create(plan)
+    app = gateway.live["temper-a1"]
+    app["tasks"] = "1"
+    assert invoke("reconcile").exit_code == 1
+    assert gateway.stopped == ["temper-a1"]
+    assert ledger.find("a1")["settled"] is None
+    app["tasks"] = "0"
+    assert invoke("reconcile").exit_code == 0
+    row = ledger.find("a1")
+    assert (row["state"], row["settled"]) == ("stopped", plan.reserved)
+    assert invoke("reconcile").exit_code == 0
+    ledger.reserve(make_plan(tmp_path, provider="modal", attempt="a2"), 150_000_000)

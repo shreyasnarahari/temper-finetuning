@@ -23,6 +23,8 @@ command:
   - "0.92"
   - "--max-num-seqs"
   - "64"
+  - "--chat-template-content-format"
+  - "string"
   - "--enable-prefix-caching"
   - "--quantization"
   - "fp8"

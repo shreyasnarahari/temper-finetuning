@@ -1,0 +1,49 @@
+{
+ "what": "Scripted attempts, so this shows limits and filters. It says nothing about a real model.",
+ "trajectories": {
+  "direct": 230,
+  "clarify": 100,
+  "recover": 160,
+  "parallel": 140,
+  "multi": 280
+ },
+ "prompts": 1000,
+ "ids_sha256": "001e200a953b611703130daff7b14dd514fba511eb0204e0e143fec8dccbaef3",
+ "eligible": 2507,
+ "kinds": {
+  "call": 255,
+  "clarify": 100,
+  "direct": 230,
+  "final": 255,
+  "recovery": 160
+ },
+ "domains": {
+  "coding": 200,
+  "incident": 200,
+  "ops": 200,
+  "research": 200,
+  "triage": 200
+ },
+ "depths": {
+  "1": 463,
+  "2": 294,
+  "3": 123,
+  "4": 83,
+  "5": 33,
+  "6": 4
+ },
+ "templates": 100,
+ "tokens_longest": 1261,
+ "dropped": {},
+ "too_long": {},
+ "templates_seen": 100,
+ "templates_with_skipped_prefixes": {},
+ "milliseconds_per_score": 0.6,
+ "calls_per_kind": {
+  "direct": 230,
+  "clarify": 100,
+  "call": 1347,
+  "recovery": 160,
+  "final": 670
+ }
+}

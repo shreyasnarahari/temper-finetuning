@@ -6,6 +6,22 @@ from typing import Any
 from .resolve import SubmissionPlan
 
 
+def _seed(fields: dict[str, Any]) -> Any:
+    return fields.get("config.seed")
+
+
+def _data_hash(fields: dict[str, Any]) -> Any:
+    for key in (
+        "config.data.order_sha256",
+        "config.data.ids_sha256",
+        "config.dataset_sha256",
+        "config.prompts.dataset_sha256",
+    ):
+        if fields.get(key):
+            return fields[key]
+    return None
+
+
 def job_document(plan: SubmissionPlan) -> dict[str, Any]:
     """What the entrypoint needs. Holds secret names only."""
     job = plan.job
@@ -27,6 +43,8 @@ def job_document(plan: SubmissionPlan) -> dict[str, Any]:
         "code_sha": job.code_sha,
         "lock_sha256": job.lock_sha256,
         "training_identity": job.training_identity,
+        "seed": _seed(job.training_fields),
+        "data_hash": _data_hash(job.training_fields),
         "work_seconds": plan.work_seconds,
         "limit_seconds": plan.limit_seconds,
         "limited_by": plan.limited_by,

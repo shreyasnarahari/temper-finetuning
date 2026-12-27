@@ -49,6 +49,18 @@ def build_suites() -> None:
     typer.echo(suite.suite_id)
 
 
+def _suite(config: Path):
+    """Load the suite only after its hashes, sandbox and golden solutions still match."""
+    from .suites import load, validate
+
+    problems = validate(Path.cwd(), config)
+    for problem in problems:
+        typer.echo(problem, err=True)
+    if problems:
+        raise typer.Exit(1)
+    return load(config)
+
+
 @app.command("validate-suites")
 def validate_suites(config: Path = SuitesOption) -> None:
     """Rebuild and replay every frozen task."""
@@ -73,12 +85,17 @@ def run(
     suites: str = typer.Option("test,heldout", help="Comma-separated suites."),
     concurrency: int = typer.Option(64, min=1),
     limit: int | None = typer.Option(None, min=1, help="Stop after this many attempts."),
+    greedy_only: bool = typer.Option(
+        False, "--greedy-only", help="One attempt per task, as the export matrix needs."
+    ),
     resume: bool = typer.Option(False, "--resume", help="Continue an existing result file."),
 ) -> None:
     """Score the model behind TEMPER_LLM_BASE_URL."""
-    progress, _ = _score(
-        matrix, config, store, run_id, concurrency, limit, resume, suites=tuple(suites.split(","))
-    )
+    from .runner import required
+
+    names = tuple(suites.split(","))
+    wanted = required(_suite(config), Path.cwd(), names, greedy_only)
+    progress, _ = _score(matrix, config, store, run_id, concurrency, limit, resume, wanted=wanted)
     typer.echo(json.dumps(progress))
     raise typer.Exit(1 if progress["missing"] else 0)
 
@@ -98,7 +115,15 @@ def probe(
     from .runner import pilot
 
     progress, results = _score(
-        matrix, config, store, run_id, concurrency, None, resume, wanted=pilot(per_template)
+        matrix,
+        config,
+        store,
+        run_id,
+        concurrency,
+        None,
+        resume,
+        wanted=pilot(per_template),
+        purpose="pilot",
     )
     typer.echo(json.dumps({**progress, **difficulty(results.rows())}, indent=2))
     raise typer.Exit(1 if progress["missing"] else 0)
@@ -119,13 +144,13 @@ def _score(
 
     from .results import ResultStore
     from .runner import describe, endpoint_policies, load_matrix, score, store_path
-    from .suites import load
+    from .servercheck import verify_weights
 
-    root, suite = Path.cwd(), load(config)
+    root, suite = Path.cwd(), _suite(config)
     model = next((row for row in load_matrix(matrix) if row.run_id == run_id), None)
     if model is None:
-        raise typer.BadParameter(f"{run_id} is not in {matrix}")
-    path = store_path(store, model, suite, "pilot" if "wanted" in scope else "")
+        raise typer.BadParameter(f"{run_id} is not in {matrix}, or has no pinned revision yet")
+    path = store_path(store, model, suite, scope.pop("purpose", ""))
     if path.exists() and not resume:
         raise typer.BadParameter(f"{path} exists; pass --resume to continue it")
     results = ResultStore(path, model.identity(suite))
@@ -134,6 +159,11 @@ def _score(
         async with ChatEndpoint.from_environment(concurrency=concurrency) as endpoint:
             if endpoint.model != run_id:
                 raise EndpointError(f"the endpoint serves {endpoint.model}, not {run_id}")
+            await endpoint.verify(run_id)
+            if model.stage == "export":
+                await verify_weights(endpoint, f"{run_id}@{model.revision}")
+            elif model.adapter:
+                await verify_weights(endpoint, model.adapter)
             policies = endpoint_policies(endpoint, model.family)
             options = {"concurrency": concurrency, "limit": limit, **scope}
             return await score(model, suite, root, results, policies, **options)
@@ -154,13 +184,17 @@ def report(
     store: Path = StoreOption,
     output: Path | None = typer.Option(None, help="Also write the scorecards as JSON."),
 ) -> None:
-    """Print scorecards. Refuses when any attempt is missing."""
+    """Print scorecards. Refuses when any attempt is missing.
+
+    `--stage release` writes the tables of docs/results/m7 instead, where a gap has its reason.
+    """
+    if stage == "release":
+        return _release_report(config, store, output or Path("docs/results/m7"))
     from .metrics import IncompleteResultsError
     from .report import collect, markdown
     from .runner import load_matrix
-    from .suites import load
 
-    suite = load(config)
+    suite = _suite(config)
     runs = [row for row in load_matrix(matrix) if row.stage == stage]
     try:
         cards = collect(runs, suite, Path.cwd(), store)
@@ -170,6 +204,60 @@ def report(
     typer.echo(markdown(cards, suite))
     if output:
         output.write_text(json.dumps(cards, indent=2) + "\n", "utf-8")
+
+
+def _release_report(config: Path, store: Path, target: Path) -> None:
+    from . import exports, stages
+
+    root, suite = Path.cwd(), _suite(config)
+    grid = exports.load_grid(CONFIG / "exports.yaml")
+    runs = exports.staged_runs(grid, root)
+    results = exports.read_results(runs, suite, store)
+    lines, changed = exports.table(grid, suite, root, results, runs)
+    verdicts = exports.decisions(lines)
+    status = exports.target_status(verdicts)
+    found = [
+        stages.stage_line(row, suite, root, store, target / "external")
+        for row in stages.load_stages(CONFIG / "stages.yaml")
+    ]
+    stages.write_csv(target / "stages.csv", found)
+    stages.write_csv(target / "exports.csv", lines)
+    document = {
+        "suite_id": suite.suite_id,
+        "suite_status": suite.status,
+        "target": status,
+        "decisions": verdicts,
+        "changed_outcomes": changed,
+    }
+    (target / "tolerance.json").write_text(json.dumps(document, indent=2) + "\n", "utf-8")
+    typer.echo(stages.stage_markdown(found))
+    typer.echo(stages.export_markdown(lines, status))
+
+
+@app.command("check-server")
+def check_server(
+    prompts: Path = typer.Option(..., help="configs/export/prompts/<model>.json"),
+    output: Path | None = typer.Option(None, help="Also write the report here."),
+) -> None:
+    """Compare a server's prompts, stops and markers with training. Run it before every score."""
+    from temper_engine.llm import ChatEndpoint, EndpointError
+
+    from . import servercheck
+
+    async def ask() -> dict[str, Any]:
+        async with ChatEndpoint.from_environment() as endpoint:
+            return await servercheck.check(endpoint, servercheck.load(prompts))
+
+    try:
+        report = asyncio.run(ask())
+    except EndpointError as error:
+        typer.echo(f"error: {error}", err=True)
+        raise typer.Exit(2) from None
+    text = json.dumps(report, indent=2, ensure_ascii=False)
+    if output:
+        output.write_text(text + "\n", "utf-8")
+    typer.echo(text)
+    raise typer.Exit(1 if report["problems"] else 0)
 
 
 @app.command()
@@ -193,9 +281,8 @@ def compare(
     from .selection import compare as compare_rows
     from .selection import comparison_table
     from .stats import PairingError
-    from .suites import load
 
-    suite = load(config)
+    suite = _suite(config)
     runs = {run.run_id: run for path in (base_matrix, matrix) for run in load_matrix(path)}
     try:
         rows = []
@@ -218,3 +305,103 @@ def compare(
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", "utf-8")
     typer.echo(comparison_table({candidate: result}))
+
+
+@app.command(
+    "serve-adapter", context_settings={"allow_extra_args": True, "ignore_unknown_options": True}
+)
+def serve_adapter(
+    context: typer.Context,
+    config: Path = typer.Option(..., "--config", help="Training config that pins the parent."),
+    name: str = typer.Option(..., "--served-model-name", help="Name of the adapter."),
+    target: Path = typer.Option(Path("/tmp/temper-adapters"), help="Where to put its files."),
+) -> None:
+    """Fetch the pinned adapter and hand over to the vLLM command after `--`."""
+    import os
+
+    from temper_engine.remote import StoreError
+
+    from . import serving
+
+    try:
+        parent, rank = serving.read_pins(config)
+        directory = serving.fetch(parent, serving.open_run(parent["run"]), target)
+        server = serving.command(context.args, name, directory, rank)
+    except (serving.ServingError, StoreError, OSError, KeyError) as error:
+        typer.echo(f"error: {error}", err=True)
+        raise typer.Exit(2) from None
+    # The server takes over this process, so signals and exit codes reach it directly.
+    os.execvp(server[0], server)
+
+
+@app.command()
+def decide(
+    stage: str = typer.Option(..., help="dpo or grpo."),
+    candidate: str = typer.Option(..., help="Run ID of the selected checkpoint."),
+    parent: str = typer.Option(..., help="Run ID of its SFT parent."),
+    matrix: Path = typer.Option(CONFIG / "exports.yaml", help="Candidate matrix."),
+    parent_matrix: Path | None = typer.Option(
+        None, help="Parent matrix, defaults to the candidate matrix or trained.yaml."
+    ),
+    config: Path = SuitesOption,
+    store: Path = StoreOption,
+    dev: Path = typer.Option(..., help="JSON list with the dev score of every checkpoint."),
+    stopped: str = typer.Option(..., help="Why the run ended where it did."),
+    gpu_hours: float = typer.Option(..., min=0),
+    usd: float = typer.Option(..., min=0),
+    output: Path | None = typer.Option(None, help="Defaults to docs/results/m5 or m6."),
+) -> None:
+    """Write decision.json: the selected checkpoint against its parent, gate by gate."""
+    from .decision import GATES, stage_checkpoint
+    from .decision import decide as decide_stage
+    from .metrics import IncompleteResultsError
+    from .report import scorecard
+    from .results import ResultStore
+    from .runner import load_matrix, store_path
+    from .selection import DevScore
+    from .stats import PairingError
+
+    if stage not in GATES:
+        raise typer.BadParameter("only dpo and grpo are decided here")
+    suite = _suite(config)
+    try:
+        runs = {run.run_id: run for run in load_matrix(matrix)}
+        if parent_matrix is None and parent not in runs:
+            parent_matrix = CONFIG / "trained.yaml"
+        parents = {r.run_id: r for r in load_matrix(parent_matrix)} if parent_matrix else runs
+        if candidate not in runs:
+            raise IncompleteResultsError(f"{candidate} is not in {matrix}")
+        if parent not in parents:
+            raise IncompleteResultsError(f"{parent} is not in {parent_matrix or matrix}")
+        checkpoint = stage_checkpoint(stage, runs[candidate], parents[parent])
+        found = []
+        for run in (runs[candidate], parents[parent]):
+            name = run.run_id
+            path = store_path(store, run, suite)
+            if not path.exists():
+                raise IncompleteResultsError(f"{name} has no results for {suite.suite_id}")
+            rows = ResultStore(path, run.identity(suite)).rows()
+            scorecard(run, suite, Path.cwd(), rows)  # refuses missing attempts
+            found.append(rows)
+        scores = [DevScore.model_validate(row) for row in json.loads(dev.read_text("utf-8"))]
+        result = decide_stage(
+            stage,  # type: ignore[arg-type]
+            parent_run=parent,
+            candidate_run=candidate,
+            dev_scores=scores,
+            candidate=found[0],
+            parent=found[1],
+            stopped_because=stopped,
+            costs={"gpu_hours": gpu_hours, "usd": usd},
+            candidate_revision=checkpoint.revision,
+            candidate_model_id=runs[candidate].model_id,
+            checkpoint_run=checkpoint.run,
+            checkpoint_step=checkpoint.step,
+        )
+    except (IncompleteResultsError, PairingError, ValueError, FileNotFoundError) as error:
+        typer.echo(f"error: {error}", err=True)
+        raise typer.Exit(1) from None
+    output = output or Path("docs/results") / {"dpo": "m5", "grpo": "m6"}[stage] / "decision.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(result.model_dump_json(indent=2) + "\n", "utf-8")
+    typer.echo(json.dumps({"status": result.status, "wrote": str(output)}))

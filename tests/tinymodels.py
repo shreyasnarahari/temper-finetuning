@@ -29,17 +29,20 @@ TOWER = {
 }
 
 
-def tiny(name: str, vocabulary: int, seed: int = 0) -> Any:
-    """Keeps every switch of the real model: shared keys, sliding windows, softcapped logits."""
+def tiny(name: str, vocabulary: int, seed: int = 0, **changes: Any) -> Any:
+    """Keeps every switch of the real model: shared keys, sliding windows, softcapped logits.
+
+    `changes` replaces sizes of the text model where the real one has them.
+    """
     import torch
     from transformers import AutoConfig, AutoModelForCausalLM, AutoModelForImageTextToText
 
     raw = json.loads((CONFIGS / f"{name}.json").read_text("utf-8"))
     text = raw.get("text_config", raw)
     # The 31B shares no layers and has no per-layer inputs. Zero and null keep their meaning.
-    text |= {key: value for key, value in TEXT.items() if text.get(key)}
+    text |= {key: value for key, value in (TEXT | changes).items() if text.get(key)}
     if text.get("layer_types") and not text.get("sliding_window"):
-        text["layer_types"] = ["full_attention"] * TEXT["num_hidden_layers"]
+        text["layer_types"] = ["full_attention"] * len(text["layer_types"])
     text["vocab_size"] = vocabulary
     if text.get("vocab_size_per_layer_input"):
         text["vocab_size_per_layer_input"] = vocabulary

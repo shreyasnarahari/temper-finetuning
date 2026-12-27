@@ -4,16 +4,16 @@
 
 **Status — 04A COMPLETE. 04B complete except for the SmolLM3 curves. 04C and 04D tooling complete, no real mixture and no real weights yet. 04E and 04F BLOCKED on the owner setup in [Handoff 01](01-foundation-and-cloud.md#owner-setup), the v0.1 dataset and the M1 baselines.**
 
-**Last updated 2026-12-27 (Asia/Kolkata), Claude Code session for shreyasnarahari**
+**Last updated 2026-12-27 (Asia/Kolkata), Codex**
 
-**Next action — before the v0.1 campaign starts, raise its `no_call` and `error_recovery` quotas (see the decision below). After the owner setup, push, rebuild the training image and run `configs/jobs/curve_smollm3.yaml`.**
+**Next action — after the owner setup, rebuild and push the training image and run `configs/jobs/curve_smollm3.yaml`.**
 
 This is the working record for this plan. Replace pending fields with observations as work proceeds. Use `IN PROGRESS`, `BLOCKED` or `COMPLETE` for execution status. Record scientific targets separately as met, missed or unmeasured. An unsuccessful experiment can still have a complete reproducible record. A dash means no evidence recorded.
 
 ## Checkout and input identity
 
-- Branch `main` on top of `39e8cd2`. The implementation is the commit "Add the training math, mixtures and the SFT trainer", the evidence is the one after it. Neither is pushed yet.
-- Handoffs 01, 02 and 03 read. Suite `m1-6da401818bd9` is still provisional. `data/imports-v1` has the recorded manifest digest `9ba839b9…5442b3`.
+- Branch `main` on top of `39e8cd2`. The implementation is the commit "Add the training math, mixtures and the SFT trainer", the evidence is the one after it. Both are pushed.
+- Handoffs 01, 02 and 03 read. Suite `m1-6da401818bd9` is still provisional. `data/imports-v1` has the recorded manifest digest `9ba839b9…5442b3`. `data/imports-v2` adds xLAM.
 - `uv sync --locked`, Python 3.12.16, `uv.lock` SHA-256 `a64bdff46d41452d18d8fe12d8e09a65b9c8b63370383dc7430550e269905de5`. Only workspace metadata changed: `temper-train` now declares `jinja2`, `pyyaml` and `tokenizers`. The package list of the training image is unchanged, but its code is old, so rebuild it.
 - `temper_train`: `scratch/`, `data/` (`families`, `render`, `masking`, `collate`, `mix`, `rows`), `config`, `models`, `sft`, `qualify`. `temper_eval.selection`. `configs/train/`, six jobs. Commands `parity`, `curve`, `mix`, `publish`, `inspect`, `qualify`, `sft` and `temper-eval compare`. Decisions: [0006](../../docs/adr/0006-training-math-and-sft.md).
 
@@ -61,7 +61,7 @@ Run `uv run pytest tests/train/scratch tests/train/data tests/train/test_sft_res
 From the repository root, with `UV_PROJECT_ENVIRONMENT` on the Linux disk. The parity environment is `~/.cache/temper/venv-parity` on this machine.
 
 ```bash
-uv run pytest -n auto                                              # 1112 passed, 10 skipped
+uv run pytest -n auto                                              # 1113 passed, 10 skipped
 ~/.cache/temper/venv-parity/bin/python -m pytest -n 4 tests/train  # 226 passed, 1 skipped
 ~/.cache/temper/venv-parity/bin/temper-train parity                # "passed": true, 498 comparisons
 
@@ -72,8 +72,8 @@ uv run temper-train publish data/imports-v1
 uv run temper-cloud run configs/jobs/curve_smollm3.yaml --provider runpod
 
 # After v0.1 is sealed and the suite is frozen
-uv run temper-train mix --config configs/train/sft-v1-noxlam.yaml  # prints the order digests
-uv run temper-train publish data/sft-v1-noxlam
+uv run temper-train mix --config configs/train/sft-v1.yaml  # prints the order digests
+uv run temper-train publish data/sft-v1
 uv run temper-train inspect --config configs/train/sft_gemma4_e4b.yaml
 ```
 
@@ -90,13 +90,16 @@ Hand the 31B SFT artifact directly to Plan 06. Plan 05 needs two independent SFT
 
 - Met: parity within 1e-3, gradchecks, derivation, exact continuation on toy models, rendering equal to the server. Unmeasured: the curves and everything about a trained model. Missed: none.
 - Can start now: Plan 05 arithmetic. The scratch DPO and GRPO modules and their conventions are verified.
-- **Decide before the v0.1 campaign starts.** With its present quotas it ends with 900 direct answers and 600 recoveries. `sft-v1` needs 1,200 and 800, and no import can fill the gap. Shares of 0.23 and 0.16 worked in the rehearsal. Changing them later means a new campaign. `configs/engine/v0.1.yaml` was left as it is, because the choice is the owner's.
-- **Decide on the mixture.** The run files use `sft-v1-noxlam`, which gives xLAM's 800 rows to Toucan. That makes Toucan 30% of the mixture instead of 20%.
+- **Decided by the owner on 2026-12-27.** The v0.1 quotas are raised to 23% direct answers and 16% recoveries. This is a personal research project, so xLAM may be used, and the runs use `sft-v1` again. `sft-v1-noxlam` stays as the fallback.
+- xLAM is downloaded and imported as part of `data/imports-v2`. The rehearsal of `sft-v1` with its real rows meets every minimum.
 - Blocked: the curves (card), the mixture (v0.1, frozen suite), all training and scoring.
 - Three library defaults would have damaged runs without an error: Gemma's token weighting, hidden NaN losses and Unsloth's float16 fallback. Details in ADR 0006. **Plan 05 must check the same three in the DPO and GRPO trainers.**
 - TRL's DPO collator scores tool results. Plan 05 must supply the mask.
 - `runpod.container_disk_gb` is now 120. The weights of the 31B are 62.5 GB and did not fit in 60. This also affected its baseline and the fallback teacher.
+- Since Plan 05, `temper-eval serve-adapter` serves the checkpoint that a config pins under `parent`. A job for the SFT checkpoints can copy `configs/jobs/sample_ministral3_14b.yaml`.
 - Not implemented: a job for `qualify`, serving jobs for adapters, a command that writes `selection.json`, and logging of 20 generations per evaluation.
+- **Correction from Plan 06.** The rendering check of 04C used vLLM's tokenizers, not its server. For Gemma the server adds a space after the system prompt, unless it runs with `--chat-template-content-format string`. All jobs set it now.
+- Since Plan 06, `configs/eval/trained.yaml` and `configs/jobs/serve_sft_gemma4_e4b.yaml` exist. An SFT checkpoint can be scored once its pins are in `configs/export/<model>.yaml`.
 - 04B, the curves. Open `configs/jobs/curve_smollm3.yaml`. Done when `docs/results/m3/` holds both raw traces, `curve.json` and `curve.svg` from SmolLM3 3B, and `first_differing_input` is null.
 
 ## Session history
@@ -105,7 +108,9 @@ Append one entry per session. Keep the summary above current and preserve earlie
 
 | Date and owner | Revision | Steps attempted | Outcomes and evidence | Next action |
 | --- | --- | --- | --- | --- |
-| 2026-12-27, Claude Code | See `git log` | 04A, 04B without curves, tooling of 04C, 04D and 04F, configurations of 04E | 1,112 CPU tests and 226 parity tests pass. Nothing trained, no spend | Raise the v0.1 quotas, owner setup, SmolLM3 curves |
+| 2026-12-27, Codex | Uncommitted on `ff28891` | 04F review fixes | Trained runs retain the selected adapter chain for the comparison with merged builds. `tests/evalkit/test_stages.py` checks that the SFT parent matches. No actual SFT selection or GPU run occurred because the prerequisites are pending. CPU `uv run --no-sync pytest -n auto` exited 0 (1,580 passed, 14 skipped). `~/.cache/temper/venv-parity/bin/python -m pytest -n 4 tests/train tests/export` exited 0 (632 passed, one PyTorch warning). `uv run --no-sync temper-cloud reconcile` exited 0. No live jobs or spend. | After setup and image qualification, run `configs/jobs/curve_smollm3.yaml`. |
+| 2026-12-27, Cursor | Uncommitted review fixes | None. Review repairs | `load_records` refuses a held-out trajectory. `uv run pytest tests/train/data/test_mix.py`: passed | Unchanged |
+| 2026-12-27, Claude Code | See `git log` | 04A, 04B without curves, tooling of 04C, 04D and 04F, configurations of 04E | 1,113 CPU tests and 226 parity tests pass. Nothing trained, no spend | Owner setup, SmolLM3 curves |
 
 ## Prompt for a fresh session
 

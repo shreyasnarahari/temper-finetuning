@@ -1,4 +1,4 @@
-# vLLM image for the teacher and for evaluation. Build from the repository root:
+# vLLM for the teacher and evaluation, llama-server for GGUF files. Build from the repository root:
 #   infra/docker/build.sh serve
 # Avoids BuildKit-only syntax so that it also builds without buildx.
 FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
@@ -29,6 +29,11 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends g++ gcc libc6-dev python3.12-dev \
  && rm -rf /var/lib/apt/lists/*
 
+# llama.cpp serves the GGUF files. Pinned by commit and checksum, and placed before the code,
+# so that an edit does not download it again.
+COPY configs/export/llama_cpp.json infra/docker/install_llama_cpp.py /opt/temper/
+RUN python /opt/temper/install_llama_cpp.py /opt/temper/llama_cpp.json /opt/llama.cpp cuda cudart
+
 COPY pyproject.toml uv.lock .python-version ./
 COPY packages packages
 COPY configs configs
@@ -40,5 +45,6 @@ RUN uv sync --locked --no-default-groups --group serve --no-editable \
 
 ARG CODE_SHA
 RUN python /opt/temper/write_image_json.py serve "${CODE_SHA}" \
- && python -c "import temper_cloud.entrypoint, temper_eval, torch, transformers, vllm"
+ && python -c "import temper_cloud.entrypoint, temper_eval, torch, transformers, vllm" \
+ && /opt/llama.cpp/bin/llama-server --version
 CMD ["python", "-m", "temper_cloud.entrypoint"]

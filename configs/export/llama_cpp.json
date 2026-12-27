@@ -1,0 +1,19 @@
+{
+  "tag": "b13729",
+  "commit": "a7309679fed956cbe27856a5e013835b8c658db5",
+  "repository": "https://github.com/ggml-org/llama.cpp",
+  "archives": {
+    "cpu": {
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13729/llama-b13729-bin-ubuntu-x64.tar.gz",
+      "sha256": "13beb4f4e63e957da0488131eaf19358097f2870ecb690e42eac845575c65d9e"
+    },
+    "cuda": {
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13729/llama-b13729-bin-ubuntu-cuda-13.5-x64.tar.gz",
+      "sha256": "f7bc23f6a0ad0b199dfad6083aea86a133dd2c929181fbf45220bf454abb9c74"
+    },
+    "cudart": {
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13729/cudart-llama-b13729-bin-ubuntu-cuda-13.5-x64.tar.gz",
+      "sha256": "2851a6ad3a4574edd3572cd13889e1f089e0c558112c49f029b7c12aa782553c"
+    }
+  }
+}

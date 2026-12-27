@@ -13,7 +13,7 @@ rollout_deadline_seconds: 120
 infrastructure_retries: 1
 target_verified: 100
 quotas:
-  minimum: { no_call: 0.15, clarify: 0.10, parallel: 0.15, three_calls: 0.30, error_recovery: 0.10 }
+  minimum: { no_call: 0.23, clarify: 0.10, parallel: 0.15, three_calls: 0.30, error_recovery: 0.16 }
   template_share: 0.02
 audit_every: 50
 audit_sample: 5

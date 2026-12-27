@@ -5,6 +5,7 @@
 !packages/**
 !configs/**
 !infra/docker/write_image_json.py
+!infra/docker/install_llama_cpp.py
 !infra/docker/.requirements/*.txt
 **/__pycache__
 **/*.egg-info

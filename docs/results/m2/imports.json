@@ -1,5 +1,5 @@
 {
-  "config_sha256": "d2be5f9b32e2e07236d747ec793f8c0a709fdbee70fb694493b28229a9274023",
+  "config_sha256": "cff22461d601e7af3abda0df505a2f9901a5b096aa7123e4f0e6df48fb5d1a97",
   "curve": {
     "path": "curve/when2call_sft.json",
     "rows": 1000,
@@ -9,10 +9,10 @@
     "normalizer": "temper-text-v1",
     "path": "removed/duplicates.jsonl",
     "permutations": 128,
-    "rows": 1039,
+    "rows": 3038,
     "rule": "similar instruction and identical calls",
     "search_threshold": 0.6,
-    "sha256": "30eed9b4aca9440187debf116ad2db52cfb0cdb761e700187beccd370fbf10c1",
+    "sha256": "05106c2c1d47af5748ce9fa3a3241b94af6248a03fd2fa23d89eaa1268feeec6",
     "shingle_words": 3,
     "threshold": 0.85
   },
@@ -283,17 +283,51 @@
       }
     },
     "xlam": {
-      "excluded": "The repository is gated and its card limits the release to research. No account has accepted the terms, and the intended use of the trained models is not settled. To include it, accept the terms, download xlam_function_calling_60k.json at revision 26d14ebfe18b1f7b524bd39b404b50af5dc97866 and replace this reason with the pinned file.",
+      "eligible_after_all_checks": 56151,
+      "files": {
+        "xlam/xlam_function_calling_60k.json": {
+          "raw": 60000,
+          "refused": {
+            "duplicate": 0,
+            "overlap": 102,
+            "provenance": 0,
+            "selected": 0,
+            "structural": 1748,
+            "surplus": 0
+          }
+        }
+      },
+      "raw": 60000,
+      "reasons": {
+        "duplicate:similar_request_and_same_calls": 1999,
+        "overlap:heldout_domain": 2,
+        "overlap:short_instruction:bfcl_simple_python": 6,
+        "overlap:window:bfcl_parallel": 85,
+        "overlap:window:bfcl_simple_python": 9,
+        "structural:ambiguous_tool_name": 260,
+        "structural:missing_argument": 274,
+        "structural:wrong_argument_type": 1214,
+        "surplus:over_the_cap": 53151
+      },
+      "selected_rows": {
+        "behaviors": {
+          "call": 3000
+        },
+        "generators": {
+          "deepseek-ai/DeepSeek-V2-Chat": 1644,
+          "mistral-community/Mixtral-8x22B-v0.1": 1356
+        }
+      },
       "stages": {
-        "duplicate": 0,
-        "overlap": 0,
+        "duplicate": 1999,
+        "overlap": 102,
         "provenance": 0,
-        "selected": 0,
-        "structural": 0,
-        "surplus": 0
+        "selected": 3000,
+        "structural": 1748,
+        "surplus": 53151
       }
     }
   },
   "seed": 3407,
-  "version": "imports-v1"
+  "version": "imports-v2"
 }

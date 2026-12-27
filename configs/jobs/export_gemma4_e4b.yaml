@@ -1,0 +1,18 @@
+# Every build of this model in one job. The proof runs on the card, because the bf16 model fits.
+name: export-gemma4-e4b
+kind: batch
+image: train
+command:
+  - "python"
+  - "packages/export/build.py"
+  - "--config"
+  - "configs/export/gemma4_e4b.yaml"
+  - "--steps"
+  - "merge,prove,gguf,quantize"
+  - "--push"
+gpu: 48gb-ada
+disk_gb: 110
+max_hours: 2
+max_cost_usd: 3
+secrets: ["HF_TOKEN"]
+cache_dir: /cache

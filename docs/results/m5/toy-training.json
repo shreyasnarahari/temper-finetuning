@@ -1,0 +1,41 @@
+{
+ "what": "The production trainer on a toy model with random weights, in the training image. Gradients are recomputed from plain logits with the M3 functions.",
+ "command": "python tests/gpu_preferences.py dpo",
+ "image": "ghcr.io/shreyasnarahari/temper-train:8a17a50fec3a4deb2f99adb9f6fea3e0ddc695f7",
+ "code": "working tree of 2026-12-27, mounted into the image",
+ "kind": "dpo",
+ "gpu": "NVIDIA GeForce GTX 1650",
+ "trainer": [
+  "UnslothDPOTrainer",
+  "_UnslothDPOTrainer",
+  "_BaseTrainer"
+ ],
+ "adapters": [
+  "default"
+ ],
+ "exit_codes": [
+  0,
+  76,
+  0
+ ],
+ "losses": [
+  0.6865413784980774,
+  0.6877861618995667,
+  0.6049537658691406
+ ],
+ "gradients_against_scratch": [
+  {
+   "loss": 0.6865413784980774,
+   "cosine": 0.9999493642189032,
+   "norm_ratio": 0.9983900966101042
+  },
+  {
+   "loss": 0.687786340713501,
+   "cosine": 0.9999591643821193,
+   "norm_ratio": 0.9978807228822475
+  }
+ ],
+ "resume_error": 0.0,
+ "resume_passed": true,
+ "passed": true
+}

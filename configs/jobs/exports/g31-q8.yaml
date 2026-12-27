@@ -1,0 +1,18 @@
+name: serve-g31-q8
+kind: serve
+image: serve
+command:
+  - "python"
+  - "packages/export/serve.py"
+  - "--config"
+  - "configs/export/gemma4_31b.yaml"
+  - "--served-model-name"
+  - "g31-q8"
+  - "--port"
+  - "8000"
+gpu: 48gb-ada
+max_hours: 2
+max_cost_usd: 3
+secrets: ["HF_TOKEN"]
+port: 8000
+idle_minutes: 15

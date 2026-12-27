@@ -1,0 +1,9 @@
+name: dpo-ministral3-14b
+kind: batch
+image: train
+command: ["temper-train", "dpo", "--config", "configs/train/dpo_ministral3_14b.yaml", "--resume"]
+gpu: 48gb-ada
+max_hours: 4
+max_cost_usd: 6
+secrets: ["HF_TOKEN", "WANDB_API_KEY"]
+cache_dir: /cache

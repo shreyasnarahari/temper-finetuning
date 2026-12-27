@@ -31,6 +31,9 @@ Template tags only steer proposals.
 
 A batch in which nothing got an answer stops the run. Its tasks are asked again later.
 
+The shares of `no_call` and `error_recovery` in v0.1 are 0.23 and 0.16 since 2026-12-27, not the plan's 0.15
+and 0.10. `sft-v1` needs 1,200 and 800 such rows and can only get them from here.
+
 ## Critique rules
 
 Broken links, unfinished or empty answers, loops, leaked internal names, raw markup and ungrounded IDs.
@@ -52,7 +55,10 @@ slot, the quotas are refilled and the new population gets a new sample.
   They filter imports only and never grade a Temper episode.
 - When2Call contains almost no direct answers. Its replies are questions, refusals or calls, so refusals
   have their own label.
-- xLAM is excluded until the owner accepts its terms and settles the intended use.
+- xLAM is gated and its card limits it to research. The owner accepted the terms on 2026-12-27, for a
+  personal research project. `imports-v2` adds 3,000 of its rows to the unchanged rows of `imports-v1`,
+  which stays because the M3 curve is pinned to it. Models trained on xLAM carry the same limit, and M7
+  must say so in their cards.
 - Imported rows say `verification_scope: structural` and have an empty verdict.
 - Rows about pull requests or code review are dropped, because `pr_review` is held out.
 

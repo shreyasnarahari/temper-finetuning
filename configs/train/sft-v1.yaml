@@ -1,5 +1,5 @@
-# The original SFT mixture of the plan. It cannot be built yet: v0.1 does not exist and xLAM has no
-# eligible rows. A departure from it gets its own file and name; see sft-v1-noxlam.yaml.
+# The SFT mixture of the plan. It needs v0.1 with the xLAM rows, which wait for their terms to be
+# accepted. A departure from it gets its own file and name; sft-v1-noxlam.yaml is the fallback.
 name: sft-v1
 parent: { version: v0.1, path: data/v0.1, manifest_sha256: null }
 families: configs/train/families.yaml

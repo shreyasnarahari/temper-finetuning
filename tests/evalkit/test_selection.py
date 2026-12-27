@@ -90,14 +90,17 @@ def test_unequal_dev_sets_are_not_compared():
         choose([])
 
 
+DEV = SUITE.tasks(ROOT, "dev")
+
+
 def dev_rows(count=100):
     return [
         row(
-            f"ops/a/{number}",
+            DEV[number].task_id,
             suite="dev",
             suite_id=SUITE.suite_id,
             success=number % 2 == 0,
-            call_policy="no_call" if number < 20 else "must_call",
+            call_policy=DEV[number].call_policy,
         )
         for number in range(count)
     ]
@@ -105,8 +108,17 @@ def dev_rows(count=100):
 
 def test_a_dev_score_counts_every_task_once():
     found = dev_score(dev_rows(), SUITE, run_id="sft", step=500, revision="r")
+    quiet = [i for i, task in enumerate(DEV) if task.call_policy in ("no_call", "clarify")]
+    passed = sum(1 for i in quiet if i % 2 == 0)
     assert (found.passed, found.tasks) == (50, 100)
-    assert (found.no_call_passed, found.no_call_tasks) == (10, 20)
+    assert (found.no_call_passed, found.no_call_tasks) == (passed, len(quiet))
+
+
+def test_dev_selection_refuses_tasks_outside_the_frozen_list():
+    rows = dev_rows()
+    rows[0] = row("ops/a/1", suite="dev", suite_id=SUITE.suite_id, success=True)
+    with pytest.raises(IncompleteResultsError, match="frozen dev tasks"):
+        dev_score(rows, SUITE, run_id="sft", step=500, revision="r")
 
 
 def test_reported_splits_cannot_reach_the_selection():

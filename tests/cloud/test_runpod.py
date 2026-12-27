@@ -131,6 +131,7 @@ def test_a_refused_submission_releases_its_reservation(api, provider, tmp_path):
         launch(provider, make_plan(tmp_path), ledger, 150 * DOLLAR)
     row = ledger.find("a1")
     assert (row["state"], row["settled"]) == ("failed", 0)
+    assert "hf_" not in row["detail"]
 
 
 @pytest.mark.parametrize(

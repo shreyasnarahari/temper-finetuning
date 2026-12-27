@@ -4,7 +4,7 @@
 
 **Status — BLOCKED on accounts and credentials. 01A–01D are complete with fakes and local runs. 01E and 01F need live providers.**
 
-**Last updated 2026-12-26 (Asia/Kolkata), Claude Code session for shreyasnarahari**
+**Last updated 2026-12-27 (Asia/Kolkata), Codex**
 
 **Next action — the owner completes "Owner setup" below. Then push both images (`infra/docker/build.sh train` and `serve`, then `docker push`), record their digests in `configs/images.json` and run `temper-cloud doctor` on both providers.**
 
@@ -85,6 +85,7 @@ These steps need the owner's accounts. Names must match exactly.
 3. **RunPod.** Create an API key and export it as `RUNPOD_API_KEY`. Add secrets `HF_TOKEN`, `WANDB_API_KEY` and `VLLM_API_KEY`. Add the registry credential and put its ID in `runpod.registry_id`.
 4. **Modal.** Create the secret `temper` with the same three keys, and `temper-registry` with `REGISTRY_USERNAME` and `REGISTRY_PASSWORD`.
 5. **GitHub.** Done on 2026-12-27. The repository is public, with secret scanning and push protection on. Never commit a key, and keep the Hugging Face repositories of step 1 private.
+6. **xLAM terms.** Done on 2026-12-27. The terms are accepted and this machine is logged in to Hugging Face. The launcher still needs `HF_TOKEN` in its environment and in the provider secrets.
 
 ## Session history
 
@@ -92,6 +93,9 @@ Append one entry per session. Keep the summary above current and preserve earlie
 
 | Date and owner | Revision | Steps attempted | Outcomes and evidence | Next action |
 | --- | --- | --- | --- | --- |
+| 2026-12-27, Codex | Uncommitted on `ff28891` | 01C, 01E review fixes | Allowlisted the installer in `.dockerignore`. A network-disabled `docker build --file - --network none .` from scratch ran the shared COPY successfully (exit 0, local image `cb87606fd525`). Buildx was unavailable (125). Full images skipped because `build.sh` requires committed inputs. `tests/cloud/test_cli.py` covers the unknown and confirmed-stopped cases. A confirmed stop with zero tasks settles the full Modal reservation. The sandbox blocked socket creation in the first focused run. The same 55 tests passed outside it. CPU `uv run --no-sync pytest -n auto` exited 0 (1,580 passed, 14 skipped). 13 skips need parity and one needs live recovery traces. `ruff check .` and `ruff format --check .` exited 0. `uv run --no-sync temper-cloud reconcile` exited 0. No live jobs or spend. | After owner setup and a clean commit, run `infra/docker/build.sh train` and `infra/docker/build.sh serve`. |
+| 2026-12-27, Cursor | Uncommitted review fixes | None. Review repairs | Doctor now requires `VLLM_API_KEY`. `temper-cloud run` redacts watch output and ledger detail. Launch errors are stored redacted. Modal reconcile leaves a handle-less attempt `unknown` with the reservation held. Hub attempt records refuse a second write. `run.json` records `seed` and `data_hash`. `uv run pytest -n auto`: 1556 passed, 14 skipped, 6 failed on the WSL `COde`/`Code` path case. `temper-cloud reconcile` exit 0 | Unchanged |
+| 2026-12-27, Claude Code | During Plan 06 | None. Note only | Both images need a rebuild. The training image now installs the `export` group and llama.cpp's converter, the serving image also has a CUDA `llama-server`. Jobs can ask for `disk_gb`. The idle check reads llama-server's metrics too. The 31B merge runs only on Modal until RunPod has a CPU price | Unchanged |
 | 2026-12-27, Claude Code | During Plan 04 | None. Note only | `uv.lock` is now `a64bdff4…`, workspace metadata only. The serving image stays valid. The training image needs a rebuild for the new code. `container_disk_gb` raised from 60 to 120, because the 31B is a 62.5 GB download | Unchanged |
 | 2026-12-27, Claude Code | During Plan 03 | None. Note only | `uv.lock` is now `00bb3c1c…`, workspace metadata only. The `8a17a50` serving image is still right for the teacher. Rebuild the training image before M4 | Unchanged |
 | 2026-12-26, Claude Code | Same day, during Plan 02 | Image rebuild | `uv.lock` is now `c4132775…`. Both images rebuilt from `8a17a50` and pass on the local GPU | Unchanged |

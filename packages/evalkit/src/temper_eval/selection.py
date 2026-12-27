@@ -5,6 +5,7 @@ the earlier step. `selection.json` holds everything the rule reads, so anyone ca
 """
 
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -44,7 +45,13 @@ class DevScore(_Record):
 
 
 def dev_score(
-    rows: Sequence[AttemptRow], suite: SuiteFile, *, run_id: str, step: int, revision: str
+    rows: Sequence[AttemptRow],
+    suite: SuiteFile,
+    *,
+    run_id: str,
+    step: int,
+    revision: str,
+    root: Path | None = None,
 ) -> DevScore:
     """Refuses anything but one greedy attempt at every dev task."""
     foreign = sorted({row.suite for row in rows} - {"dev"})
@@ -57,6 +64,10 @@ def dev_score(
         )
     if {row.suite_id for row in rows} != {suite.suite_id}:
         raise IncompleteResultsError(f"{run_id} step {step} was scored on another suite")
+    expected = {task.task_id for task in suite.tasks(root or Path.cwd(), "dev")}
+    found = {row.task_id for row in rows}
+    if found != expected:
+        raise IncompleteResultsError(f"{run_id} step {step} was not scored on the frozen dev tasks")
     answers = no_call_accuracy(rows)["overall"]
     return DevScore(
         run_id=run_id,

@@ -1,0 +1,14 @@
+{
+ "what": "temper-eval serve-adapter with vLLM 0.36.0 and a toy Ministral. Largest difference of a token log-probability from transformers.",
+ "command": "infra/docker/check_adapter.py prepare, then serve",
+ "image": "ghcr.io/shreyasnarahari/temper-serve:8a17a50fec3a4deb2f99adb9f6fea3e0ddc695f7",
+ "format": "Hugging Face weights in float16. The production job loads Mistral format, which was checked by module names only.",
+ "passed": true,
+ "card": {
+  "root": "/tmp/temper-adapters/sft-toy@cafdafddd6504052a349432bf7931ee9",
+  "parent": "sft-toy-base"
+ },
+ "adapter_error": 0.0005540847778320312,
+ "base_error": 0.00029468536376953125,
+ "adapter_against_base": 0.4729795455932617
+}

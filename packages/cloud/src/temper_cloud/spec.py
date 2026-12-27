@@ -40,6 +40,8 @@ class JobSpec(BaseModel):
     gpu: GpuClass | None = "48gb-ada"
     cpu: CpuAllocation | None = None
     requires_fp8: bool = False
+    # Files that a job writes besides its image. RunPod allocates it; Modal always gives 512 GB.
+    disk_gb: int | None = Field(default=None, ge=10, le=500)
     max_hours: float = Field(default=6.0, gt=0, le=24, allow_inf_nan=False)
     max_cost_usd: Decimal | None = Field(default=Decimal(15), gt=0, allow_inf_nan=False)
     env: dict[str, str] = Field(default_factory=dict)

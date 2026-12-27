@@ -11,18 +11,21 @@ from temper_sandbox.core.hashing import canonical_json
 from temper_sandbox.core.records import Record
 from temper_sandbox.core.storage import AttemptEnvelope, read_parquet, write_parquet
 
+from .derived import PairRow, PromptRow
 from .importers.base import ImportedPreference, ImportEnvelope
 
 MANIFEST = "manifest.json"
 ROWS_PER_PART = 2000
 
-# pairs and grpo_prompts are reserved for the versions that M5 and M6 derive from this one.
+# pairs and grpo_prompts belong to the versions that M5 and M6 derive from this one.
 Kind = Literal["traj", "failures", "imports", "import_pairs", "pairs", "grpo_prompts"]
 RECORDS: dict[str, type[Record]] = {
     "traj": AttemptEnvelope,
     "failures": AttemptEnvelope,
     "imports": ImportEnvelope,
     "import_pairs": ImportedPreference,
+    "pairs": PairRow,
+    "grpo_prompts": PromptRow,
 }
 
 
@@ -54,6 +57,10 @@ def row_id(record: Any) -> str:
     if isinstance(record, AttemptEnvelope):
         assert record.trajectory is not None
         return record.trajectory.traj_id
+    if isinstance(record, PairRow):
+        return record.pair.pair_id
+    if isinstance(record, PromptRow):
+        return record.prompt_id
     return record.example_id
 
 
@@ -66,9 +73,15 @@ def write_shards(
     license: str,
     folder: str = "",
     public: bool = True,
+    structural: bool | None = None,
     rows_per_part: int = ROWS_PER_PART,
 ) -> list[FileEntry]:
-    """Write `<kind>/[<folder>/]train/part-00000.parquet` and further parts."""
+    """Write `<kind>/[<folder>/]train/part-00000.parquet` and further parts.
+
+    `structural` says that no sandbox verified these rows. Imports always are.
+    """
+    if structural is None:
+        structural = kind.startswith("import")
     directory = root / kind / folder / "train"
     directory.mkdir(parents=True, exist_ok=True)
     entries = []
@@ -80,7 +93,7 @@ def write_shards(
             FileEntry(
                 path=path.relative_to(root).as_posix(),
                 kind=kind,
-                verification_scope="structural" if kind.startswith("import") else "sandbox",
+                verification_scope="structural" if structural else "sandbox",
                 source=source,
                 license=license,
                 rows=len(part),

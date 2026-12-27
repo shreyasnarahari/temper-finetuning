@@ -115,6 +115,12 @@ class HubRecords:
     def put(self, segment: str, files: Mapping[str, Content]) -> None:
         from huggingface_hub import CommitOperationAdd
 
+        if self._exists():
+            present = set(self._files())
+            for name in files:
+                path = f"attempts/{segment}/{name}"
+                if path in present:
+                    raise FileExistsError(f"attempt record {segment}/{name} is immutable")
         operations = [
             CommitOperationAdd(path_in_repo=f"attempts/{segment}/{name}", path_or_fileobj=content)
             for name, content in sorted(files.items())
