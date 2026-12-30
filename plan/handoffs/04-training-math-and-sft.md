@@ -4,7 +4,7 @@
 
 **Status — 04A COMPLETE. 04B complete except for the SmolLM3 curves. 04C and 04D tooling complete, no real mixture and no real weights yet. 04E and 04F BLOCKED on the owner setup in [Handoff 01](01-foundation-and-cloud.md#owner-setup), the v0.1 dataset and the M1 baselines.**
 
-**Last updated 2026-12-27 (Asia/Kolkata), Codex**
+**Last updated 2026-12-31 (Asia/Kolkata), Claude Code**
 
 **Next action — after the owner setup, rebuild and push the training image and run `configs/jobs/curve_smollm3.yaml`.**
 
@@ -13,7 +13,7 @@ This is the working record for this plan. Replace pending fields with observatio
 ## Checkout and input identity
 
 - Branch `main` on top of `39e8cd2`. The implementation is the commit "Add the training math, mixtures and the SFT trainer", the evidence is the one after it. Both are pushed.
-- Handoffs 01, 02 and 03 read. Suite `m1-6da401818bd9` is still provisional. `data/imports-v1` has the recorded manifest digest `9ba839b9…5442b3`. `data/imports-v2` adds xLAM.
+- Handoffs 01, 02 and 03 read. Suite `m1-1d046190b4d4` (since 2026-12-31) is still provisional. `data/imports-v1` has the recorded manifest digest `9ba839b9…5442b3`. `data/imports-v2` adds xLAM.
 - `uv sync --locked`, Python 3.12.16, `uv.lock` SHA-256 `a64bdff46d41452d18d8fe12d8e09a65b9c8b63370383dc7430550e269905de5`. Only workspace metadata changed: `temper-train` now declares `jinja2`, `pyyaml` and `tokenizers`. The package list of the training image is unchanged, but its code is old, so rebuild it.
 - `temper_train`: `scratch/`, `data/` (`families`, `render`, `masking`, `collate`, `mix`, `rows`), `config`, `models`, `sft`, `qualify`. `temper_eval.selection`. `configs/train/`, six jobs. Commands `parity`, `curve`, `mix`, `publish`, `inspect`, `qualify`, `sft` and `temper-eval compare`. Decisions: [0006](../../docs/adr/0006-training-math-and-sft.md).
 
@@ -108,6 +108,7 @@ Append one entry per session. Keep the summary above current and preserve earlie
 
 | Date and owner | Revision | Steps attempted | Outcomes and evidence | Next action |
 | --- | --- | --- | --- | --- |
+| 2026-12-31, Claude Code | On top of `d8accdd`, see `git log` | 04C, 04E review fixes | One bad reply of the Hub no longer ends a paid run (`tests/engine/test_remote.py`, `tests/train/test_checkpoint.py`). Checkpoints need a private repository. A dataset gets its name only when its download is complete. The commands now import Unsloth before transformers, as `tests/gpu_training.py` always did. Before, `temper-train sft`, `dpo` and `grpo` loaded transformers first. A startup error is no longer hidden by an `UnboundLocalError`. CPU suite: 1,657 passed, 17 skipped. Parity environment, `tests/train tests/export`: 645 passed. `ruff check .`, `ruff format --check .`, `uv lock --check`, `temper-cloud reconcile` and `tests/gpu_preferences.py` (`dpo` and `grpo`, in the training image, same losses as recorded) exited 0. No live jobs or spend. | Unchanged. The training image needs the rebuild that was already due |
 | 2026-12-27, Codex | Uncommitted on `ff28891` | 04F review fixes | Trained runs retain the selected adapter chain for the comparison with merged builds. `tests/evalkit/test_stages.py` checks that the SFT parent matches. No actual SFT selection or GPU run occurred because the prerequisites are pending. CPU `uv run --no-sync pytest -n auto` exited 0 (1,580 passed, 14 skipped). `~/.cache/temper/venv-parity/bin/python -m pytest -n 4 tests/train tests/export` exited 0 (632 passed, one PyTorch warning). `uv run --no-sync temper-cloud reconcile` exited 0. No live jobs or spend. | After setup and image qualification, run `configs/jobs/curve_smollm3.yaml`. |
 | 2026-12-27, Cursor | Uncommitted review fixes | None. Review repairs | `load_records` refuses a held-out trajectory. `uv run pytest tests/train/data/test_mix.py`: passed | Unchanged |
 | 2026-12-27, Claude Code | See `git log` | 04A, 04B without curves, tooling of 04C, 04D and 04F, configurations of 04E | 1,113 CPU tests and 226 parity tests pass. Nothing trained, no spend | Owner setup, SmolLM3 curves |

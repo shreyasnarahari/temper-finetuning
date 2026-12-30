@@ -288,3 +288,64 @@ def test_another_reward_does_not_resume(data, parent, tmp_path):
     changed = config(reward={"version": "r2", "format": 0.1})
     with pytest.raises(IncompatibleRunError, match=r"reward\.spec\.format"):
         leg(tmp_path, data, parent, "a2", changed)
+
+
+class StopWhileGenerating:
+    """Asks for a stop during the given generation call, as a signal would."""
+
+    def __init__(self, stop, monkeypatch, at):
+        from trl import GRPOTrainer
+
+        self.calls, original = 0, GRPOTrainer._generate_single_turn
+
+        def counted(trainer, *args, **kwargs):
+            self.calls += 1
+            if self.calls == at:
+                stop.requested = True
+            return original(trainer, *args, **kwargs)
+
+        monkeypatch.setattr(GRPOTrainer, "_generate_single_turn", counted)
+
+
+def generation_calls(root, data, parent, monkeypatch):
+    """How many generation calls each finished update needed, screenings included."""
+    with monkeypatch.context() as patch:
+        counter, after = StopWhileGenerating(StopFlag(), patch, at=None), []
+
+        class Count(transformers.TrainerCallback):
+            def on_step_end(self, args, state, control, **kwargs):
+                after.append(counter.calls)
+
+        leg(root, data, parent, "count", callbacks=[Count()])
+    return after
+
+
+def test_a_stop_during_a_screening_saves_the_last_update(
+    control, data, parent, tmp_path, monkeypatch
+):
+    """A screening outlasts the time that a job gets for its last checkpoint."""
+    after = generation_calls(tmp_path / "count", data, parent, monkeypatch)
+    curriculum = lines(control[0] / "c1" / "curriculum.jsonl")
+    later = next(row["update"] for row in curriculum if "screened" in row and row["update"] > 0)
+    settings = config(save_every=100, milestone_updates=[])
+    code, trace = leg(tmp_path / "whole", data, parent, "w", settings)
+    assert code == DONE
+    for name, update in (("start", 0), ("later", later)):
+        root, stop = tmp_path / name, StopFlag()
+        with monkeypatch.context() as patch:
+            counter = StopWhileGenerating(stop, patch, at=(after[update - 1] if update else 0) + 1)
+            code, first = leg(root, data, parent, "a1", settings, stop=stop)
+        assert (code, len(first)) == (INTERRUPTED, update)
+        assert counter.calls == (after[update - 1] if update else 0) + 1, "no further part is made"
+        assert complete_steps(LocalStore(root / "store", "r")) == [update]
+        code, rest = leg(root, data, parent, "a2", settings)
+        assert code == DONE
+        assert compare(trace, first + rest, first=1, last=6, tolerance=1e-6).passed
+
+    # With a checkpoint of this very update, nothing has to be saved a second time.
+    stop = StopFlag()
+    with monkeypatch.context() as patch:
+        StopWhileGenerating(stop, patch, at=after[later - 1] + 1)
+        code, _ = leg(tmp_path / "saved", data, parent, "a1", stop=stop)
+    assert code == INTERRUPTED
+    assert complete_steps(LocalStore(tmp_path / "saved" / "store", "r"))[-1] == later

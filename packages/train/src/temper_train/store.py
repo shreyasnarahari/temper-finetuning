@@ -1,5 +1,7 @@
 """Checkpoint stores: one branch of the private model repository per run."""
 
+import time
+from collections.abc import Callable
 from typing import Any
 
 from temper_engine import remote
@@ -14,5 +16,11 @@ def branch_name(run_id: str) -> str:
 
 
 class HubStore(remote.HubStore):
-    def __init__(self, repo_id: str, run_id: str, api: Any | None = None) -> None:
-        super().__init__(repo_id, branch_name(run_id), api)
+    def __init__(
+        self,
+        repo_id: str,
+        run_id: str,
+        api: Any | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        super().__init__(repo_id, branch_name(run_id), api, sleep=sleep)

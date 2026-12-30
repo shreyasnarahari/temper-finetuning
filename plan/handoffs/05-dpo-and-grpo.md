@@ -4,7 +4,7 @@
 
 **Status — BLOCKED on inputs. The code and offline proofs of 05A–05E are complete. Nothing was sampled or trained, because no SFT parent, v0.1 dataset or frozen suite exists. 05F has its tools and no outcome.**
 
-**Last updated 2026-12-27 (Asia/Kolkata), Codex**
+**Last updated 2026-12-31 (Asia/Kolkata), Claude Code**
 
 **Next action — none in this plan until M4 has selected both parents. Then pin `parent` and `dataset_sha256` in `configs/train/dpo_ministral3_14b.yaml` and `configs/train/grpo_gemma4_e4b.yaml`, and follow "Restore and verify".**
 
@@ -25,7 +25,7 @@ Check each dependency before using it. Record the revision you actually loaded, 
 | Source | Input to verify | Actual identity and check |
 | --- | --- | --- |
 | [Handoff 01](01-foundation-and-cloud.md) | Image digests, recovery instructions and remaining spend | No registry digests and no provider credentials. $150 cap untouched. Blocks every job |
-| [Handoff 02](02-sandbox-and-evaluation.md) | Frozen scoring protocol, verifier hash and dev selection rules | `m1-6da401818bd9` validates and is still provisional. The builders refuse a provisional suite |
+| [Handoff 02](02-sandbox-and-evaluation.md) | Frozen scoring protocol, verifier hash and dev selection rules | `m1-1d046190b4d4` validates and is still provisional. The builders refuse a provisional suite |
 | [Handoff 03](03-data-engine-and-dataset.md) | Eligible task list, When2Call preference inputs and verified prefixes | 3,000 preferences in `data/imports-v2` read and rendered. No v0.1, so no task list and no prefixes |
 | [Handoff 04](04-training-math-and-sft.md) | Two SFT parent revisions, reference arithmetic checks and tokenizer settings | Scratch math and pinned families used unchanged. **No parent exists.** The three library defaults were checked, see ADR 0007 |
 
@@ -89,7 +89,7 @@ uv run temper-cloud run configs/jobs/grpo_e4b.yaml --provider runpod --stop-afte
 - The first new result will be the histogram of 0 to 4 successes for 100 tasks.
 - `sft` now runs on the shared harness. The check of Plan 04 in the training image was repeated for E4B and gives the same losses as [its record](../../docs/results/m4/toy-training.json).
 - No provider job was created. The local check containers are gone.
-- 0 rented GPU hours, $0. The job files allow $8 for sampling, $6 for DPO, $2 for each qualification and $8 for each GRPO segment, as upper limits. The plan expects 14 to 17 hours.
+- 0 rented GPU hours, $0. The job files allow $8 for sampling, $6 for DPO, $2 for each qualification and $20 for the whole GRPO run, as upper limits. The plan expects 14 to 17 hours.
 
 ## Decision for the next session
 
@@ -112,6 +112,7 @@ Append one entry per session. Keep the summary above current and preserve earlie
 
 | Date and owner | Revision | Steps attempted | Outcomes and evidence | Next action |
 | --- | --- | --- | --- | --- |
+| 2026-12-31, Claude Code | On top of `d8accdd`, see `git log` | 05A, 05C, 05E review fixes | **GRPO budget:** `max_cost_usd` covers the whole run, not a segment. `grpo_e4b.yaml` now allows $20 for three launches of 6 hours at $1.09. With $8 the second launch got 1.34 hours and the third was refused. A stop during a screening ends after the current generation batch and saves the last finished update, also before the first one. The DPO panel takes different pairs only, so the qualification scores all 32 instead of about 4. A resume no longer repeats a panel score, which hid the third decline in a row. A branch still does, because it starts a new series. `sample` knows the context length. CPU suite: 1,657 passed, 17 skipped. Parity environment, `tests/train tests/export`: 645 passed. `ruff check .`, `ruff format --check .`, `uv lock --check`, `temper-cloud reconcile` and `tests/gpu_preferences.py` (`dpo` and `grpo`, in the training image, same losses as recorded) exited 0. No live jobs or spend. | Unchanged |
 | 2026-12-27, Codex | Uncommitted on `ff28891` | 05A, 05B, 05D, 05F review fixes | Sampling hashes the namespace once per client. Rates count only newly completed work. Pair builds and previews verify the current schedule, including adapter and dataset digests. Use a new store for the expanded schedule. Prompt rows keep their source. Decisions check the dev suite, selected checkpoint and scored identity. See `tests/train/test_policy_samples.py`, `tests/train/test_rl_cli.py` and `tests/evalkit/test_decision.py`. Real sampling skipped pending M4. CPU `uv run --no-sync pytest -n auto` exited 0 (1,580 passed, 14 skipped). `~/.cache/temper/venv-parity/bin/python -m pytest -n 4 tests/train tests/export` exited 0 (632 passed, one PyTorch warning). `uv run --no-sync temper-cloud reconcile` exited 0. No live jobs or spend. | Pin M4 parents and v0.1 in both training configs before sampling. For decisions use `--matrix configs/eval/exports.yaml --parent-matrix configs/eval/trained.yaml`. |
 | 2026-12-27, Cursor | Uncommitted review fixes | None. Review repairs | Truncated GRPO turns score 0. GRPO refuses adapter dropout. Imported DPO pairs drop a prohibited generator. The DPO panel allows small reference drift. Parity `pytest tests/train tests/export`: 622 passed | Unchanged |
 | 2026-12-27, Claude Code | Uncommitted, on `ff28891` | 05A to 05E without a model, tools of 05F | 1,290 CPU and 419 parity tests pass, two checks in the training image and one in the serving image. Nothing sampled or trained, no spend | M4 selection |

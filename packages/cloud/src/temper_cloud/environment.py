@@ -71,24 +71,3 @@ def container_environment(plan: SubmissionPlan) -> dict[str, str]:
     if job.stop_after_checkpoint is not None:
         values["TEMPER_STOP_AFTER_CHECKPOINT"] = str(job.stop_after_checkpoint)
     return dict(sorted(values.items()))
-
-
-def served_model(command: list[str]) -> str:
-    """The model ID an OpenAI-compatible server will list for this command."""
-
-    def option(name: str) -> str | None:
-        for index, argument in enumerate(command):
-            if argument == name and index + 1 < len(command):
-                return command[index + 1]
-            if argument.startswith(f"{name}="):
-                return argument.split("=", 1)[1]
-        return None
-
-    named = option("--served-model-name") or option("--model")
-    if named:
-        return named
-    if "serve" in command and command.index("serve") + 1 < len(command):
-        positional = command[command.index("serve") + 1]
-        if not positional.startswith("-"):
-            return positional
-    raise ValueError("the serve command names no model; add --served-model-name")

@@ -14,16 +14,17 @@ import torch
 from .checkpoint import CheckpointWriter, Restored, restore_latest
 from .config import ConfigError, RunConfig, resolved
 from .exits import DONE, INTERRUPTED, PLANNED_STOP
+from .halting import StopFlag, TrainingHaltedError
 from .hub_ckpt import HubCheckpointCallback, TrainerCallback
 from .identity import digest
-from .smoke import StopFlag
 from .store import CheckpointStore
 
 LOSS_LIMIT = 100.0  # the source plan's sign of broken accumulation or masking
 
 
-class TrainingHaltedError(RuntimeError):
-    """The run must not go on. The last checkpoint is still good."""
+class StoppedInsideUpdateError(RuntimeError):
+    """A stop was requested before the next update had changed anything. The weights are still those
+    of the last finished one."""
 
 
 def peak_memory() -> dict[str, int]:
@@ -49,6 +50,7 @@ class Run:
     stop: StopFlag
     stop_after: int | None = None
     restored: Restored | None = None
+    branched: bool = False  # `restored` belongs to another run
     identity_sha256: str = ""
     # Filled by the trainer during one update and written with its trace row.
     window: list[Any] = field(default_factory=list)
@@ -202,7 +204,9 @@ def execute(
         milestones=frozenset(config.milestones),
         pins=config.milestones,
     )
-    if restored is None and branch is not None:
+    branched = restored is None and branch is not None
+    if branched:
+        assert branch is not None
         restored = branch()  # the writer keeps building on this run's own, still empty, branch
     run = Run(
         config=config,
@@ -212,6 +216,7 @@ def execute(
         stop=stop or StopFlag(),
         stop_after=stop_after,
         restored=restored,
+        branched=branched,
         identity_sha256=digest(identity),
     )
     done = restored.step if restored else 0
@@ -228,9 +233,23 @@ def execute(
     trainer = build(run)
     for callback in callbacks:
         trainer.add_callback(callback)
-    trainer.train(resume_from_checkpoint=str(restored.directory) if restored else None)
+    try:
+        trainer.train(resume_from_checkpoint=str(restored.directory) if restored else None)
+    except StoppedInsideUpdateError:
+        run.interrupted = True
+        _save_last_update(trainer, run)
     step = trainer.state.global_step
     run.progress(step)
     if step >= config.updates:
         return DONE
     return INTERRUPTED if run.interrupted else PLANNED_STOP
+
+
+def _save_last_update(trainer: Any, run: Run) -> None:
+    """Save the state after the last finished update, unless its checkpoint already exists."""
+    step = trainer.state.global_step
+    restored = run.restored.step if run.restored else None
+    if step in (run.saver.last_step, restored):
+        return
+    trainer._save_checkpoint(trainer.model, trial=None)
+    run.saver.on_save(trainer.args, trainer.state, trainer.control)

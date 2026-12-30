@@ -227,3 +227,31 @@ def test_a_result_written_by_the_model_is_not_evidence():
 def test_families_do_not_read_each_others_format():
     assert parse_reply("ministral3", "<|tool_call>call:a{}<tool_call|>").tool_calls == []
     assert parse_reply("gemma4", "[TOOL_CALLS]a[ARGS]{}").tool_calls == []
+
+
+@pytest.mark.parametrize("number", ["1e999", "-1e999", "[1, 2e400]", "9" * 5000])
+def test_numbers_that_json_cannot_hold_are_malformed(number):
+    """They used to pass, and then the next request could not be written."""
+    for family, text in {
+        "gemma4": f"<|tool_call>call:ops__get_flag{{key:{number}}}<tool_call|>",
+        "ministral3": f'[TOOL_CALLS]ops__get_flag[ARGS]{{"key": {number}}}',
+    }.items():
+        with pytest.raises(MalformedReplyError):
+            parse_reply(family, text)
+
+
+@pytest.mark.parametrize(
+    "place", ['{"key": "\\ud83d"}', '{"\\ud83d": 1}', '{"k": [{"a": "\\udc00"}]}']
+)
+def test_half_a_surrogate_pair_is_malformed(place):
+    with pytest.raises(MalformedReplyError, match="JSON cannot hold"):
+        parse_reply("ministral3", f"[TOOL_CALLS]ops__get_flag[ARGS]{place}")
+    whole = parse_reply("ministral3", '[TOOL_CALLS]ops__get_flag[ARGS]{"key": "\\ud83d\\ude00"}')
+    assert whole.tool_calls[0].arguments == {"key": "\U0001f600"}
+
+
+@pytest.mark.parametrize("family", ["gemma4", "ministral3"])
+def test_a_reply_that_is_not_unicode_can_still_be_stored(family):
+    with pytest.raises(MalformedReplyError, match="not valid Unicode") as caught:
+        parse_reply(family, "half \ud83d")
+    assert caught.value.raw == "half ?"

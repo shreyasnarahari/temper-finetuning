@@ -35,6 +35,10 @@ class InternalToolError(RuntimeError):
     """A bug in a tool or fixture. Stops the episode and is never scored."""
 
 
+class UnusableSeedError(InternalToolError):
+    """The values drawn for this seed make no fair task. Whoever chooses seeds takes another."""
+
+
 class PolicyTransportError(RuntimeError):
     """The model endpoint failed. The attempt is incomplete and should be retried."""
 

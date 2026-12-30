@@ -43,6 +43,7 @@ def test_dpo_is_checked_against_plain_logits_and_must_learn(tmp_path):
     assert checks["first_pairs"]["largest_relative_error"] < 1e-4
     assert checks["longest_pairs"]["longest_tokens"] == max(e.longest for e in data.examples)
     assert checks["learns_a_few"]["accuracy"][1] >= 0.95
+    assert checks["learns_a_few"]["pairs"] == 4, "every clean pair is scored, not copies of one"
     assert checks["pilot"]["projected_hours"] >= 0
     assert json.loads((tmp_path / "q" / "qualify.json").read_text("utf-8")) == found
 

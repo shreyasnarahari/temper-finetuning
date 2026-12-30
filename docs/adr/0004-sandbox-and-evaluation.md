@@ -51,6 +51,12 @@ change gives a new ID, and `validate-suites` fails until every model is scored a
 The suite is **provisional**. The plan requires a difficulty probe with the three base models on pilot
 seeds before the lists are frozen.
 
+## Failures that count
+
+A conversation that no longer fits the served context is scored as `malformed_reply`. A retry would end
+the same way, and one missing attempt blocks the scorecard. While generating training data it is set
+aside instead, because it says nothing about the task.
+
 ## Changes to the plan
 
 - Coding tests are predicates over the syntax tree. Equivalent fixes pass and nothing is executed.

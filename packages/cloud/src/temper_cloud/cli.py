@@ -4,7 +4,7 @@ import csv
 import json
 import os
 import secrets as randomness
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -66,9 +66,12 @@ EXPECTED = (
 )
 
 
+def _redacted(error: Exception) -> str:
+    return Redactor.from_environment(os.environ, CREDENTIALS).text(str(error))
+
+
 def _fail(error: Exception) -> typer.Exit:
-    redactor = Redactor.from_environment(os.environ, CREDENTIALS)
-    typer.echo(f"error: {redactor.text(str(error))}", err=True)
+    typer.echo(f"error: {_redacted(error)}", err=True)
     return typer.Exit(2)
 
 
@@ -157,6 +160,17 @@ def _describe(plan: SubmissionPlan, payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _warn_if_cut_short(plan: SubmissionPlan) -> None:
+    """The limits in the job files are written for RunPod. Modal costs about twice as much."""
+    wanted, granted = plan.job.max_hours, plan.limit_seconds / 3600
+    if plan.limited_by != "max_hours":
+        typer.echo(
+            f"note: {plan.limited_by} ends this job after {granted:.2f} hours, "
+            f"the job file asks for {wanted:g}",
+            err=True,
+        )
+
+
 JobFile = typer.Argument(..., help="Job file, for example configs/jobs/smoke.yaml.")
 ProviderFlag = typer.Option(None, "--provider", help="Overrides default_provider.")
 RunId = typer.Option(None, "--run-id", help="Reuse a run ID to resume it.")
@@ -169,6 +183,7 @@ def _dry_run(
 ) -> None:
     plan, config = _plan(job, provider, run_id, stop_after, None)
     payload = _provider(plan.job.provider, config).render(plan)
+    _warn_if_cut_short(plan)
     typer.echo(json.dumps(_describe(plan, Redactor().data(payload)), indent=2, sort_keys=True))
 
 
@@ -193,6 +208,7 @@ def run(
         plan, config = _plan(job, provider, run_id, stop_after_checkpoint, ledger)
         if plan.job.kind != "batch":
             raise LaunchRefusedError("this is a serve job; use temper-cloud serve")
+        _warn_if_cut_short(plan)
         adapter = _provider(plan.job.provider, config)
         handle = launch(adapter, plan, ledger, monthly_cap(config))
         attempt = plan.job.attempt_id
@@ -200,8 +216,9 @@ def run(
         if detach:
             return
         redactor = Redactor.from_environment(os.environ, CREDENTIALS)
+        clean = redactor.lines()
         try:
-            adapter.watch(handle, lambda line: typer.echo(redactor.text(line)))
+            adapter.watch(handle, lambda line: typer.echo(clean(line)))
         except KeyboardInterrupt:
             typer.echo(f"the job is still running; end it with: temper-cloud stop {attempt}")
             raise typer.Exit(130) from None
@@ -231,6 +248,7 @@ def serve(
         plan, config = _plan(job, provider, run_id, None, ledger)
         if plan.job.kind != "serve":
             raise LaunchRefusedError("this is a batch job; use temper-cloud run")
+        _warn_if_cut_short(plan)
         key = os.environ.get(SERVE_API_KEY)
         if not key and plan.job.provider != "local":
             raise LaunchRefusedError(f"{SERVE_API_KEY} is not set; endpoints must be authenticated")
@@ -258,11 +276,11 @@ def logs(
     follow: bool = typer.Option(False, "--follow", "-f", help="Keep streaming new lines."),
 ) -> None:
     """Print a job's output."""
-    redactor = Redactor.from_environment(os.environ, CREDENTIALS)
+    clean = Redactor.from_environment(os.environ, CREDENTIALS).lines()
     try:
         row = _lookup(_ledger(), reference)
         for line in _provider(row["provider"], _load()[1]).logs(row["handle"], follow):
-            typer.echo(redactor.text(line))
+            typer.echo(clean(line))
     except EXPECTED as error:
         raise _fail(error) from None
 
@@ -292,14 +310,21 @@ def cost(
     """Show reserved and settled cost per attempt."""
     from .launch import refresh
 
+    failures = 0
     try:
         _, config, _ = _load()
         ledger = _ledger()
         rows = ledger.attempts(since)
-        if update:
-            rows = [refresh(_provider(r["provider"], config), ledger, r) for r in rows]
     except EXPECTED as error:
         raise _fail(error) from None
+    if update:
+        for index, row in enumerate(rows):
+            try:
+                rows[index] = refresh(_provider(row["provider"], config), ledger, row)
+            except EXPECTED as error:
+                failures += 1
+                message = f"{row['attempt_id']}: could not be updated: {_redacted(error)}"
+                typer.echo(message, err=True)
     if csv_path:
         columns = [
             key for key in (rows[0] if rows else {}) if key not in ("training_fields", "detail")
@@ -322,6 +347,53 @@ def cost(
     Console().print(table)
     total = sum(r["reserved"] if r["settled"] is None else r["settled"] for r in rows)
     typer.echo(f"committed: {format_usd(total)}")
+    if failures:
+        raise typer.Exit(1)
+
+
+def _reconcile_row(
+    adapter: BaseProvider, ledger: Ledger, row: dict[str, Any], now: datetime, stop_stale: bool
+) -> bool:
+    """Bring one open attempt up to date. True when it needs attention."""
+    from .launch import refresh
+    from .providers.modal import ModalProvider
+
+    attempt = row["attempt_id"]
+    if row["handle"]:
+        row = refresh(adapter, ledger, row)
+        overdue = now > datetime.fromisoformat(row["stop_at"])
+        late = row["state"] not in TERMINAL and overdue
+        if late and stop_stale:
+            adapter.stop(row["handle"])
+            row = refresh(adapter, ledger, row)
+        typer.echo(f"{attempt}: {row['state']}{' (overdue)' if overdue else ''}")
+        return late
+
+    # A launch in another terminal has no handle until the provider answers. Looking for its job
+    # now would stop a Modal deployment half way, or call a RunPod pod free that is being placed.
+    settled_by = datetime.fromisoformat(row["created_at"]) + timedelta(
+        seconds=adapter.submit_seconds
+    )
+    if now < settled_by and row["state"] == "submitting":
+        typer.echo(f"{attempt}: still being submitted; left alone until {settled_by:%H:%M} UTC")
+        return True
+    found = adapter.find(attempt)
+    if found:
+        ledger.update(attempt, handle=found, state="unknown")
+    elif isinstance(adapter, ModalProvider):
+        if adapter.confirmed_stopped(attempt):
+            detail = {"reason": "lost handle, confirmed stopped, charged reservation"}
+            ledger.update(attempt, state="stopped", settled=row["reserved"], detail=detail)
+            typer.echo(f"{attempt}: stopped, charged full reservation")
+            return False
+        ledger.update(attempt, state="unknown")
+    elif now < settled_by:
+        typer.echo(f"{attempt}: not listed yet; checked again after {settled_by:%H:%M} UTC")
+        return True
+    else:
+        ledger.update(attempt, state="failed", settled=0)
+    typer.echo(f"{attempt}: no handle recorded; provider has {found}")
+    return True
 
 
 @app.command()
@@ -336,60 +408,38 @@ def reconcile(
     """Compare the ledger with each provider. Run it daily while jobs are active.
 
     Exits with 1 when something needs attention. A job missing from the ledger is reported and never
-    stopped, because another machine may have started it.
+    stopped, because another machine may have started it. An attempt that cannot be checked is
+    reported too, and the others are still looked at.
     """
-    from .launch import refresh
-    from .providers.modal import ModalProvider
-
-    problems = 0
     try:
         _, config, _ = _load()
         ledger = _ledger()
-        now = datetime.now(UTC)
         rows = ledger.attempts()
-        known = {row["attempt_id"] for row in rows if row["state"] not in TERMINAL}
-        names = {row["provider"] for row in rows} | ({provider} if provider else set())
-        for name in sorted(names):
-            for attempt, handle in _provider(name, config).live_attempts().items():
-                if attempt not in known:
-                    typer.echo(f"{attempt}: live on {name} as {handle}, but not in the ledger")
-                    problems += 1
-        for row in rows:
-            if row["state"] in TERMINAL:
-                continue
-            adapter = _provider(row["provider"], config)
-            if not row["handle"]:
-                found = adapter.find(row["attempt_id"])
-                if found:
-                    ledger.update(row["attempt_id"], handle=found, state="unknown")
-                elif isinstance(adapter, ModalProvider):
-                    if adapter.confirmed_stopped(row["attempt_id"]):
-                        ledger.update(
-                            row["attempt_id"],
-                            state="stopped",
-                            settled=row["reserved"],
-                            detail={
-                                "reason": "lost handle, confirmed stopped, charged reservation"
-                            },
-                        )
-                        typer.echo(f"{row['attempt_id']}: stopped, charged full reservation")
-                        continue
-                    ledger.update(row["attempt_id"], state="unknown")
-                else:
-                    ledger.update(row["attempt_id"], state="failed", settled=0)
-                typer.echo(f"{row['attempt_id']}: no handle recorded; provider has {found}")
-                problems += 1
-                continue
-            row = refresh(adapter, ledger, row)
-            overdue = now > datetime.fromisoformat(row["stop_at"])
-            if row["state"] not in TERMINAL and overdue:
-                problems += 1
-                if stop_stale:
-                    adapter.stop(row["handle"])
-                    row = refresh(adapter, ledger, row)
-            typer.echo(f"{row['attempt_id']}: {row['state']}{' (overdue)' if overdue else ''}")
     except EXPECTED as error:
         raise _fail(error) from None
+    problems, now = 0, datetime.now(UTC)
+    known = {row["attempt_id"] for row in rows if row["state"] not in TERMINAL}
+    names = {row["provider"] for row in rows} | ({provider} if provider else set())
+    for name in sorted(names):
+        try:
+            live = _provider(name, config).live_attempts()
+        except EXPECTED as error:
+            typer.echo(f"{name}: its jobs could not be listed: {_redacted(error)}")
+            problems += 1
+            continue
+        for attempt, handle in live.items():
+            if attempt not in known:
+                typer.echo(f"{attempt}: live on {name} as {handle}, but not in the ledger")
+                problems += 1
+    for row in rows:
+        if row["state"] in TERMINAL:
+            continue
+        try:
+            adapter = _provider(row["provider"], config)
+            problems += _reconcile_row(adapter, ledger, row, now, stop_stale)
+        except EXPECTED as error:
+            typer.echo(f"{row['attempt_id']}: could not be checked: {_redacted(error)}")
+            problems += 1
     raise typer.Exit(1 if problems else 0)
 
 

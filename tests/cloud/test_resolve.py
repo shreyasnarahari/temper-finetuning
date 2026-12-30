@@ -7,7 +7,7 @@ from datetime import timedelta
 import pytest
 from pydantic import ValidationError
 from support import BATCH, DOLLAR, IMAGES, NOW, SERVE, config, make_plan, resolve
-from temper_cloud.environment import container_environment, job_document, served_model
+from temper_cloud.environment import container_environment, job_document
 from temper_cloud.prices import Rate
 from temper_cloud.resolve import (
     BudgetView,
@@ -17,6 +17,7 @@ from temper_cloud.resolve import (
     plan_submission,
     require_same_training,
 )
+from temper_cloud.spec import served_model
 
 TWO_DOLLARS = Rate("runpod", "fixture", gpu=2 * DOLLAR)
 TRAIN_YAML = "lr: 0.0001\ntokenizer: tok@1\ndata:\n  ids_sha256: aa\nbatch:\n  effective: 16\n"

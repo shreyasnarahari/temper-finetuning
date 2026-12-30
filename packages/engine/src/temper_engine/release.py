@@ -5,6 +5,7 @@ sample of the final population and enough rows were correct. Sealed files never 
 a new version.
 """
 
+import shutil
 import tempfile
 from collections import Counter
 from collections.abc import Sequence
@@ -23,6 +24,7 @@ from temper_sandbox.domains import load_domain
 
 from .config import Quotas
 from .dataset import (
+    MANIFEST,
     FileEntry,
     file_problems,
     file_sha256,
@@ -105,10 +107,51 @@ def _coverage(rows: Sequence[AttemptEnvelope], behaviors: Counter[str]) -> dict[
 def build_release(
     engine: Engine, target: Path, *, commit: str, imports: Path | None = None
 ) -> dict[str, Any]:
-    """Write every shard and the manifest into an empty directory."""
+    """Write every shard and the manifest. The directory appears only when it is complete.
+
+    A candidate is written again, because rows and reviews may have been added. Anything else that
+    is already there stays: a sealed version, another version, or files that no build wrote.
+    """
+    existing = target.exists() and any(target.iterdir())
+    if existing and (problem := _keep_reason(target, engine.config.version)):
+        raise ReleaseError(f"{target} is not empty and {problem}; it is not replaced")
+    building = target.with_name(f".{target.name}.building")
+    shutil.rmtree(building, ignore_errors=True)  # what a failed build left
+    manifest = _write_release(engine, building, commit, imports)
+    if existing:
+        shutil.rmtree(target)
+    elif target.exists():
+        target.rmdir()
+    building.rename(target)
+    return manifest
+
+
+def _status(target: Path) -> str | None:
+    """The status of a version, or None for a directory without a manifest of ours."""
+    return read_manifest(target).get("status") if (target / MANIFEST).exists() else None
+
+
+def _keep_reason(target: Path, version: str) -> str | None:
+    if _status(target) != "candidate":
+        return "holds no candidate"
+    manifest = read_manifest(target)
+    if manifest["version"] != version:
+        return f"holds a candidate of {manifest['version']}"
+    written = {entry["path"] for entry in manifest["files"]} | {TASKS, MANIFEST}
+    present = {p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file()}
+    if foreign := sorted(present - written):
+        return f"holds {foreign[0]}, which no build wrote"
+    return None
+
+
+def is_sealed(target: Path) -> bool:
+    return _status(target) == "sealed"
+
+
+def _write_release(
+    engine: Engine, target: Path, commit: str, imports: Path | None
+) -> dict[str, Any]:
     ledger, config = engine.ledger, engine.config
-    if target.exists() and any(target.iterdir()):
-        raise ReleaseError(f"{target} is not empty; a version is written once")
     ledger.check()
     accepted = [ledger.envelope(row.traj_id) for _, row in ledger.accepted()]
     if not accepted:

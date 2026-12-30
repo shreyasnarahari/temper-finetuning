@@ -22,6 +22,7 @@ from temper_engine.release import (
     build_release,
     eligibility,
     enough_correct,
+    is_sealed,
     publication_audit,
     seal,
     stage,
@@ -205,6 +206,13 @@ def test_rejected_rows_are_replaced_and_the_first_result_is_kept(tmp_path):
         assert [r["correct"] for r in final["audits"]["publication"]["rounds"]] == [17, 20]
         with pytest.raises(ReleaseError, match="is not empty"):
             build_release(engine, tmp_path / "b", commit="c")
+        (tmp_path / "a" / "notes.md").write_text("mine")
+        with pytest.raises(ReleaseError, match=r"holds notes\.md, which no build wrote"):
+            build_release(engine, tmp_path / "a", commit="c")
+        (tmp_path / "a" / "notes.md").unlink()
+        again = build_release(engine, tmp_path / "a", commit="c")
+        assert again["status"] == "sealed", "a candidate is written again after the audit"
+        assert problems(tmp_path / "a") == []
 
     run_campaign(tmp_path / "store", after)
 
@@ -470,3 +478,31 @@ def test_validate_reads_a_version_from_its_files(sealed, tmp_path, monkeypatch):
 
 def test_sandbox_identity_is_part_of_every_version(sealed):
     assert read_manifest(sealed)["sandbox_hash"] == sandbox_hash()
+
+
+def test_a_build_that_fails_leaves_no_version_behind(imports, tmp_path):
+    """The command took any directory for a finished version, so the second run did nothing."""
+    target = tmp_path / "v"
+
+    def work(engine):
+        with pytest.raises(FileNotFoundError):
+            build_release(engine, target, commit="c", imports=tmp_path / "absent")
+        assert not target.exists() and not is_sealed(target)
+        build_release(engine, target, commit="c", imports=imports / "out")
+
+    run_campaign(tmp_path / "store", work)
+    assert problems(target) == []
+    assert [path.name for path in tmp_path.iterdir() if path.name.startswith(".")] == []
+
+
+def test_a_directory_that_is_not_ours_is_never_replaced(tmp_path):
+    target = tmp_path / "notes"
+    target.mkdir()
+    (target / "thesis.txt").write_text("keep me")
+
+    def work(engine):
+        with pytest.raises(ReleaseError, match="holds no candidate"):
+            build_release(engine, target, commit="c")
+
+    run_campaign(tmp_path / "store", work)
+    assert (target / "thesis.txt").read_text() == "keep me"

@@ -1,6 +1,7 @@
 """Ministral 3: [TOOL_CALLS]name[ARGS]{json}, repeated for parallel calls."""
 
 import json
+import math
 import re
 from typing import Any
 
@@ -26,7 +27,12 @@ def _refuse(value: str) -> Any:
     raise ValueError(f"{value} is not JSON")
 
 
-_DECODER = json.JSONDecoder(object_pairs_hook=_unique, parse_constant=_refuse)
+def _finite(value: str) -> float:
+    number = float(value)
+    return number if math.isfinite(number) else _refuse(value)
+
+
+_DECODER = json.JSONDecoder(object_pairs_hook=_unique, parse_constant=_refuse, parse_float=_finite)
 
 
 def parse(raw: str) -> Message:

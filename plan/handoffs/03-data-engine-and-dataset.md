@@ -4,7 +4,7 @@
 
 **Status — 03A–03D COMPLETE. 03E BLOCKED on the owner setup in [Handoff 01](01-foundation-and-cloud.md#owner-setup). 03F complete except for the real dataset.**
 
-**Last updated 2026-12-27 (Asia/Kolkata), Codex**
+**Last updated 2026-12-31 (Asia/Kolkata), Claude Code**
 
 **Next action — after the owner setup, serve `configs/jobs/teacher.yaml` and run the 45-attempt pilot (commands below). Read its raw replies before anything else. The real campaign also needs the frozen M1 suite and refuses to start without it.**
 
@@ -13,7 +13,7 @@ This is the working record for this plan. Replace pending fields with observatio
 ## Checkout and input identity
 
 - Branch `main`. The implementation is the commit "Add the data engine, importers and release tooling", the evidence is the one after it. The remote is the public repository [shreyasnarahari/temper-finetuning](https://github.com/shreyasnarahari/temper-finetuning).
-- Handoffs 01 and 02 read. The sandbox is untouched, so suite `m1-6da401818bd9` and its hashes are still valid.
+- Handoffs 01 and 02 read. The sandbox was untouched. Since 2026-12-31 the suite is `m1-1d046190b4d4`, see Handoff 02.
 - `uv sync --locked`, Python 3.12.16, `uv.lock` SHA-256 `00bb3c1c27d2e7d7857df4f83a8d1ecb53921bc5bfbe252f9c2e7ba9391750eb`. Only workspace metadata changed: `temper-engine` now declares `huggingface-hub` and `pyyaml`, `temper-train` declares `temper-engine`. No package version moved. The `8a17a50` serving image can still serve the teacher. Rebuild the training image before M4.
 - `temper_engine` (`campaign`, `graph`, `nodes/`, `store`, `quotas`, `similarity`, `overlap`, `snapshots`, `release`, `importers/`), `configs/engine/`, `configs/data/imports.yaml`, two teacher jobs. The branch store moved from `temper_train.store` to `temper_engine.remote`. Decisions: [0005](../../docs/adr/0005-data-engine.md).
 
@@ -100,6 +100,7 @@ Append one entry per session. Keep the summary above current and preserve earlie
 
 | Date and owner | Revision | Steps attempted | Outcomes and evidence | Next action |
 | --- | --- | --- | --- | --- |
+| 2026-12-31, Claude Code | On top of `d8accdd`, see `git log` | 03B, 03F review fixes | A seed without a fair task no longer ends a campaign, and with it every resume. `HubStore` repeats requests after a transient error and recognises its own commit when only the reply was lost. Local revisions derive from content. `release` builds beside the target and renames, writes a candidate again, and never replaces a sealed version, another version or files that no build wrote. `data/imports-v2` was screened against `m1-6da401818bd9`. All 15,000 rows also pass against `m1-1d046190b4d4` (`uv run temper-engine validate --version imports-v2`, exit 0), so it stays. CPU suite: 1,657 passed, 17 skipped. Parity environment, `tests/train tests/export`: 645 passed. `ruff check .`, `ruff format --check .`, `uv lock --check`, `temper-cloud reconcile` and `tests/gpu_preferences.py` (`dpo` and `grpo`, in the training image, same losses as recorded) exited 0. No live jobs or spend. | Unchanged |
 | 2026-12-27, Codex | Uncommitted on `ff28891` | 03F, 05D review fixes | Added required trajectory source to `packages/engine/src/temper_engine/derived.py` and propagated it through `temper_train/data/prompts.py`. Verified source and license in `tests/train/data/test_prompts.py`. Regenerate any earlier prompt shards. Live pilot skipped pending endpoint setup. CPU `uv run --no-sync pytest -n auto` exited 0 (1,580 passed, 14 skipped). `uv run --no-sync temper-cloud reconcile` exited 0. No live jobs or spend. | After setup, serve `configs/jobs/teacher.yaml` and run the 45-attempt pilot. |
 | 2026-12-27, Cursor | Uncommitted review fixes | None. Review repairs | `judge()` now refuses bad provenance, a prohibited generator, a mismatched `traj_id`, and envelope identity drift. Listed campaign tasks must use train seeds. `restore` takes the writer lock. An excluded SFT pool fails with a clear error. `uv run pytest tests/engine tests/importers`: passed as part of 1556 CPU tests | Unchanged |
 | 2026-12-27, Claude Code | During Plan 06 | None. Note only | vLLM turns text messages into lists for Gemma, and its template then adds a space after the system prompt that training never had. Both teacher jobs now pass `--chat-template-content-format string`. The owner chose MIT for the generated rows. No teacher has run | Unchanged |

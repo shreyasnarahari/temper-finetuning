@@ -7,7 +7,6 @@ generator, the sampler offset, the optimizer or the scheduler therefore changes 
 
 import json
 import random
-import signal
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -20,6 +19,7 @@ from torch import nn
 
 from .checkpoint import CheckpointWriter, Position, Restored, restore_latest
 from .exits import DONE, INTERRUPTED, PLANNED_STOP
+from .halting import StopFlag
 from .hub_ckpt import should_save
 from .identity import digest
 from .store import CheckpointStore
@@ -246,19 +246,6 @@ class SmokeTrainer:
 
 def _write_json(path: Path, value: Any) -> None:
     path.write_text(json.dumps(value, sort_keys=True, allow_nan=False), "utf-8")
-
-
-class StopFlag:
-    """Turns a termination signal into a request that the loop honours at the next boundary."""
-
-    def __init__(self) -> None:
-        self.requested = False
-
-    def install(self) -> None:
-        signal.signal(signal.SIGTERM, self._handle)
-
-    def _handle(self, signum: int, frame: object) -> None:
-        self.requested = True
 
 
 def run_smoke(

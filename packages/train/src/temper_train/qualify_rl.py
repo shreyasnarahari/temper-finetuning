@@ -163,6 +163,7 @@ def qualify_dpo(
     _, panel = _trial(dpo.run_dpo, settings, _pairs(data, few * repeats), same)
     checks["learns_a_few"] = {
         "passed": panel[-1]["accuracy"] >= 0.95 and panel[-1]["margin"] > panel[0]["margin"],
+        "pairs": panel[-1]["pairs"],
         "accuracy": [panel[0]["accuracy"], panel[-1]["accuracy"]],
         "margin": [panel[0]["margin"], panel[-1]["margin"]],
     }

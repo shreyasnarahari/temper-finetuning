@@ -268,3 +268,49 @@ def test_the_shared_limit_bounds_requests_in_flight():
 
     asyncio.run(run())
     assert peak == 3
+
+
+VLLM = "This model's maximum context length is 16384 tokens. However, your request has 15900 input"
+LLAMA = {"code": 400, "type": "exceed_context_size_error", "message": "the request exceeds"}
+
+
+@pytest.mark.parametrize(
+    "refusal",
+    [{"error": {"message": VLLM, "code": 400}}, {"error": LLAMA}],
+    ids=["vllm", "llama-server"],
+)
+def test_a_server_that_runs_out_of_context_does_not_end_the_run(refusal):
+    call, _ = flag_turns("gemma4")
+    server = Server(body(call), httpx.Response(400, json=refusal))
+    _, envelope, waits = attempt(server)
+    assert envelope.status == "incomplete"
+    assert envelope.failure.startswith("ContextOverflowError")
+    assert waits == [], "the same prompt will not fit the next time either"
+
+
+def test_an_overflow_can_count_as_a_failed_attempt():
+    call, _ = flag_turns("gemma4")
+    server = Server(body(call), httpx.Response(400, json={"error": LLAMA}))
+    ops = load_domain("ops")
+
+    async def run():
+        async with endpoint(server) as found:
+            policy = ChatPolicy(found, "gemma4", GREEDY, overflow_is_a_reply=True)
+            return await run_attempt(ops.task("flag_value", 101, "train"), ops, policy)
+
+    envelope = asyncio.run(run())
+    assert (envelope.status, envelope.termination) == ("scored", "malformed_reply")
+    assert not envelope.trajectory.verdict.success
+    assert envelope.parse_errors[0].startswith("no room for a reply")
+
+
+def test_the_servers_limit_is_used_when_none_was_given():
+    async def limit(row, **options):
+        listing = httpx.Response(200, json={"data": [{"id": "m", **row}]})
+        async with endpoint(Server(listing), **options) as found:
+            await found.verify("m")
+            return found.context
+
+    assert asyncio.run(limit({"max_model_len": 16384})) == 16384
+    assert asyncio.run(limit({"max_model_len": 16384}, context=8192)) == 8192
+    assert asyncio.run(limit({})) is None

@@ -6,8 +6,7 @@ import json
 import httpx
 import pytest
 from support import ROOT
-from temper_cloud.environment import served_model
-from temper_cloud.spec import JobSpec
+from temper_cloud.spec import JobSpec, served_model
 from temper_engine.llm import GREEDY, ChatEndpoint
 from temper_eval import cli
 from temper_eval.metrics import IncompleteResultsError
@@ -325,3 +324,21 @@ def test_scoring_checks_the_loaded_revision_even_on_resume(invoke, monkeypatch, 
     )
     accepted = invoke(*args, "--resume")
     assert accepted.exit_code == 1 and '"completed": 1' in accepted.output
+
+
+def test_a_conversation_that_outgrows_the_context_is_a_wrong_answer(tmp_path):
+    """Every retry would end the same way, and one missing attempt blocks the whole scorecard."""
+    results = store(tmp_path)
+    refusal = {"error": {"message": "This model's maximum context length is 16384 tokens."}}
+
+    async def run():
+        transport = httpx.MockTransport(lambda request: httpx.Response(400, json=refusal))
+        async with ChatEndpoint("http://host/v1", RUN.run_id, transport=transport) as endpoint:
+            policies = endpoint_policies(endpoint, RUN.family)
+            return await score(RUN, SUITE, ROOT, results, policies, limit=5)
+
+    progress = asyncio.run(run())
+    assert progress.completed == 5
+    assert {(row.success, row.termination) for row in results.rows()} == {
+        (False, "malformed_reply")
+    }

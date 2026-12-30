@@ -86,6 +86,21 @@ class HubRecords:
         self._branch = f"run/{run_id}"
         self._sleep = sleep
 
+    def _repeated(self, action: Callable[[], Any]) -> Any:
+        """Three tries, because one bad moment of the Hub should not cost a job its record."""
+        for attempt in range(2):
+            try:
+                return action()
+            except Exception:
+                self._sleep(2.0**attempt)
+        return action()
+
+    def require_private(self) -> None:
+        """Records hold logs, prompts and completions, so nobody else may read them."""
+        info = self._repeated(lambda: self._api.repo_info(repo_id=self._repo, repo_type="model"))
+        if not info.private:
+            raise RuntimeError(f"{self._repo} is public; make it private before a job starts")
+
     def _exists(self) -> bool:
         refs = self._api.list_repo_refs(repo_id=self._repo, repo_type="model")
         return any(ref.name == self._branch for ref in refs.branches)
@@ -97,6 +112,9 @@ class HubRecords:
         return [entry.path for entry in entries if hasattr(entry, "size")]
 
     def segments(self, attempt_id: str) -> dict[str, dict[str, Any]]:
+        return self._repeated(lambda: self._read_segments(attempt_id))
+
+    def _read_segments(self, attempt_id: str) -> dict[str, dict[str, Any]]:
         if not self._exists():
             return {}
         found: dict[str, dict[str, Any]] = {}
@@ -125,29 +143,26 @@ class HubRecords:
             CommitOperationAdd(path_in_repo=f"attempts/{segment}/{name}", path_or_fileobj=content)
             for name, content in sorted(files.items())
         ]
-        for attempt in range(3):
-            try:
-                if not self._exists():
-                    commits = self._api.list_repo_commits(repo_id=self._repo, repo_type="model")
-                    self._api.create_branch(
-                        repo_id=self._repo,
-                        branch=self._branch,
-                        revision=commits[-1].commit_id,
-                        repo_type="model",
-                        exist_ok=True,
-                    )
-                self._api.create_commit(
+
+        def commit() -> None:
+            if not self._exists():
+                commits = self._api.list_repo_commits(repo_id=self._repo, repo_type="model")
+                self._api.create_branch(
                     repo_id=self._repo,
-                    operations=operations,
-                    commit_message=f"records for {segment}",
+                    branch=self._branch,
+                    revision=commits[-1].commit_id,
                     repo_type="model",
-                    revision=self._branch,
+                    exist_ok=True,
                 )
-                return
-            except Exception:
-                if attempt == 2:
-                    raise
-                self._sleep(2.0**attempt)
+            self._api.create_commit(
+                repo_id=self._repo,
+                operations=operations,
+                commit_message=f"records for {segment}",
+                repo_type="model",
+                revision=self._branch,
+            )
+
+        self._repeated(commit)
 
 
 def open_records(environment: Mapping[str, str], run_id: str) -> RecordStore:
@@ -157,4 +172,6 @@ def open_records(environment: Mapping[str, str], run_id: str) -> RecordStore:
     repo = environment.get("TEMPER_CKPT_REPO")
     if not repo:
         raise RuntimeError("no durable store: set hub.checkpoints in configs/cloud.yaml")
-    return HubRecords(repo, run_id)
+    records = HubRecords(repo, run_id)
+    records.require_private()
+    return records

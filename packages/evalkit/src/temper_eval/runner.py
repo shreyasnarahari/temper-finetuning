@@ -1,8 +1,9 @@
 """Score one served model on the frozen suites, resuming where the last run stopped."""
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
+from itertools import islice
 from pathlib import Path
 from typing import Any, Literal
 
@@ -10,7 +11,9 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field
 from temper_engine.llm import GREEDY, SAMPLED, ChatEndpoint, ChatPolicy, Decoding
 from temper_engine.parsers import PARSER_VERSION, Family
+from temper_sandbox.core.domain import SandboxDomain
 from temper_sandbox.core.episode import run_attempt
+from temper_sandbox.core.errors import UnusableSeedError
 from temper_sandbox.core.records import Policy, Task
 from temper_sandbox.core.splits import candidate_seeds
 from temper_sandbox.domains import DOMAINS, load_domain
@@ -122,14 +125,22 @@ def required(
     return found
 
 
+def _usable(domain: SandboxDomain, template: str, seeds: Iterable[int]) -> Iterator[Task]:
+    for seed in seeds:
+        try:
+            yield domain.task(template, seed, "pilot")
+        except UnusableSeedError:
+            continue
+
+
 def pilot(per_template: int = 1) -> dict[Key, tuple[str, Task]]:
     """Greedy attempts on pilot seeds, for judging difficulty before the suites are frozen."""
     found: dict[Key, tuple[str, Task]] = {}
     for name in DOMAINS:
         domain = load_domain(name)
         for template in sorted(domain.templates):
-            for seed in candidate_seeds(name, template, "pilot")[:per_template]:
-                task = domain.task(template, seed, "pilot")
+            usable = _usable(domain, template, candidate_seeds(name, template, "pilot"))
+            for task in islice(usable, per_template):
                 found[task.task_id, "greedy", 0] = ("pilot", task)
     return found
 
@@ -192,7 +203,10 @@ async def score(
 
 
 def endpoint_policies(endpoint: ChatEndpoint, family: Family) -> PolicyFactory:
-    return lambda decoding, seed: ChatPolicy(endpoint, family, decoding, seed)
+    """A model that fills its context has failed the task. Asking again would end the same way."""
+    return lambda decoding, seed: ChatPolicy(
+        endpoint, family, decoding, seed, overflow_is_a_reply=True
+    )
 
 
 def store_path(directory: Path, run: ModelRun, suite: SuiteFile, purpose: str = "") -> Path:

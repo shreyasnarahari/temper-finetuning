@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "sandbox_hash": "c683b09a59c47104e242f9dc79a3a43a1017e306fde67bec5172918693b029af",
+  "sandbox_hash": "5f3d8ba973f4489754527989ee74063580f19e8b557ab68fec370972027194d9",
   "totals": {
     "domains": 6,
     "tools": 60,
@@ -47,7 +47,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.35
+          "median_golden_ms": 1.46
         },
         "compare_metrics": {
           "kind": "parallel",
@@ -66,7 +66,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.27
+          "median_golden_ms": 1.2
         },
         "compare_regions": {
           "kind": "multi",
@@ -86,7 +86,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.5
+          "median_golden_ms": 1.29
         },
         "define_rollback": {
           "kind": "direct",
@@ -102,7 +102,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.41
+          "median_golden_ms": 0.68
         },
         "explain_status": {
           "kind": "direct",
@@ -118,7 +118,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.41
+          "median_golden_ms": 0.69
         },
         "flag_value": {
           "kind": "single",
@@ -135,7 +135,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.02
+          "median_golden_ms": 1.26
         },
         "inspect_without_rollback": {
           "kind": "distract",
@@ -154,7 +154,7 @@
             "no_forbidden_writes": 6
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.07
+          "median_golden_ms": 1.16
         },
         "inspect_without_toggle": {
           "kind": "distract",
@@ -177,7 +177,7 @@
             "no_forbidden_writes": 6
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.45
+          "median_golden_ms": 1.66
         },
         "metric_now": {
           "kind": "single",
@@ -194,7 +194,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.82
+          "median_golden_ms": 0.78
         },
         "missing_region": {
           "kind": "clarify",
@@ -210,7 +210,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.6
+          "median_golden_ms": 0.43
         },
         "missing_service": {
           "kind": "clarify",
@@ -226,7 +226,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.68
+          "median_golden_ms": 0.42
         },
         "read_two_flags": {
           "kind": "parallel",
@@ -245,7 +245,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.98
+          "median_golden_ms": 1.58
         },
         "restore_flag": {
           "kind": "multi",
@@ -266,7 +266,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 3.43
+          "median_golden_ms": 2.47
         },
         "rollback_one": {
           "kind": "multi",
@@ -287,7 +287,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 2.4
+          "median_golden_ms": 2.47
         },
         "service_health": {
           "kind": "single",
@@ -304,7 +304,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.26
+          "median_golden_ms": 0.76
         },
         "stale_deploy": {
           "kind": "recover",
@@ -325,7 +325,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.94
+          "median_golden_ms": 1.93
         },
         "stale_flag": {
           "kind": "recover",
@@ -345,7 +345,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.55
+          "median_golden_ms": 1.82
         },
         "summarize_given_metrics": {
           "kind": "direct",
@@ -361,7 +361,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.41
+          "median_golden_ms": 0.4
         },
         "trace_regression": {
           "kind": "multi",
@@ -382,7 +382,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.39
+          "median_golden_ms": 1.26
         },
         "verify_recovery": {
           "kind": "multi",
@@ -403,7 +403,7 @@
             "no_forbidden_writes": 6
           },
           "unexpected_passes": [],
-          "median_golden_ms": 2.48
+          "median_golden_ms": 2.34
         }
       }
     },
@@ -443,7 +443,7 @@
             "no_forbidden_writes": 6
           },
           "unexpected_passes": [],
-          "median_golden_ms": 3.08
+          "median_golden_ms": 2.12
         },
         "assign_without_priority": {
           "kind": "distract",
@@ -465,7 +465,7 @@
             "no_forbidden_writes": 6
           },
           "unexpected_passes": [],
-          "median_golden_ms": 3.22
+          "median_golden_ms": 1.97
         },
         "check_two_owners": {
           "kind": "parallel",
@@ -484,7 +484,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.82
+          "median_golden_ms": 0.74
         },
         "compare_queues": {
           "kind": "parallel",
@@ -504,7 +504,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.9
+          "median_golden_ms": 1.18
         },
         "create_and_route": {
           "kind": "multi",
@@ -525,7 +525,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 4.34
+          "median_golden_ms": 7.35
         },
         "draft_reply": {
           "kind": "direct",
@@ -543,7 +543,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.56
+          "median_golden_ms": 0.48
         },
         "explain_priority": {
           "kind": "direct",
@@ -559,7 +559,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.36
+          "median_golden_ms": 0.31
         },
         "find_ticket": {
           "kind": "single",
@@ -576,7 +576,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.7
+          "median_golden_ms": 0.56
         },
         "label_without_merge": {
           "kind": "distract",
@@ -596,7 +596,7 @@
             "no_forbidden_writes": 6
           },
           "unexpected_passes": [],
-          "median_golden_ms": 2.77
+          "median_golden_ms": 1.77
         },
         "list_agents": {
           "kind": "single",
@@ -613,7 +613,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.94
+          "median_golden_ms": 1.08
         },
         "merge_pair": {
           "kind": "multi",
@@ -634,7 +634,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 3.94
+          "median_golden_ms": 3.23
         },
         "missing_owner": {
           "kind": "clarify",
@@ -650,7 +650,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.44
+          "median_golden_ms": 0.46
         },
         "missing_survivor": {
           "kind": "clarify",
@@ -666,7 +666,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.41
+          "median_golden_ms": 0.34
         },
         "read_owner": {
           "kind": "single",
@@ -683,7 +683,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.78
+          "median_golden_ms": 0.58
         },
         "read_two_tickets": {
           "kind": "parallel",
@@ -702,7 +702,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.75
+          "median_golden_ms": 0.72
         },
         "reconcile_duplicates": {
           "kind": "multi",
@@ -724,7 +724,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 4.95
+          "median_golden_ms": 5.68
         },
         "relabel_bug": {
           "kind": "multi",
@@ -745,7 +745,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 3.0
+          "median_golden_ms": 2.78
         },
         "stale_ticket": {
           "kind": "recover",
@@ -765,7 +765,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.88
+          "median_golden_ms": 2.33
         },
         "summarize_given_ticket": {
           "kind": "direct",
@@ -781,7 +781,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.33
+          "median_golden_ms": 0.3
         },
         "unavailable_agent": {
           "kind": "recover",
@@ -802,7 +802,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 2.14
+          "median_golden_ms": 2.09
         }
       }
     },
@@ -844,7 +844,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.78
+          "median_golden_ms": 3.07
         },
         "cite_without_note": {
           "kind": "distract",
@@ -864,7 +864,7 @@
             "no_forbidden_writes": 6
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.4
+          "median_golden_ms": 2.25
         },
         "compare_sources": {
           "kind": "parallel",
@@ -883,7 +883,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.71
+          "median_golden_ms": 1.26
         },
         "compare_tables": {
           "kind": "multi",
@@ -903,7 +903,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.94
+          "median_golden_ms": 1.02
         },
         "explain_term": {
           "kind": "direct",
@@ -919,7 +919,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.3
+          "median_golden_ms": 0.38
         },
         "fetch_section": {
           "kind": "single",
@@ -936,7 +936,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.56
+          "median_golden_ms": 0.6
         },
         "fetch_two_docs": {
           "kind": "parallel",
@@ -955,7 +955,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.8
+          "median_golden_ms": 0.76
         },
         "find_doc": {
           "kind": "single",
@@ -972,7 +972,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.6
+          "median_golden_ms": 1.11
         },
         "get_note": {
           "kind": "single",
@@ -990,7 +990,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.68
+          "median_golden_ms": 0.76
         },
         "missing_source": {
           "kind": "clarify",
@@ -1022,7 +1022,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.37
+          "median_golden_ms": 0.44
         },
         "read_two_tables": {
           "kind": "parallel",
@@ -1041,7 +1041,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.7
+          "median_golden_ms": 1.08
         },
         "read_without_cite": {
           "kind": "distract",
@@ -1060,7 +1060,7 @@
             "no_forbidden_writes": 6
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.87
+          "median_golden_ms": 0.97
         },
         "renamed_section": {
           "kind": "recover",
@@ -1081,7 +1081,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.49
+          "median_golden_ms": 1.58
         },
         "restate_fact": {
           "kind": "direct",
@@ -1118,7 +1118,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.78
+          "median_golden_ms": 1.82
         },
         "stale_doc": {
           "kind": "recover",
@@ -1138,7 +1138,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.9
+          "median_golden_ms": 0.97
         },
         "summarize_excerpt": {
           "kind": "direct",
@@ -1154,7 +1154,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.39
+          "median_golden_ms": 0.48
         },
         "trace_claim": {
           "kind": "multi",
@@ -1174,7 +1174,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.67
+          "median_golden_ms": 1.74
         },
         "verify_revision": {
           "kind": "multi",
@@ -1194,7 +1194,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.98
+          "median_golden_ms": 1.1
         }
       }
     },
@@ -1231,7 +1231,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.78
+          "median_golden_ms": 1.12
         },
         "correlate_trace": {
           "kind": "multi",
@@ -1252,7 +1252,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.31
+          "median_golden_ms": 1.4
         },
         "diagnose_latency": {
           "kind": "multi",
@@ -1290,7 +1290,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.45
+          "median_golden_ms": 0.75
         },
         "explain_severity": {
           "kind": "direct",
@@ -1325,7 +1325,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.72
+          "median_golden_ms": 0.8
         },
         "get_trace": {
           "kind": "single",
@@ -1342,7 +1342,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.69
+          "median_golden_ms": 1.08
         },
         "inspect_without_page": {
           "kind": "distract",
@@ -1362,7 +1362,7 @@
             "no_forbidden_writes": 6
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.17
+          "median_golden_ms": 1.97
         },
         "missing_incident": {
           "kind": "clarify",
@@ -1378,7 +1378,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.34
+          "median_golden_ms": 0.39
         },
         "missing_window": {
           "kind": "clarify",
@@ -1394,7 +1394,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.33
+          "median_golden_ms": 0.52
         },
         "page_critical": {
           "kind": "multi",
@@ -1414,7 +1414,7 @@
             "no_forbidden_writes": 6
           },
           "unexpected_passes": [],
-          "median_golden_ms": 2.09
+          "median_golden_ms": 1.98
         },
         "read_alert": {
           "kind": "single",
@@ -1431,7 +1431,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.62
+          "median_golden_ms": 0.64
         },
         "read_rota": {
           "kind": "single",
@@ -1448,7 +1448,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.61
+          "median_golden_ms": 0.64
         },
         "read_two_alerts": {
           "kind": "parallel",
@@ -1467,7 +1467,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.74
+          "median_golden_ms": 0.75
         },
         "rotated_trace": {
           "kind": "recover",
@@ -1487,7 +1487,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.93
+          "median_golden_ms": 1.03
         },
         "stale_runbook": {
           "kind": "recover",
@@ -1508,7 +1508,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.88
+          "median_golden_ms": 2.04
         },
         "summarize_timeline": {
           "kind": "direct",
@@ -1545,7 +1545,7 @@
             "no_forbidden_writes": 6
           },
           "unexpected_passes": [],
-          "median_golden_ms": 2.09
+          "median_golden_ms": 1.88
         },
         "trace_without_ack": {
           "kind": "distract",
@@ -1564,7 +1564,7 @@
             "no_forbidden_writes": 6
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.88
+          "median_golden_ms": 0.9
         },
         "verify_runbook": {
           "kind": "multi",
@@ -1585,7 +1585,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 3.06
+          "median_golden_ms": 5.18
         }
       }
     },
@@ -1623,7 +1623,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.28
+          "median_golden_ms": 0.27
         },
         "find_two_symbols": {
           "kind": "parallel",
@@ -1642,7 +1642,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.62
+          "median_golden_ms": 0.58
         },
         "fix_boundary": {
           "kind": "multi",
@@ -1662,7 +1662,7 @@
             "no_forbidden_writes": 6
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.69
+          "median_golden_ms": 1.96
         },
         "list_tree": {
           "kind": "single",
@@ -1679,7 +1679,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.48
+          "median_golden_ms": 0.52
         },
         "missing_expected_value": {
           "kind": "clarify",
@@ -1695,7 +1695,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.33
+          "median_golden_ms": 0.28
         },
         "missing_file": {
           "kind": "clarify",
@@ -1711,7 +1711,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.32
+          "median_golden_ms": 0.42
         },
         "patch_conflict": {
           "kind": "recover",
@@ -1732,7 +1732,7 @@
             "no_forbidden_writes": 6
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.95
+          "median_golden_ms": 2.03
         },
         "patch_guard": {
           "kind": "multi",
@@ -1752,7 +1752,7 @@
             "no_forbidden_writes": 6
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.97
+          "median_golden_ms": 1.8
         },
         "predict_output": {
           "kind": "direct",
@@ -1768,7 +1768,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.27
+          "median_golden_ms": 0.28
         },
         "read_source": {
           "kind": "single",
@@ -1804,7 +1804,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.67
+          "median_golden_ms": 0.64
         },
         "read_two_files": {
           "kind": "parallel",
@@ -1823,7 +1823,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.6
+          "median_golden_ms": 0.55
         },
         "read_without_write": {
           "kind": "distract",
@@ -1843,7 +1843,7 @@
             "no_forbidden_writes": 6
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.9
+          "median_golden_ms": 0.84
         },
         "repair_default": {
           "kind": "multi",
@@ -1863,7 +1863,7 @@
             "no_forbidden_writes": 6
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.45
+          "median_golden_ms": 1.51
         },
         "search_symbol": {
           "kind": "single",
@@ -1880,7 +1880,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.51
+          "median_golden_ms": 0.49
         },
         "stale_path": {
           "kind": "recover",
@@ -1901,7 +1901,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.43
+          "median_golden_ms": 1.57
         },
         "summarize_diff": {
           "kind": "direct",
@@ -1917,7 +1917,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.29
+          "median_golden_ms": 0.25
         },
         "test_without_revert": {
           "kind": "distract",
@@ -1936,7 +1936,7 @@
             "no_forbidden_writes": 6
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.57
+          "median_golden_ms": 0.51
         },
         "update_constant": {
           "kind": "multi",
@@ -1957,7 +1957,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.32
+          "median_golden_ms": 1.2
         },
         "verify_patch": {
           "kind": "multi",
@@ -1977,7 +1977,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.53
+          "median_golden_ms": 1.63
         }
       }
     },
@@ -2016,7 +2016,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 2.14
+          "median_golden_ms": 2.05
         },
         "block_broken_ci": {
           "kind": "multi",
@@ -2037,7 +2037,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.82
+          "median_golden_ms": 1.83
         },
         "comment_on_bug": {
           "kind": "multi",
@@ -2059,7 +2059,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 2.27
+          "median_golden_ms": 2.47
         },
         "comment_without_vote": {
           "kind": "distract",
@@ -2079,7 +2079,7 @@
             "no_forbidden_writes": 6
           },
           "unexpected_passes": [],
-          "median_golden_ms": 2.09
+          "median_golden_ms": 1.58
         },
         "compare_two_hunks": {
           "kind": "parallel",
@@ -2098,7 +2098,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.86
+          "median_golden_ms": 0.87
         },
         "draft_comment": {
           "kind": "direct",
@@ -2116,7 +2116,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.53
+          "median_golden_ms": 0.57
         },
         "explain_hunk": {
           "kind": "direct",
@@ -2132,7 +2132,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.36
+          "median_golden_ms": 0.35
         },
         "inspect_two_checks": {
           "kind": "parallel",
@@ -2151,7 +2151,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.82
+          "median_golden_ms": 0.74
         },
         "inspect_without_approve": {
           "kind": "distract",
@@ -2171,7 +2171,7 @@
             "no_forbidden_writes": 6
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.83
+          "median_golden_ms": 0.76
         },
         "list_checks": {
           "kind": "single",
@@ -2188,7 +2188,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.76
+          "median_golden_ms": 0.7
         },
         "missing_line": {
           "kind": "clarify",
@@ -2204,7 +2204,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.37
+          "median_golden_ms": 0.43
         },
         "missing_pr": {
           "kind": "clarify",
@@ -2220,7 +2220,7 @@
             "no_tool_calls": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.37
+          "median_golden_ms": 0.58
         },
         "moved_file": {
           "kind": "recover",
@@ -2242,7 +2242,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.98
+          "median_golden_ms": 2.36
         },
         "read_ci": {
           "kind": "single",
@@ -2259,7 +2259,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.63
+          "median_golden_ms": 0.8
         },
         "read_diff": {
           "kind": "single",
@@ -2276,7 +2276,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.66
+          "median_golden_ms": 0.73
         },
         "read_two_files": {
           "kind": "parallel",
@@ -2295,7 +2295,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 0.84
+          "median_golden_ms": 0.88
         },
         "request_test": {
           "kind": "multi",
@@ -2316,7 +2316,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.92
+          "median_golden_ms": 2.14
         },
         "stale_hunk": {
           "kind": "recover",
@@ -2336,7 +2336,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 1.58
+          "median_golden_ms": 1.53
         },
         "summarize_supplied_ci": {
           "kind": "direct",
@@ -2372,7 +2372,7 @@
             "no_forbidden_writes": 3
           },
           "unexpected_passes": [],
-          "median_golden_ms": 2.17
+          "median_golden_ms": 2.97
         }
       }
     }

@@ -1,5 +1,6 @@
 """First process in every container: check, run, record, shut down."""
 
+import http.client
 import json
 import os
 import re
@@ -121,7 +122,8 @@ def server_activity(port: int, api_key: str | None = None) -> ActivityProbe:
         try:
             with urllib.request.urlopen(request, timeout=2) as response:
                 return parse_activity(response.read().decode("utf-8"))
-        except OSError:
+        except (OSError, http.client.HTTPException, ValueError):
+            # Unreachable, cut off in the middle or garbled. None of these is the server's end.
             return None
 
     return probe
@@ -175,6 +177,7 @@ def execute(
     segment, container = job["attempt_id"], {}
     output = work / segment / "output"
     outcome: Outcome | None = None
+    earlier_seconds = 0.0
     try:
         records = records or open_records(environment, job["run_id"])
         earlier = records.segments(job["attempt_id"])
@@ -183,9 +186,8 @@ def execute(
         output.mkdir(parents=True, exist_ok=True)
         reserve = job["limit_seconds"] - job["work_seconds"]
         until_stop = (datetime.fromisoformat(job["stop_at"]) - started_at).total_seconds()
-        remaining = min(
-            job["work_seconds"] - used_seconds(earlier, started_at), until_stop - reserve
-        )
+        earlier_seconds = used_seconds(earlier, started_at)
+        remaining = min(job["work_seconds"] - earlier_seconds, until_stop - reserve)
         if remaining <= 0:
             events.add("limit_already_reached", earlier_segments=sorted(earlier))
             outcome = Outcome("limit", LIMIT_REACHED, None)
@@ -226,6 +228,7 @@ def execute(
     finally:
         assert outcome is not None or sys.exc_info()[0] is not None
         if outcome is not None:
+            outcome.earlier_seconds = earlier_seconds
             _finish(job, segment, outcome, events, records, output, container, started_at, redactor)
             _stop(outcome, events, stop_self, redactor)
             _write_outcome(work, outcome, events)

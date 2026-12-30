@@ -1,6 +1,7 @@
 """The 14 builds on the frozen task lists, and the tolerance rule in whole tasks."""
 
 import json
+import shutil
 
 import pytest
 from evalrows import make_row
@@ -192,3 +193,22 @@ def test_the_grid_matches_the_export_configs():
     assert built == {
         r.run_id: (r.base_model, r.precision, r.reference, r.tokenizer_revision) for r in GRID.runs
     }
+
+
+def test_an_unavailable_build_keeps_its_reason_and_blocks_no_other(tmp_path):
+    path = tmp_path / GRID.staged
+    path.parent.mkdir(parents=True)
+    gone = {"status": "unavailable", "reason": "vLLM cannot load it"}
+    path.write_text(json.dumps({**PINS, "e4-awq": gone}))
+    runs = staged_runs(GRID, tmp_path)
+    assert runs.keys() == PINS.keys() - {"e4-awq"}
+    results = {name: found for name, found in everything().items() if name != "e4-awq"}
+    # The task lists are read from the root as well.
+    tasks = tmp_path / "configs/eval/tasks"
+    tasks.mkdir(parents=True, exist_ok=True)
+    for name in REPORTED:
+        shutil.copy(ROOT / f"configs/eval/tasks/{name}.jsonl", tasks)
+    lines, _ = table(GRID, SUITE, tmp_path, results, runs)
+    reasons = {line["artifact"]: line["reason"] for line in lines if line["reason"]}
+    assert reasons == {"e4-awq": "unavailable: vLLM cannot load it"}
+    assert target_status(decisions(lines)) == "incomplete"

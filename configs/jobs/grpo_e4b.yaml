@@ -5,6 +5,6 @@ image: train
 command: ["temper-train", "grpo", "--config", "configs/train/grpo_gemma4_e4b.yaml", "--resume"]
 gpu: 48gb-ada
 max_hours: 6
-max_cost_usd: 8
+max_cost_usd: 20 # for the whole run: three launches of 6 hours at $1.09
 secrets: ["HF_TOKEN", "WANDB_API_KEY"]
 cache_dir: /cache

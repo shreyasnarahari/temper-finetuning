@@ -6,6 +6,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from typing import Any, Protocol
 
 from ..config import ModalSettings
@@ -31,9 +32,24 @@ class Gateway(Protocol):
         """Name of the Modal input status: PENDING, SUCCESS, FAILURE, TERMINATED, ..."""
         ...
 
-    def call_result(self, call_id: str) -> dict[str, Any]: ...
+    def call_result(self, call_id: str) -> dict[str, Any] | None:
+        """What run_job returned, or None once Modal has dropped the result."""
+        ...
 
     def logs(self, name: str, follow: bool) -> Iterator[str]: ...
+
+
+@contextmanager
+def _translated(action: str) -> Iterator[None]:
+    """Turn the SDK's own errors into ours, so that callers handle one family."""
+    import modal.exception
+
+    try:
+        yield
+    except modal.exception.AuthError as error:
+        raise AuthError(f"Modal rejected the credentials: {error}") from error
+    except modal.exception.Error as error:
+        raise ProviderError(f"modal {action}: {type(error).__name__}: {error}") from error
 
 
 class ModalGateway:
@@ -42,7 +58,10 @@ class ModalGateway:
     @staticmethod
     def _cli(*arguments: str, timeout: float = 60) -> str:
         command = [sys.executable, "-m", "modal", *arguments]
-        result = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+        try:
+            result = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired as error:
+            raise ProviderError(f"modal {arguments[0]} took more than {timeout:.0f}s") from error
         if result.returncode != 0:
             message = (result.stderr or result.stdout).strip().splitlines()[-3:]
             raise ProviderError(f"modal {arguments[0]} failed: {' '.join(message)}")
@@ -88,13 +107,18 @@ class ModalGateway:
     def call_status(self, call_id: str) -> str:
         import modal
 
-        graph = modal.FunctionCall.from_id(call_id).get_call_graph()
+        with _translated("call status"):
+            graph = modal.FunctionCall.from_id(call_id).get_call_graph()
         return graph[0].status.name if graph else "PENDING"
 
-    def call_result(self, call_id: str) -> dict[str, Any]:
+    def call_result(self, call_id: str) -> dict[str, Any] | None:
         import modal
 
-        return modal.FunctionCall.from_id(call_id).get(timeout=30)
+        with _translated("call result"):
+            try:
+                return modal.FunctionCall.from_id(call_id).get(timeout=30)
+            except modal.exception.OutputExpiredError:
+                return None
 
     def logs(self, name: str, follow: bool) -> Iterator[str]:
         command = [sys.executable, "-m", "modal", "app", "logs", name]
@@ -112,6 +136,7 @@ class ModalProvider(BaseProvider):
     """Handles look like temper-<attempt>/<function call ID>, or end in /serve for endpoints."""
 
     name = "modal"
+    submit_seconds = 3 * DEPLOY_SECONDS + 600.0  # three deployments, and the lookups between them
 
     def __init__(
         self,
@@ -186,6 +211,9 @@ class ModalProvider(BaseProvider):
             return Status("running" if int(app["tasks"]) > 0 else "queued", detail)
         if raw == "SUCCESS":
             result = self._gateway.call_result(call_id)
+            if result is None:
+                # It ended, but its exit code is gone. Without a run time it is charged up to now.
+                return Status("stopped", {**detail, "result": "expired"})
             detail.update(result)
             code = result["exit_code"]
             if code == DONE:

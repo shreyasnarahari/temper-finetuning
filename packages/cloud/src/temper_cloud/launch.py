@@ -10,7 +10,13 @@ from .ledger import TERMINAL, Ledger
 from .money import charge, micro_usd
 from .prices import LOCAL, Rate
 from .providers import modal_spec, runpod
-from .providers.base import BaseProvider, NotReadyError, ProviderError, UnknownSubmissionError
+from .providers.base import (
+    BaseProvider,
+    NotReadyError,
+    ProviderError,
+    StopFailedError,
+    UnknownSubmissionError,
+)
 from .redact import Redactor
 from .resolve import SERVE_API_KEY, LaunchRefusedError, SubmissionPlan
 from .spec import Endpoint, JobSpec
@@ -58,7 +64,8 @@ def _submit(ledger: Ledger, plan: SubmissionPlan, cap: int, call: Callable[[], A
     try:
         return call()
     except ProviderError as error:
-        ledger.update(attempt, state="failed", settled=0, detail={"error": _redacted(error)})
+        if not ledger.find(attempt)["handle"]:  # with a handle, something was allocated
+            ledger.update(attempt, state="failed", settled=0, detail={"error": _redacted(error)})
         raise
     except UnknownSubmissionError as error:
         # Something may be running. Keep the reservation until someone has looked.
@@ -68,7 +75,7 @@ def _submit(ledger: Ledger, plan: SubmissionPlan, cap: int, call: Callable[[], A
 
 def launch(provider: BaseProvider, plan: SubmissionPlan, ledger: Ledger, cap: int) -> str:
     handle = _submit(ledger, plan, cap, lambda: provider.submit(plan))
-    ledger.update(plan.job.attempt_id, handle=handle, state="queued")
+    ledger.place(plan.job.attempt_id, handle)
     return handle
 
 
@@ -78,17 +85,32 @@ def serve(
     attempt = plan.job.attempt_id
 
     def record(handle: str) -> None:
-        ledger.update(attempt, handle=handle, state="queued")
+        ledger.place(attempt, handle)
 
     try:
         endpoint = _submit(
             ledger, plan, cap, lambda: provider.serve(plan, api_key=api_key, on_handle=record)
         )
-    except NotReadyError:
-        refresh(provider, ledger, ledger.find(attempt))
+    except (NotReadyError, ProviderError, StopFailedError) as error:
+        _settle_failed_endpoint(provider, ledger, attempt, error)
         raise
     ledger.update(attempt, state="running")
     return endpoint
+
+
+def _settle_failed_endpoint(
+    provider: BaseProvider, ledger: Ledger, attempt: str, error: Exception
+) -> None:
+    """Only the provider knows whether an allocated endpoint has ended. Without its word, the
+    reservation stays."""
+    row = ledger.find(attempt)
+    if not row["handle"]:
+        return
+    try:
+        refresh(provider, ledger, row)
+    except ProviderError as lookup:
+        detail = {"error": _redacted(error), "lookup": _redacted(lookup)}
+        ledger.update(attempt, state="unknown", detail=detail)
 
 
 def refresh(

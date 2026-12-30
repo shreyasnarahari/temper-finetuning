@@ -2,12 +2,14 @@
 
 import json
 import os
+import shutil
 from pathlib import Path
 from typing import Any
 
 import typer
 
 from . import exits
+from .halting import StopFlag, TrainingHaltedError
 
 app = typer.Typer(
     no_args_is_help=True,
@@ -41,7 +43,7 @@ def smoke(
     from .checkpoint import ConflictingCheckpointError, NoRecoveryPointError
     from .hub_ckpt import open_store
     from .identity import IncompatibleRunError
-    from .smoke import SmokeConfig, StopFlag, run_smoke
+    from .smoke import SmokeConfig, run_smoke
 
     if device == "auto":
         device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -186,12 +188,24 @@ def _dataset_store(name: str) -> Any:
 
 
 def _fetch(root: Path, path: Path) -> None:
-    """Download a frozen directory by its tag when it is not here. Digests are checked later."""
-    if (root / path / "manifest.json").exists():
+    """Download a frozen directory by its tag when it is not here. Digests are checked later.
+
+    It gets its name only when it is complete. An interrupted download can leave the small manifest
+    without the shards, and nothing would fetch them later.
+    """
+    target = root / path
+    if (target / "manifest.json").exists():
         return
     store = _dataset_store(path.name)
-    if store is not None:
-        store.download(f"{path.as_posix()}/", root, path.name)
+    if store is None:
+        return
+    if target.exists():
+        raise ValueError(f"{target} has no manifest; move it away, then it is downloaded again")
+    partial = target.with_name(f".{path.name}.partial")  # kept after a failure, to continue from
+    store.download(f"{path.as_posix()}/", partial, path.name)
+    if (partial / path).exists():
+        (partial / path).rename(target)
+    shutil.rmtree(partial, ignore_errors=True)
 
 
 @app.command()
@@ -265,17 +279,22 @@ def inspect(
         typer.echo(show(data.family, example))
 
 
+def _import_unsloth_first(settings: Any) -> None:
+    """It patches transformers and trl, and only does so completely before they are loaded."""
+    if settings.loader == "unsloth":
+        import unsloth  # noqa: F401
+
+
 def _training(config: Path) -> tuple[Any, Any]:
     """The configuration and its rows. Unsloth has to be imported before transformers."""
     from .config import ConfigError, load_sft
 
     settings = load_sft(config)
-    if settings.loader == "unsloth":
-        import unsloth  # noqa: F401
-    from .sft import load_data
-
     if settings.data.order_sha256 is None:
         raise ConfigError("data.order_sha256 is not pinned; take it from `temper-train mix`")
+    _import_unsloth_first(settings)
+    from .sft import load_data
+
     for path in (settings.data.parent, settings.data.mixture):
         _fetch(Path.cwd(), path)
     return settings, load_data(settings, Path.cwd())
@@ -323,15 +342,15 @@ def sft(
     """Fine-tune one model on one subset of the mixture."""
     from .checkpoint import ConflictingCheckpointError, NoRecoveryPointError
     from .data.rows import MixError
-    from .hub_ckpt import open_store
     from .identity import IncompatibleRunError
-    from .smoke import StopFlag
+    from .store import StoreError
 
     stop = StopFlag()
     stop.install()
     try:
         settings, data = _training(config)
-        from .sft import TrainingHaltedError, run_sft
+        from .hub_ckpt import open_store  # imports transformers, so not before Unsloth
+        from .sft import run_sft
 
         code = run_sft(
             settings,
@@ -347,7 +366,7 @@ def sft(
         typer.echo(str(error), err=True)
         missing = isinstance(error, NoRecoveryPointError)
         raise typer.Exit(exits.NO_RECOVERY_POINT if missing else exits.INCOMPATIBLE) from error
-    except (MixError, ValueError) as error:
+    except (MixError, StoreError, ValueError, FileNotFoundError) as error:
         raise _refuse(error) from None
     except TrainingHaltedError as error:
         typer.echo(f"halted: {error}", err=True)
@@ -366,7 +385,7 @@ def _guarded(action: Any) -> Any:
     from .data.rows import MixError
     from .identity import IncompatibleRunError
     from .rewards import PromptReplayError
-    from .runs import TrainingHaltedError
+    from .store import StoreError
 
     try:
         return action()
@@ -377,7 +396,7 @@ def _guarded(action: Any) -> Any:
     except (TrainingHaltedError, NothingToPractiseError, PromptReplayError) as error:
         typer.echo(f"halted: {error}", err=True)
         raise typer.Exit(1) from error
-    except (MixError, SampleError, ValueError, FileNotFoundError) as error:
+    except (MixError, SampleError, StoreError, ValueError, FileNotFoundError) as error:
         raise _refuse(error) from None
 
 
@@ -531,7 +550,8 @@ def sample(
             raise samples.SampleError("wrong server: " + "; ".join(problems))
 
     async def play(book: samples.SampleStore) -> float:
-        async with ChatEndpoint.from_environment(concurrency=concurrency) as endpoint:
+        options = {"concurrency": concurrency, "context": settings.context}
+        async with ChatEndpoint.from_environment(**options) as endpoint:
             await endpoint.verify(settings.sampling.served_name)
             started = asyncio.get_running_loop().time()
             policies = samples.endpoint_policies(endpoint, book.schedule)
@@ -661,9 +681,6 @@ def prompts(
 
 def _start(settings: Any, output_dir: Path) -> Any:
     """The loader for a run that continues from a pinned SFT checkpoint."""
-    if settings.loader == "unsloth":
-        import unsloth  # noqa: F401  # before transformers and trl
-
     from .hub_ckpt import open_store
     from .parents import continued, fetch_parent
 
@@ -678,6 +695,7 @@ def _load_dpo(config: Path) -> tuple[Any, Any]:
     settings.parent.pinned()
     if settings.data.order_sha256 is None:
         raise ConfigError("data.order_sha256 is not pinned; take it from `temper-train pairs`")
+    _import_unsloth_first(settings)
     from .dpo import load_pairs
 
     _fetch(Path.cwd(), settings.data.path)
@@ -691,6 +709,7 @@ def _load_grpo(config: Path) -> tuple[Any, Any]:
     settings.parent.pinned()
     if settings.data.ids_sha256 is None:
         raise ConfigError("data.ids_sha256 is not pinned; take it from `temper-train prompts`")
+    _import_unsloth_first(settings)
     from .grpo import load_prompts
 
     _fetch(Path.cwd(), settings.data.path)
@@ -727,8 +746,6 @@ def dpo(
     output_dir: Path = OutputOption,
 ) -> None:
     """Preference training of the selected SFT adapter against its base model."""
-    from .hub_ckpt import open_store
-    from .smoke import StopFlag
 
     stop = StopFlag()
     stop.install()
@@ -737,6 +754,7 @@ def dpo(
         settings, data = _load_dpo(config)
         loader = _start(settings, output_dir)
         from .dpo import run_dpo
+        from .hub_ckpt import open_store
 
         return run_dpo(
             settings,
@@ -764,8 +782,6 @@ def grpo(
     output_dir: Path = OutputOption,
 ) -> None:
     """Practise single decisions with rewards that the sandbox computes."""
-    from .hub_ckpt import open_store
-    from .smoke import StopFlag
 
     stop = StopFlag()
     stop.install()
@@ -774,6 +790,7 @@ def grpo(
         settings, data = _load_grpo(config)
         loader = _start(settings, output_dir)
         from .grpo import run_grpo
+        from .hub_ckpt import open_store
 
         return run_grpo(
             settings,

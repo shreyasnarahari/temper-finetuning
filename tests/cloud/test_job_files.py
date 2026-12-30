@@ -1,13 +1,13 @@
 """Every committed job file becomes a request, for every provider that can price it."""
 
 import pytest
-from support import NOW, ROOT, config
+from support import DOLLAR, NOW, ROOT, config
 from temper_cloud.config import ImageManifest, ImageRecord
-from temper_cloud.environment import served_model
 from temper_cloud.launch import rate_for
 from temper_cloud.prices import UnknownRateError
 from temper_cloud.providers.runpod import RunPodProvider
-from temper_cloud.resolve import BudgetView, plan_submission, resolve_job
+from temper_cloud.resolve import BudgetView, job_ceiling, plan_submission, resolve_job
+from temper_cloud.spec import served_model
 
 JOBS = sorted((ROOT / "configs/jobs").rglob("*.yaml"))
 IMAGE = ImageRecord(
@@ -23,14 +23,33 @@ def resolved(path, provider):
     )
 
 
+def planned(path, provider):
+    job, settings = resolved(path, provider), config()
+    budget = BudgetView(job_ceiling(job, settings), monthly_remaining=150 * DOLLAR)
+    return plan_submission(job, rate_for(job, provider, settings), budget, now=NOW)
+
+
 @pytest.mark.parametrize("path", JOBS, ids=lambda path: path.stem)
 def test_every_job_file_can_be_planned(path):
-    job = resolved(path, "modal")
-    budget = BudgetView(job_ceiling=10**8, monthly_remaining=10**8)
-    plan = plan_submission(job, rate_for(job, "modal", config()), budget, now=NOW)
-    assert plan.limited_by == "max_hours", "the cost limit must cover the hours at Modal's prices"
-    if job.kind == "serve":
-        assert served_model(job.command)
+    """The cost limits are written for RunPod, the default provider. Modal costs about twice as
+    much, so there a limit may end a job early. The CPU merge has a price on Modal only."""
+    provider = "modal" if resolved(path, "modal").gpu is None else "runpod"
+    plan = planned(path, provider)
+    assert plan.limited_by == "max_hours", f"max_cost_usd ends the job after {plan.limit_seconds}s"
+    assert planned(path, "modal").work_seconds > 0
+    if plan.job.kind == "serve":
+        assert served_model(plan.job.command)
+
+
+def test_the_grpo_run_can_pay_for_its_three_launches():
+    """The limit covers the whole run, because a resumed launch subtracts what the run has spent."""
+    job, settings = resolved(ROOT / "configs/jobs/grpo_e4b.yaml", "runpod"), config()
+    rate, spent = rate_for(job, "runpod", settings), 0
+    for _ in range(3):
+        budget = BudgetView(job_ceiling(job, settings), 150 * DOLLAR, run_spend=spent)
+        plan = plan_submission(job, rate, budget, now=NOW)
+        assert (plan.limited_by, plan.limit_seconds) == ("max_hours", 6 * 3600)
+        spent += plan.reserved
 
 
 def test_each_export_is_served_under_its_own_name():

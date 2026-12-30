@@ -23,8 +23,9 @@ Importing Unsloth replaces TRL's trainers, so parity with plain TRL does not cov
 - **A branch may only change `beta` and the loss terms.** The restored scheduler would silently keep the
   old learning rate, so another rate needs a new run.
 - **GRPO samples depend on the weights, the prompts and the update number**, not on what ran before. A
-  killed update is sampled again identically. A batch serves one update, so old and new policy are the
-  same and clipping never acts. `epsilon` matters only if batches are reused one day.
+  killed update is sampled again identically, and a stop during a long screening loses nothing. A batch
+  serves one update, so old and new policy are the same and clipping never acts. `epsilon` matters only
+  if batches are reused one day.
 - The GRPO learning rate is constant after 10 updates. A falling one would look like a plateau at 600.
 
 ## Pairs

@@ -294,12 +294,12 @@ def release(
     publish: bool = typer.Option(False, help="Upload, validate the download and tag it."),
 ) -> None:
     """Freeze the accepted rows as a dataset version."""
-    from .release import ReleaseError, build_release, seal
+    from .release import ReleaseError, build_release, is_sealed, seal
 
     def work(engine: Any, directory: Path) -> None:
         target = out or Path("data") / engine.config.version
         try:
-            if not target.exists():
+            if not is_sealed(target):
                 build_release(engine, target, commit=_commit(), imports=imports)
             if publish:
                 branch = f"staging/{engine.config.version}"

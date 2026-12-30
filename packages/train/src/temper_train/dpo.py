@@ -27,6 +27,7 @@ from .data.collate import collate
 from .data.families import TextFamily, load_specs, open_family
 from .data.masking import IGNORE
 from .data.pairs import PairExample, read_pairs, tokenize_row
+from .halting import StopFlag
 from .hub_ckpt import TrainerCallback
 from .identity import differences
 from .models import inventory
@@ -34,7 +35,6 @@ from .parents import Loader, adapter_state, adapters_enabled, fetch_checkpoint
 from .runs import Monitor, Run, TrainingHaltedError, common_arguments, execute, precision
 from .scratch.dpo_loss import dpo_loss
 from .sft import wrap_tokenizer
-from .smoke import StopFlag
 from .store import CheckpointStore
 
 PANEL = "panel"
@@ -213,14 +213,13 @@ def _means(records: Sequence[Mapping[str, Any]]) -> dict[str, float]:
 
 
 def panel_rows(data: PairSet, count: int, seed: int) -> list[int]:
-    """Pairs spread evenly over the reasons, the same ones for the whole run."""
+    """Different pairs, spread evenly over the reasons, the same ones for the whole run."""
     queues: dict[str, list[int]] = {}
-    for index in sorted(
-        range(len(data.ids)), key=lambda i: stable_hash([seed, "panel", data.ids[i]])
-    ):
+    first = {name: index for index, name in reversed(list(enumerate(data.ids)))}
+    for index in sorted(first.values(), key=lambda i: stable_hash([seed, "panel", data.ids[i]])):
         queues.setdefault(data.reasons[index], []).append(index)
     chosen: list[int] = []
-    while len(chosen) < min(count, len(data.ids)):
+    while len(chosen) < min(count, len(first)):
         for reason in sorted(queues):
             if queues[reason] and len(chosen) < count:
                 chosen.append(queues[reason].pop(0))
@@ -291,7 +290,12 @@ class Panel(TrainerCallback):
 
     def _record(self, state: Any, control: Any) -> None:
         row = {"step": state.global_step, PANEL: self.measure()}
-        state.log_history.append(row)
+        # A resumed run starts at a step that the attempt before has already scored. A second equal
+        # score would look like a decline that ended. For a branch it is just that: a new objective
+        # starts a new series.
+        scored = any(PANEL in e and e["step"] == row["step"] for e in state.log_history)
+        if not scored or self.run.branched:
+            state.log_history.append(row)
         history = [entry[PANEL] for entry in state.log_history if PANEL in entry]
         alarm = displaced(history)
         self.run.append("panel.jsonl", {"step": row["step"], **row[PANEL], "displaced": alarm})

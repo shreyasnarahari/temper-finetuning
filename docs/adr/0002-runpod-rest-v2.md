@@ -15,7 +15,8 @@ The source plan calls `https://rest.runpod.io/v1`. RunPod's documentation says v
   message is shown.
 - **`Idempotency-Key` makes creation safe to repeat.** The key is the attempt ID plus the GPU's
   position in the list. After a lost reply the adapter looks for the pod by name, then repeats the
-  same request with the same key.
+  same request with the same key. It never goes back to an earlier GPU type, because the key does not
+  cover that one and a second pod could be placed.
 - **`stopAt` is enforced by RunPod.** It is set to the end of the reserved time, so a hung entrypoint
   cannot keep billing.
 - **`restarts.policy: NEVER`** stops the pod when the entrypoint exits, and keeps its exit code.

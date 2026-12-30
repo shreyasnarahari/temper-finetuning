@@ -21,6 +21,27 @@ ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 Argument = Annotated[str, Field(min_length=1)]
 
 
+def served_model(command: list[str]) -> str:
+    """The model ID an OpenAI-compatible server will list for this command."""
+
+    def option(name: str) -> str | None:
+        for index, argument in enumerate(command):
+            if argument == name and index + 1 < len(command):
+                return command[index + 1]
+            if argument.startswith(f"{name}="):
+                return argument.split("=", 1)[1]
+        return None
+
+    named = option("--served-model-name") or option("--model")
+    if named:
+        return named
+    if "serve" in command and command.index("serve") + 1 < len(command):
+        positional = command[command.index("serve") + 1]
+        if not positional.startswith("-"):
+            return positional
+    raise ValueError("the serve command names no model; add --served-model-name")
+
+
 class CpuAllocation(BaseModel):
     """Explicit CPU-only shape, used by the M7 high-memory merge."""
 
@@ -95,6 +116,8 @@ class JobSpec(BaseModel):
             raise ValueError("set gpu, or give an explicit cpu allocation")
         if self.kind == "serve" and self.port is None:
             raise ValueError("a serve job needs a port")
+        if self.kind == "serve":
+            served_model(self.command)  # the launcher waits for this model by name
         if self.kind == "batch" and self.port is not None:
             raise ValueError("a batch job cannot expose a port")
         if self.gpu == "48gb-any" and self.uses_fp8:

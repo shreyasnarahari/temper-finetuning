@@ -15,10 +15,10 @@ from .data.collate import collate
 from .data.families import TextFamily, load_specs, open_family
 from .data.masking import Example, build, show
 from .data.rows import conversation, load_records, read_subset
+from .halting import StopFlag
 from .models import inventory, load_model
 from .runs import Monitor, Run, TrainingHaltedError, common_arguments, execute, precision
 from .scratch.lora import Match
-from .smoke import StopFlag
 from .store import CheckpointStore
 
 __all__ = ["Loader", "TrainingData", "TrainingHaltedError", "load_data", "prepare", "run_sft"]

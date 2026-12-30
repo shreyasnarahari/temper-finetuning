@@ -12,6 +12,7 @@ from temper_engine.engine import Engine
 from temper_engine.nodes.critique import entity_ids, findings
 from temper_engine.nodes.propose import (
     Planner,
+    _fresh,
     draw,
     routed,
     stop_reason,
@@ -23,6 +24,7 @@ from temper_engine.scripted import ScriptedSampler
 from temper_engine.store import Ledger
 from temper_sandbox.core.domain import call
 from temper_sandbox.core.episode import replay, run_attempt
+from temper_sandbox.core.errors import UnusableSeedError
 from temper_sandbox.core.records import Message
 from temper_sandbox.core.rng import make_rng
 from temper_sandbox.core.scripted import ScriptedPolicy, to_message
@@ -416,3 +418,23 @@ def test_model_text_in_a_user_message_is_no_finding():
     )
     assert findings(envelope, OPS) == []
     assert envelope.task.task_id == TASK_A
+
+
+def test_a_seed_without_a_fair_task_is_skipped(tmp_path):
+    """It used to end the campaign, and every resume drew the same seed again."""
+    coding, broken = load_domain("coding"), 20103
+    with pytest.raises(UnusableSeedError, match="no near miss"):
+        coding.task("read_two_files", broken, "train")
+
+    class Seeds:
+        def __init__(self, *drawn):
+            self.drawn = list(drawn)
+
+        def randrange(self, start, stop):
+            return self.drawn.pop(0)
+
+    async def go():
+        async with opened(campaign(), tmp_path) as run:
+            return _fresh(run.engine, "coding/read_two_files", Seeds(broken, broken, 7), set())
+
+    assert asyncio.run(go()).task_id == "coding/read_two_files/7"

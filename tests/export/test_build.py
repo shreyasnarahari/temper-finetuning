@@ -38,9 +38,6 @@ def job(tmp_path, monkeypatch):
     monkeypatch.chdir(ROOT)
     monkeypatch.setenv("TEMPER_STORE_DIR", str(tmp_path / "store"))
     settings = config()
-    # LocalStore revisions have 32 characters. The config wants full commit IDs.
-    numbers = iter(range(1, 999))
-    monkeypatch.setattr("uuid.uuid4", lambda: _Hex(next(numbers)))
     sft = checkpoint(tmp_path, "sft-gemma4-e4b-r16", "sft", settings, None, 1)
     grpo = checkpoint(tmp_path, "grpo-gemma4-e4b", "grpo", settings, sft, 2)
     document = settings.model_dump(mode="json")
@@ -49,11 +46,6 @@ def job(tmp_path, monkeypatch):
     base = write_base(tmp_path / "base")
     monkeypatch.setattr(merge, "fetch_base", lambda config: base)
     return config(adapters=document["adapters"]), tmp_path
-
-
-class _Hex:
-    def __init__(self, number):
-        self.hex = f"{number:040x}"
 
 
 def test_a_job_goes_from_checkpoints_to_a_served_build(job):

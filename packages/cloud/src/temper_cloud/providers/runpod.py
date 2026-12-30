@@ -80,6 +80,7 @@ def normalize(pod: Mapping[str, Any]) -> Status:
 
 class RunPodProvider(BaseProvider):
     name = "runpod"
+    submit_seconds = 1500.0  # three requests and nine lookups that each time out and are repeated
 
     def __init__(
         self,
@@ -94,6 +95,7 @@ class RunPodProvider(BaseProvider):
         self._settings = settings
         self._key = api_key
         self._transport = transport
+        self._unclear: dict[str, int] = {}  # attempt ID to the GPU type whose reply was lost
 
     # Requests
 
@@ -163,10 +165,17 @@ class RunPodProvider(BaseProvider):
         return body
 
     def create(self, plan: SubmissionPlan) -> str:
-        """Try each GPU type once. The idempotency key makes a repeated request return one pod."""
-        problems: dict[str, str] = {}
-        for index, gpu in enumerate(candidates(plan.job)):
-            headers = {"Idempotency-Key": f"{plan.job.attempt_id}-g{index}"}
+        """Try each GPU type once. The idempotency key makes a repeated request return one pod.
+
+        The key covers one GPU type. So a repeated call goes on at the type whose reply was lost.
+        An earlier type could have capacity by now and would become a second pod.
+        """
+        attempt, problems = plan.job.attempt_id, {}
+        types = candidates(plan.job)
+        for index in range(self._unclear.get(attempt, 0), len(types)):
+            gpu = types[index]
+            headers = {"Idempotency-Key": f"{attempt}-g{index}"}
+            self._unclear[attempt] = index
             try:
                 response = self._request(
                     "POST", "/v2/pods", json=self._body(plan, gpu), headers=headers

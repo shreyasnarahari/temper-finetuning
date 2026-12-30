@@ -1,5 +1,6 @@
 """Gemma 4: <|tool_call>call:NAME{key:value,...}<tool_call|> with strings in <|"|> quotes."""
 
+import math
 import re
 from typing import Any
 
@@ -63,8 +64,14 @@ class _Scanner:
             return _LITERALS[literal[1]]
         number = _NUMBER.match(self.text, self.at)
         if number:
+            try:
+                found = float(number[0]) if number[1] or number[2] else int(number[0])
+            except ValueError:  # Python refuses to read integers of more than 4,300 digits
+                raise self.fail("a number that is too long") from None
+            if not math.isfinite(found):
+                raise self.fail("a number that is too large")
             self.at = number.end()
-            return float(number[0]) if number[1] or number[2] else int(number[0])
+            return found
         raise self.fail("unquoted or missing value")
 
     def key(self) -> str:

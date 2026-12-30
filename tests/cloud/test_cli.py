@@ -1,8 +1,10 @@
 import json
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from support import BATCH, ROOT, make_plan, write_job
 from temper_cloud import cli
+from temper_cloud.providers.base import ProviderError
 from typer.testing import CliRunner
 
 SMOKE = "configs/jobs/smoke.yaml"
@@ -135,3 +137,125 @@ def test_modal_reconcile_does_not_settle_a_handle_less_attempt_at_zero(
     assert (row["state"], row["settled"]) == ("stopped", plan.reserved)
     assert invoke("reconcile").exit_code == 0
     ledger.reserve(make_plan(tmp_path, provider="modal", attempt="a2"), 150_000_000)
+
+
+@pytest.fixture
+def runpod(monkeypatch, tmp_path):
+    """The ledger that the commands use, and a RunPod provider on a fake API."""
+    import httpx
+    from fake_providers import KEY, FakeRunPod
+    from support import config
+    from temper_cloud.ledger import Ledger
+    from temper_cloud.providers.runpod import RunPodProvider
+
+    api = FakeRunPod()
+    provider = RunPodProvider(
+        config().runpod,
+        api_key=KEY,
+        transport=httpx.MockTransport(api),
+        sleep=lambda seconds: None,
+    )
+    monkeypatch.setattr("temper_cloud.cli._provider", lambda *arguments: provider)
+    return api, provider, Ledger(tmp_path / "state" / "launches.sqlite")
+
+
+def submitting(ledger, tmp_path, age, attempt="a1", provider="runpod", **options):
+    now = datetime.now(UTC) - timedelta(seconds=age)
+    plan = make_plan(tmp_path, provider=provider, attempt=attempt, now=now, **options)
+    ledger.reserve(plan, 150_000_000)
+    return plan
+
+
+def test_reconcile_leaves_a_launch_in_progress_alone(invoke, runpod, tmp_path):
+    _, provider, ledger = runpod
+    plan = submitting(ledger, tmp_path, age=30)
+    result = invoke("reconcile")
+    assert result.exit_code == 1
+    assert "a1: still being submitted" in result.stdout
+    row = ledger.find("a1")
+    assert (row["state"], row["settled"]) == ("submitting", None)
+
+    ledger.place("a1", provider.submit(plan))  # what the other terminal does next
+    row = ledger.find("a1")
+    assert (row["state"], row["settled"]) == ("queued", None)
+
+
+def test_reconcile_does_not_stop_a_modal_deployment_half_way(invoke, monkeypatch, tmp_path):
+    from fake_providers import FakeGateway
+    from support import config
+    from temper_cloud.ledger import Ledger
+    from temper_cloud.providers.modal import ModalProvider
+
+    gateway = FakeGateway()
+    provider = ModalProvider(config().modal, gateway=gateway)
+    monkeypatch.setattr("temper_cloud.cli._provider", lambda *arguments: provider)
+    ledger = Ledger(tmp_path / "state" / "launches.sqlite")
+    provider.create(submitting(ledger, tmp_path, age=1100, provider="modal"))
+    assert invoke("reconcile").exit_code == 1
+    assert gateway.stopped == []
+    assert ledger.find("a1")["state"] == "submitting"
+
+
+def test_a_lost_launch_is_released_once_it_cannot_appear_any_more(invoke, runpod, tmp_path):
+    _, provider, ledger = runpod
+    submitting(ledger, tmp_path, age=30)
+    ledger.update("a1", state="unknown")
+    result = invoke("reconcile")
+    assert "a1: not listed yet" in result.stdout
+    assert ledger.find("a1")["settled"] is None
+    submitting(ledger, tmp_path, age=provider.submit_seconds + 60, attempt="a2", run_id="run-2")
+    assert invoke("reconcile").exit_code == 1
+    row = ledger.find("a2")
+    assert (row["state"], row["settled"]) == ("failed", 0)
+
+
+def test_a_handle_withdraws_an_earlier_settlement(runpod, tmp_path):
+    _, _, ledger = runpod
+    plan = submitting(ledger, tmp_path, age=0)
+    ledger.update("a1", state="failed", settled=0)
+    ledger.place("a1", "pod1")
+    assert ledger.run_spend("run-1") == plan.reserved
+
+
+@pytest.mark.parametrize("command", [["reconcile", "--stop-stale"], ["cost", "--update"]])
+def test_one_attempt_that_cannot_be_checked_does_not_hide_the_others(
+    invoke, runpod, tmp_path, command
+):
+    api, provider, ledger = runpod
+    for index in (1, 2):
+        plan = submitting(ledger, tmp_path, 30 - index, f"a{index}", run_id=f"run-{index}")
+        ledger.place(f"a{index}", provider.submit(plan))
+    describe = provider.describe
+
+    def broken(handle):
+        if handle == "pod1":
+            raise ProviderError("GET /v2/pods/pod1 kept failing: HTTP 503")
+        return describe(handle)
+
+    provider.describe = broken
+    provider.billed = lambda handle: None
+    api.pods["pod2"].update({"status": "EXITED", "restarts": {"lastExitCode": 0}})
+    result = invoke(*command)
+    assert result.exit_code == 1
+    assert "kept failing: HTTP 503" in result.output
+    assert ledger.find("a1")["state"] == "queued"
+    assert ledger.find("a2")["state"] == "done"
+
+
+def test_a_serve_job_without_a_model_never_reserves_money(invoke, tmp_path):
+    from support import SERVE
+    from temper_cloud.ledger import Ledger
+
+    job = {**SERVE, "command": ["python", "-m", "http.server"]}
+    result = invoke("serve", str(write_job(tmp_path, job)), "--provider", "local")
+    assert result.exit_code == 2
+    assert "names no model" in result.stderr
+    assert Ledger(tmp_path / "state" / "launches.sqlite").attempts() == []
+
+
+@pytest.mark.parametrize(("provider", "short"), [("runpod", False), ("modal", True)])
+def test_a_job_that_its_cost_limit_cuts_short_says_so(invoke, provider, short):
+    job = "configs/jobs/sft_gemma4_e4b.yaml"
+    result = invoke("run", job, "--provider", provider, "--dry-run")
+    assert result.exit_code == 0, result.output
+    assert ("ends this job after 2.05 hours" in result.stderr) is short

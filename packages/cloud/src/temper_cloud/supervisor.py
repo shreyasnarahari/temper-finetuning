@@ -36,6 +36,7 @@ class Outcome:
     child_exit: int | None
     killed: bool = False
     elapsed_seconds: float = 0.0
+    earlier_seconds: float = 0.0  # what evicted containers of the same attempt used before
     cleanup_errors: list[str] = field(default_factory=list)
 
     @property
@@ -137,9 +138,10 @@ class Supervisor:
     def _copy_output(self, child: subprocess.Popen) -> None:
         assert child.stdout is not None
         log = open(self._log_path, "a", encoding="utf-8") if self._log_path else None
+        clean = self._redactor.lines()
         try:
             for raw in child.stdout:
-                line = self._redactor.text(raw.decode("utf-8", "replace").rstrip("\n"))
+                line = clean(raw.decode("utf-8", "replace").rstrip("\n"))
                 self._echo(line)
                 if log:
                     log.write(line + "\n")

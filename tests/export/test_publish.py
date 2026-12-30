@@ -118,6 +118,26 @@ def test_a_staged_build_is_pinned_and_served_from_its_revision(tmp_path, monkeyp
         fetch("e4-awq", pins, tmp_path / "served")
     with pytest.raises(StoreError):
         fetch("e4-q4", {"e4-q4": {**pin, "revision": "f" * 40}}, tmp_path / "served")
+    with pytest.raises(BuildError, match="e4-awq is unavailable: it does not load"):
+        gone = {"status": "unavailable", "reason": "it does not load"}
+        fetch("e4-awq", {"e4-awq": gone}, tmp_path / "served")
+
+
+def test_an_interrupted_download_of_a_build_is_not_served(tmp_path, monkeypatch):
+    monkeypatch.setenv("TEMPER_STORE_DIR", str(tmp_path / "store"))
+    pin = stage(built(tmp_path), "org/private", NONE)
+    download = LocalStore.download
+
+    def cut(self, prefix, destination, revision=None):
+        download(self, prefix, destination, revision)
+        (destination / "e4-q4.gguf").unlink()
+        raise ConnectionError("lost after the manifest had arrived")
+
+    monkeypatch.setattr(LocalStore, "download", cut)
+    with pytest.raises(ConnectionError):
+        fetch("e4-q4", {"e4-q4": pin}, tmp_path / "served")
+    monkeypatch.setattr(LocalStore, "download", download)
+    assert fetch("e4-q4", {"e4-q4": pin}, tmp_path / "served").sha256 == pin["sha256"]
 
 
 def test_a_public_repository_is_never_used_for_staging(tmp_path, monkeypatch):

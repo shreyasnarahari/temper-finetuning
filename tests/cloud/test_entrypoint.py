@@ -1,5 +1,6 @@
 """Event order, bounded shutdown and honest exit reasons."""
 
+import http.client
 import json
 import os
 import signal
@@ -18,7 +19,7 @@ from temper_cloud import entrypoint
 from temper_cloud.entrypoint import HardwareError, execute, inspect_container, parse_activity
 from temper_cloud.environment import container_environment, job_document
 from temper_cloud.exits import DONE, HARDWARE, INTERRUPTED, LIMIT_REACHED
-from temper_cloud.records import HubRecords, LocalRecords
+from temper_cloud.records import HubRecords, LocalRecords, open_records
 from temper_cloud.supervisor import EventLog, Limits, Supervisor
 
 PRELUDE = "import os, signal, sys, time\n"
@@ -204,6 +205,26 @@ def test_the_metrics_probe_sends_the_key(monkeypatch):
     assert asked == ["Bearer " + "k" * 8, None]
 
 
+@pytest.mark.parametrize(
+    "reply", [http.client.IncompleteRead(b"vllm:num"), http.client.BadStatusLine("x"), b"\xff\xfe"]
+)
+def test_a_broken_metrics_reply_does_not_end_the_server(monkeypatch, reply):
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *error):
+            return None
+
+        def read(self):
+            if isinstance(reply, Exception):
+                raise reply
+            return reply
+
+    monkeypatch.setattr(entrypoint.urllib.request, "urlopen", lambda request, timeout: Response())
+    assert entrypoint.server_activity(8000)() is None
+
+
 # The whole entrypoint
 
 
@@ -313,6 +334,18 @@ def test_a_restarted_container_gets_its_own_segment_and_less_time(environment, t
     assert seen[0] - seen[1] == pytest.approx(1000, abs=5)
 
 
+def test_the_outcome_counts_what_evicted_containers_used(environment, tmp_path):
+    values = environment(FINISH)
+    first, _ = run(values)
+    assert first.earlier_seconds == 0
+    folder = tmp_path / "records/run-1/attempts/a1"
+    document = json.loads((folder / "run.json").read_text("utf-8"))
+    (folder / "run.json").write_text(json.dumps({**document, "elapsed_seconds": 1000}), "utf-8")
+    second, _ = run(values)
+    assert second.earlier_seconds == 1000
+    assert record(tmp_path, "a1-r1")["elapsed_seconds"] < 1000, "a segment records its own time"
+
+
 def test_a_retry_cannot_reset_an_exhausted_budget(environment, tmp_path):
     values = environment(PRELUDE + "print('must not run')")
     earlier = LocalRecords(tmp_path / "records", "run-1")
@@ -360,6 +393,28 @@ def test_hub_records_share_the_run_branch():
     assert "run/r" in hub.branches
     with pytest.raises(FileExistsError, match="immutable"):
         records.put("a1", {"started.json": b'{"x": 2}'})
+
+
+def test_records_need_a_private_repository(monkeypatch):
+    hub = FakeHub()
+    monkeypatch.setattr("huggingface_hub.HfApi", lambda: hub)
+    environment = {"TEMPER_CKPT_REPO": "example/temper-ckpt"}
+    open_records(environment, "r").put("a1", {"started.json": b"{}"})
+    hub.private = False
+    with pytest.raises(RuntimeError, match="example/temper-ckpt is public"):
+        open_records(environment, "r")
+
+
+def test_a_key_printed_over_several_lines_never_reaches_the_log(tmp_path):
+    code = (
+        "print('before')\n"
+        "print('-----BEGIN RSA PRIVATE ' + 'KEY-----\\nMIIEowIBAAKCAQEA\\nq83vEjRWeJA=')\n"
+        "print('-----END RSA PRIVATE ' + 'KEY----- after')"
+    )
+    _, _, lines = supervise(code, log_path=tmp_path / "output.log")
+    masked = ["before", "[redacted]", "[redacted]", "[redacted]", "[redacted] after"]
+    assert lines == masked
+    assert (tmp_path / "output.log").read_text("utf-8").splitlines() == masked
 
 
 # Hardware checks

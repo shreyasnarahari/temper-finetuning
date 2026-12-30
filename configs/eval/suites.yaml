@@ -1,5 +1,5 @@
 # Written by temper-eval build-suites. Do not edit.
-suite_id: m1-6da401818bd9
+suite_id: m1-1d046190b4d4
 status: provisional
 split_algorithm: temper-split-v1
 seed_ranges:
@@ -18,7 +18,7 @@ seed_ranges:
   pilot:
   - 1300000
   - 1399999
-sandbox_hash: c683b09a59c47104e242f9dc79a3a43a1017e306fde67bec5172918693b029af
+sandbox_hash: 5f3d8ba973f4489754527989ee74063580f19e8b557ab68fec370972027194d9
 protocol:
   max_steps: 12
   greedy_attempts: 1
@@ -70,7 +70,7 @@ suites:
   heldout:
     path: configs/eval/tasks/heldout.jsonl
     count: 100
-    sha256: 027243785b13f64eb43c229fa4a2310d112ba33f1731c011534929c3e6304bad
+    sha256: 32d4f34c74495f90bc2375f8323357a9ce15e7f85555dc66c9bbe1016913c076
     per_domain:
       pr_review: 100
     per_policy:

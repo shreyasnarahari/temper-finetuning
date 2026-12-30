@@ -1,6 +1,10 @@
 """The shipped runs against the numbers in Plan 04, and what the commands refuse."""
 
 import json
+import os
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 import yaml
@@ -163,3 +167,76 @@ def test_grpo_refuses_adapter_dropout(tmp_path):
     path.write_text(yaml.safe_dump(document), "utf-8")
     with pytest.raises(ValidationError, match="dropout 0"):
         load_grpo(path)
+
+
+def test_an_interrupted_download_is_completed_later(monkeypatch, tmp_path):
+    """The manifest arrives before the shards. Alone it used to count as a finished download."""
+    from temper_engine.remote import LocalStore
+    from temper_train.cli import _fetch
+
+    monkeypatch.setenv("TEMPER_STORE_DIR", str(tmp_path / "store"))
+    store = LocalStore(tmp_path / "store", "frozen-toy")
+    files = {"data/toy/manifest.json": b"{}", "data/toy/sft/a.parquet": b"rows"}
+    store.pin("toy", store.commit(files, "freeze", None))
+    download = LocalStore.download
+
+    def cut(self, prefix, destination, revision=None):
+        download(self, prefix, destination, revision)
+        (destination / "data/toy/sft/a.parquet").unlink()
+        raise ConnectionError("lost")
+
+    monkeypatch.setattr(LocalStore, "download", cut)
+    with pytest.raises(ConnectionError):
+        _fetch(tmp_path, Path("data/toy"))
+    assert not (tmp_path / "data/toy").exists()
+    monkeypatch.setattr(LocalStore, "download", download)
+    _fetch(tmp_path, Path("data/toy"))
+    assert (tmp_path / "data/toy/sft/a.parquet").read_bytes() == b"rows"
+    assert [path.name for path in (tmp_path / "data").iterdir()] == ["toy"]
+
+    (tmp_path / "data/toy/manifest.json").unlink()
+    with pytest.raises(ValueError, match="has no manifest"):
+        _fetch(tmp_path, Path("data/toy"))
+    assert (tmp_path / "data/toy/sft/a.parquet").exists()
+
+
+def test_a_wrong_path_is_named_when_training_starts(monkeypatch, tmp_path):
+    values = {"TEMPER_RUN_ID": "r", "TEMPER_ATTEMPT_ID": "a", "TEMPER_OUTPUT_DIR": str(tmp_path)}
+    result = run(
+        "sft", "--config", str(tmp_path / "absent.yaml"), monkeypatch=monkeypatch, **values
+    )
+    assert result.exit_code == 2
+    assert "absent.yaml" in result.stderr
+
+
+ORDER = """
+import sys, types
+class Finder:
+    def find_spec(self, name, path=None, target=None):
+        if name == "unsloth":
+            print("transformers" in sys.modules or "trl" in sys.modules)
+            raise SystemExit(0)
+sys.meta_path.insert(0, Finder())
+from typer.testing import CliRunner
+from temper_train import cli
+import temper_train.config as config
+new = types.SimpleNamespace
+pins = new(order_sha256="a", ids_sha256="a")
+settings = new(loader="unsloth", parent=new(pinned=lambda: None), data=pins)
+config.load_sft = config.load_dpo = config.load_grpo = lambda path: settings
+sys.argv = ["temper-train", sys.argv[1], "--config", "x"]
+cli.app()
+"""
+
+
+@pytest.mark.parametrize("stage", ["sft", "dpo", "grpo"])
+def test_unsloth_is_imported_before_the_libraries_it_patches(stage, tmp_path):
+    pytest.importorskip("transformers", reason="needs the parity group")
+    values = {"TEMPER_RUN_ID": "r", "TEMPER_ATTEMPT_ID": "a", "TEMPER_OUTPUT_DIR": str(tmp_path)}
+    result = subprocess.run(
+        [sys.executable, "-c", ORDER, stage],
+        env={**os.environ, **values},
+        capture_output=True,
+        text=True,
+    )
+    assert result.stdout.strip() == "False", result.stderr

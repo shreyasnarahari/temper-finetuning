@@ -25,7 +25,9 @@ def open_store(run_id: str) -> CheckpointStore:
     repo = os.environ.get("TEMPER_CKPT_REPO")
     if not repo:
         raise RuntimeError("set TEMPER_CKPT_REPO, or TEMPER_STORE_DIR for a local store")
-    return HubStore(repo, run_id)
+    store = HubStore(repo, run_id)
+    store.require_private()
+    return store
 
 
 def find_latest(

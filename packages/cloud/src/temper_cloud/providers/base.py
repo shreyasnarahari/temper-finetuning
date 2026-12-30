@@ -7,16 +7,15 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..environment import served_model
 from ..readiness import NotReadyError, http_probe, wait_ready
 from ..resolve import SubmissionPlan
-from ..spec import Endpoint, JobState
+from ..spec import Endpoint, JobState, served_model
 
 TERMINAL: frozenset[str] = frozenset({"done", "failed", "stopped"})
 
 
 class ProviderError(RuntimeError):
-    """The provider refused or failed a request. Nothing was allocated."""
+    """The provider refused or failed a request. A failed ``submit`` allocated nothing."""
 
 
 class AuthError(ProviderError):
@@ -48,6 +47,7 @@ class BaseProvider(ABC):
     ready_timeout: float = 1800.0
     ready_interval: float = 5.0
     poll_interval: float = 10.0
+    submit_seconds: float = 60.0  # the longest that submit may take, with all its retries
 
     def __init__(
         self,
@@ -91,19 +91,32 @@ class BaseProvider(ABC):
         return self.describe(handle).state
 
     def submit(self, plan: SubmissionPlan, *, attempts: int = 3, lookups: int = 3) -> str:
-        """Allocate exactly once, even when a response is lost."""
-        for attempt in range(attempts):
+        """Allocate exactly once, even when a response is lost.
+
+        A ProviderError from here means that nothing was allocated. Once one request may have been
+        accepted, a later failure cannot prove that, so it is reported as unknown.
+        """
+        unclear: UnknownSubmissionError | None = None
+        for _ in range(attempts):
             try:
                 return self.create(plan)
-            except UnknownSubmissionError:
-                for lookup in range(lookups):
-                    handle = self.find(plan.job.attempt_id)
-                    if handle is not None:
-                        return handle
-                    self._sleep(2.0 * (lookup + 1))
-                if attempt == attempts - 1:
+            except UnknownSubmissionError as error:
+                unclear = error
+            except ProviderError as error:
+                if unclear is None:
                     raise
-        raise AssertionError("unreachable")
+                raise UnknownSubmissionError(f"{unclear}; the retry failed: {error}") from error
+            for lookup in range(lookups):
+                try:
+                    handle = self.find(plan.job.attempt_id)
+                except ProviderError as error:
+                    message = f"{unclear}; looking for the job failed: {error}"
+                    raise UnknownSubmissionError(message) from error
+                if handle is not None:
+                    return handle
+                self._sleep(2.0 * (lookup + 1))
+        assert unclear is not None
+        raise unclear
 
     def serve(
         self,
@@ -130,7 +143,7 @@ class BaseProvider(ABC):
         except BaseException as error:
             try:
                 self.stop(handle)
-            except StopFailedError as stop_error:
+            except (StopFailedError, ProviderError) as stop_error:
                 raise StopFailedError(f"{stop_error}; serving failed with: {error}") from error
             raise
         return Endpoint(provider=self.name, base_url=url, model=model, handle=handle)

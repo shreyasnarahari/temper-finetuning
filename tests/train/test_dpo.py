@@ -298,10 +298,10 @@ def test_a_stop_a_kill_and_a_signal_all_continue_exactly(control, data, parent, 
     code, rest = leg(tmp_path / "stop", data, parent, "a2")
     assert code == DONE
     assert_same(control, tmp_path / "stop", [first, rest], data)
-    # The panel history came along with the checkpoint.
+    # The panel history came along with the checkpoint. The resume did not repeat its last score.
     state = LocalStore(tmp_path / "stop" / "store", "r")
     saved = json.loads(state.read_bytes("checkpoints/step-000003/trainer_state.json"))
-    assert [e["step"] for e in saved["log_history"] if "panel" in e] == [0, 1, 2, 2, 3]
+    assert [e["step"] for e in saved["log_history"] if "panel" in e] == [0, 1, 2, 3]
 
     class Kill(transformers.TrainerCallback):
         def on_substep_end(self, args, state, control, **kwargs):
@@ -445,3 +445,37 @@ def test_a_broken_loss_is_never_saved(data, parent, tmp_path):
     with pytest.raises((TrainingHaltedError, ValueError)):
         leg(tmp_path, data, parent, "a1", loader=broken)
     assert complete_steps(LocalStore(tmp_path / "store", "r")) == []
+
+
+def test_repeated_pairs_do_not_fill_the_panel(data):
+    """The qualification repeats a few pairs, and all copies of one sort next to each other."""
+    count, copies = len(data.ids), 8
+    repeated = dpo.PairSet(
+        data.ids * copies, "x", data.examples * copies, data.reasons * copies, data.family
+    )
+    rows = dpo.panel_rows(repeated, count, 3407)
+    assert sorted(repeated.ids[row] for row in rows) == sorted(data.ids)
+    assert rows == dpo.panel_rows(data, count, 3407)
+
+
+def test_a_resume_does_not_interrupt_a_series_of_declines(data, parent, tmp_path, monkeypatch):
+    """Each measurement is worse than the one before, except that a resume repeats the last."""
+    histories = []
+
+    class Falling(dpo.Panel):
+        def _record(self, state, control):
+            self.step = state.global_step
+            super()._record(state, control)
+            scores = [entry[dpo.PANEL] for entry in state.log_history if dpo.PANEL in entry]
+            histories.append([score["chosen_per_token"] for score in scores])
+
+        def measure(self):
+            return dict.fromkeys(("chosen_per_token", "rejected_per_token"), -1.0 - self.step)
+
+    monkeypatch.setattr(dpo, "Panel", Falling)
+    leg(tmp_path, data, parent, "a1", stop_after=2)
+    leg(tmp_path, data, parent, "a2")
+    assert histories[2] == histories[3] == [-1.0, -2.0, -3.0], "the resume adds nothing"
+    assert histories[-1] == [-1.0, -2.0, -3.0, -4.0]
+    alarms = [row["displaced"] for row in read_trace_rows(tmp_path / "a2" / "panel.jsonl")]
+    assert alarms == [False, True]

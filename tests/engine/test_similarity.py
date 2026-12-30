@@ -191,7 +191,7 @@ def test_short_instructions_match_whole_requests_only():
 
 def test_the_index_covers_every_recorded_instruction():
     index = load_evaluation(ROOT, SUITES, sandbox_hash())
-    assert (index.count, index.suite_id) == (5933, "m1-6da401818bd9")
+    assert (index.count, index.suite_id) == (5933, "m1-1d046190b4d4")
     for name in ("dev", "test", "heldout"):
         for task in read_jsonl(ROOT / f"configs/eval/tasks/{name}.jsonl", Task)[::20]:
             assert index.hits([user(task.instruction)]), task.task_id

@@ -8,7 +8,7 @@
 | Recorded golden episodes replayed | 120 of 120 | `uv run python -m temper_sandbox.golden check` |
 | Sandbox test time, one process | 18.7 s (limit 60 s) | `uv run pytest tests/sandbox --durations=10` |
 | Training rows lost to the 13-word overlap rule | 0 in every template | `tests/sandbox/test_templates.py` |
-| Suite | `m1-6da401818bd9`, provisional, 100 / 300 / 100 | `uv run temper-eval validate-suites` |
+| Suite | `m1-1d046190b4d4`, provisional, 100 / 300 / 100 | `uv run temper-eval validate-suites` |
 
 Slowest test: 1.3 s, two processes with different `PYTHONHASHSEED` values computing the same hashes.
 

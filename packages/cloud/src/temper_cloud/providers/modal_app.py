@@ -6,8 +6,10 @@ module in its own interpreter, and the container imports it again with the same 
 
 import json
 import os
+import socket
 import subprocess
 import sys
+import time
 from datetime import UTC, datetime
 from typing import Any
 
@@ -56,7 +58,8 @@ def run_job() -> dict[str, Any]:
     return {
         "reason": outcome.reason,
         "exit_code": outcome.exit_code,
-        "elapsed_seconds": outcome.elapsed_seconds,
+        # Modal bills every container of this call, so the evicted ones count as well.
+        "elapsed_seconds": outcome.earlier_seconds + outcome.elapsed_seconds,
         "cleanup_errors": outcome.cleanup_errors,
     }
 
@@ -64,7 +67,35 @@ def run_job() -> dict[str, Any]:
 def serve_model() -> None:
     if datetime.now(UTC) >= datetime.fromisoformat(DOCUMENT["stop_at"]):
         raise RuntimeError("this endpoint has passed its stop time")
-    subprocess.Popen([sys.executable, "-m", "temper_cloud.entrypoint"])
+    process = subprocess.Popen([sys.executable, "-m", "temper_cloud.entrypoint"])
+    wait_for_port(process, DOCUMENT["port"], SETTINGS["function"]["startup_timeout"])
+
+
+def wait_for_port(process: subprocess.Popen, port: int, timeout: float) -> None:
+    """Return once the server listens. Modal alone would wait on after the process has died, and
+    bill the GPU for it."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        code = process.poll()
+        if code is not None:
+            stop_app()
+            raise RuntimeError(f"the entrypoint exited with {code} before the server was up")
+        try:
+            socket.create_connection(("127.0.0.1", port), timeout=1).close()
+            return
+        except OSError:
+            time.sleep(1)
+    stop_app()
+    raise RuntimeError(f"the server did not listen on port {port} within {timeout:.0f}s")
+
+
+def stop_app() -> None:
+    """End the whole app. Otherwise the launcher's next probe starts another container, which fails
+    in the same way. If Modal refuses this, the error that follows still ends the container."""
+    try:
+        modal.App.lookup(SETTINGS["app"]).stop()
+    except Exception as error:
+        print(f"could not stop the app: {type(error).__name__}: {error}", flush=True)
 
 
 if DOCUMENT["kind"] == "batch":

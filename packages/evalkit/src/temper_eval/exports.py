@@ -102,11 +102,25 @@ def model_run(row: ExportRow, pin: Mapping[str, Any]) -> ModelRun:
     )
 
 
+def _pins(grid: Grid, root: Path) -> dict[str, dict[str, Any]]:
+    path = root / grid.staged
+    return json.loads(path.read_text("utf-8")) if path.exists() else {}
+
+
 def staged_runs(grid: Grid, root: Path) -> dict[str, ModelRun]:
     """Only builds that have a staged revision can be scored."""
-    path = root / grid.staged
-    pins = json.loads(path.read_text("utf-8")) if path.exists() else {}
+    pins = {name: pin for name, pin in _pins(grid, root).items() if _state(pin) != "unavailable"}
     return {row.run_id: model_run(row, pins[row.run_id]) for row in grid.runs if row.run_id in pins}
+
+
+def _state(pin: Mapping[str, Any]) -> str:
+    return pin.get("status", "staged")
+
+
+def unavailable(grid: Grid, root: Path) -> dict[str, str]:
+    """Builds that cannot exist, with the reason that was written down for each."""
+    pins = _pins(grid, root).items()
+    return {name: pin["reason"] for name, pin in pins if _state(pin) == "unavailable"}
 
 
 # Completeness
@@ -244,7 +258,7 @@ def table(
     seed: int = 20261226,
 ) -> tuple[list[dict[str, Any]], dict[str, list[dict[str, Any]]]]:
     """28 rows, one per build and split, and every changed outcome. Gaps carry their reason."""
-    missing = missing_keys(grid, suite, root, results)
+    missing, gone = missing_keys(grid, suite, root, results), unavailable(grid, root)
     lines, regressions = [], {}
     for row in grid.runs:
         for split in REPORTED:
@@ -265,10 +279,12 @@ def table(
             absent = sum(key[1] == split for key in missing[row.run_id])
             rows = _split(results, row.run_id, split)
             if absent:
-                unstaged = row.run_id not in runs
-                line["reason"] = (
-                    "not staged" if unstaged else f"{absent} of {tasks} tasks not scored"
-                )
+                if row.run_id in gone:
+                    line["reason"] = f"unavailable: {gone[row.run_id]}"
+                elif row.run_id not in runs:
+                    line["reason"] = "not staged"
+                else:
+                    line["reason"] = f"{absent} of {tasks} tasks not scored"
                 lines.append(line)
                 continue
             line |= _facts(rows)

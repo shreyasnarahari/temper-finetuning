@@ -371,8 +371,9 @@ def compare_two_hunks(facts: Facts) -> Case:
 def inspect_two_checks(facts: Facts) -> Case:
     prs = facts.table("prs")
     broken = facts.pick("prs", lambda r: bool(_failed_required(r)))
-    other = facts.pick("prs", lambda r: not _failed_required(r))
     check = _failed_required(prs[broken])[0]
+    # The same check may be optional elsewhere and fail there too. Then both answers would be right.
+    other = facts.pick("prs", lambda r: not _failed_required(r) and _failed_optional(r) != check)
     first, second = facts.rng.sample((broken, other), 2)
     return Case(
         ask=[

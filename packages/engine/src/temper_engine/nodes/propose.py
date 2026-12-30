@@ -5,6 +5,7 @@ from random import Random
 from typing import Any
 
 from langgraph.types import Overwrite
+from temper_sandbox.core.errors import UnusableSeedError
 from temper_sandbox.core.hashing import stable_hash
 from temper_sandbox.core.records import Message, Task
 from temper_sandbox.core.rng import make_rng
@@ -120,7 +121,10 @@ def _fresh(engine: Engine, name: str, rng: Random, chosen: set[str]) -> Task | N
     domain, seeds = load_domain(domain_name), RANGES["train"]
     index = engine.duplicates()
     for _ in range(SEED_TRIES):
-        task = domain.task(template, rng.randrange(seeds.start, seeds.stop), "train")
+        try:
+            task = domain.task(template, rng.randrange(seeds.start, seeds.stop), "train")
+        except UnusableSeedError:
+            continue
         if task.task_id in chosen or engine.ledger.was_proposed(task.task_id):
             continue
         if engine.evaluation.hits([Message(role="user", content=task.instruction)]):

@@ -4,7 +4,7 @@
 
 **Status — BLOCKED on inputs. The code and offline proofs of 06A–06F are complete. Nothing was merged, scored or published, because no adapter has been selected, no dataset exists and the suite is provisional.**
 
-**Last updated 2026-12-27 (Asia/Kolkata), Codex**
+**Last updated 2026-12-31 (Asia/Kolkata), Claude Code**
 
 **Next action — none in this plan until M4, M5 or M6 has selected an adapter. Then copy its pins into `configs/export/<model>.yaml` and follow "Restore and verify". The models are independent: the 31B only needs M4.**
 
@@ -24,7 +24,7 @@ Check each dependency before using it. Record the revision you actually loaded, 
 | Source | Input to verify | Actual identity and check |
 | --- | --- | --- |
 | [Handoff 01](01-foundation-and-cloud.md) | Image versions, CPU capacity, recovery and final cost ledger | No registry digests, no credentials, $0 spent. Modal has a price for the CPU merge, RunPod has none. Blocks every job |
-| [Handoff 02](02-sandbox-and-evaluation.md) | Suite hashes, scoring runtime and reference comparisons | `m1-6da401818bd9`, still provisional. 300 test and 100 heldout tasks joined with the 14 builds. No base has been scored |
+| [Handoff 02](02-sandbox-and-evaluation.md) | Suite hashes, scoring runtime and reference comparisons | `m1-1d046190b4d4`, still provisional. 300 test and 100 heldout tasks joined with the 14 builds. No base has been scored |
 | [Handoff 03](03-data-engine-and-dataset.md) | Dataset commit, license evidence, calibration eligibility and audit | No v0.1 and no audit. Licenses of the three public sources read again on 2026-12-27. Blocks calibration and the dataset card |
 | [Handoff 04](04-training-math-and-sft.md) | 31B SFT and the two parent lineages, base weights and tokenizer digests | **No adapter exists.** Tensor names, shapes and sizes of all three bases were read at their pinned revisions and fit the merge |
 | [Handoff 05](05-dpo-and-grpo.md) | DPO and GRPO adapter revisions, composition order and missed targets | **No adapter exists.** Its rule is enforced: only the last adapter is merged |
@@ -110,6 +110,7 @@ Append one entry per session. Keep the summary above current and preserve earlie
 
 | Date and owner | Revision | Steps attempted | Outcomes and evidence | Next action |
 | --- | --- | --- | --- | --- |
+| 2026-12-31, Claude Code | On top of `d8accdd`, see `git log` | 06D, 06E review fixes | A build that is marked `unavailable` in `staged.json` keeps its reason in the tables and no longer breaks the reports of the others. `serve.py` names a downloaded build only when it is complete. The tables of `docs/results/m7` were written again for the new suite ID. CPU suite: 1,657 passed, 17 skipped. Parity environment, `tests/train tests/export`: 645 passed. `ruff check .`, `ruff format --check .`, `uv lock --check`, `temper-cloud reconcile` and `tests/gpu_preferences.py` (`dpo` and `grpo`, in the training image, same losses as recorded) exited 0. No live jobs or spend. | Unchanged |
 | 2026-12-27, Codex | Uncommitted on `ff28891` | 06A, 06D–06F review fixes | Staging preserves and checks merge ancestry, including carried lineage on quantized builds. Rebuild older pins lacking lineage. `tests/export/test_publish.py` covers vocabulary checks, Hub metadata and release conflicts. Local scan of cached Gemma 31B, E4B and Ministral tokenizer assets passed (exit 0). `uv run --no-sync python packages/export/register.py` regenerated `docs/results/m7/release.json` (exit 0, 14 unbuilt artifacts with tested loader commands). No live upload or real merge because the adapters are unselected. CPU `uv run --no-sync pytest -n auto` exited 0 (1,580 passed, 14 skipped). `~/.cache/temper/venv-parity/bin/python -m pytest -n 4 tests/train tests/export` exited 0 (632 passed, one PyTorch warning). `uv run --no-sync temper-cloud reconcile` exited 0. No live jobs or spend. | Once selected, pin the first model in `configs/export/` and rerun `packages/export/register.py`. |
 | 2026-12-27, Cursor | Uncommitted review fixes | None. Review repairs | `serve.py` refuses to start without `VLLM_API_KEY`. Parity export tests passed in the 622-test run | Unchanged |
 | 2026-12-27, Claude Code | Uncommitted, on `ff28891` | 06A to 06F without a model | 1,546 CPU and 592 parity tests pass, 15 toy builds through the real converters and servers. Nothing merged, scored or published, no spend | A selected adapter |

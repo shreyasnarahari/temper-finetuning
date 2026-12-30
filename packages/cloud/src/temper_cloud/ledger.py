@@ -152,6 +152,16 @@ class Ledger:
             if updated.rowcount != 1:
                 raise KeyError(attempt_id)
 
+    def place(self, attempt_id: str, handle: str) -> None:
+        """Record an allocation. It withdraws any earlier guess that the attempt cost nothing."""
+        with self._connect(write=True) as db:
+            updated = db.execute(
+                "UPDATE attempts SET handle=?, state='queued', settled=NULL WHERE attempt_id=?",
+                (handle, attempt_id),
+            )
+            if updated.rowcount != 1:
+                raise KeyError(attempt_id)
+
     def attempts(self, since: str | None = None) -> list[dict[str, Any]]:
         with self._connect() as db:
             rows = db.execute(

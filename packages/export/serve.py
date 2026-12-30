@@ -72,9 +72,14 @@ def fetch(artifact: str, pins: Mapping[str, Any], target: Path) -> Build:
     if artifact not in pins:
         raise BuildError(f"{artifact} is not staged; {STAGED} does not list it")
     pin = pins[artifact]
+    if pin.get("status") == "unavailable":
+        raise BuildError(f"{artifact} is unavailable: {pin['reason']}")
     directory = target / f"{artifact}@{pin['revision']}"
     if not (directory / MANIFEST).exists():
-        open_staging(pin["repository"], artifact).download("", directory, pin["revision"])
+        # The manifest is small and can arrive before the weights, so it proves nothing by itself.
+        partial = target / f".{directory.name}.partial"
+        open_staging(pin["repository"], artifact).download("", partial, pin["revision"])
+        partial.rename(directory)
     build = load_download(directory)
     if build.sha256 != pin["sha256"] or build.manifest["artifact"] != artifact:
         raise BuildError(f"{pin['repository']}@{pin['revision']} is not the released {artifact}")

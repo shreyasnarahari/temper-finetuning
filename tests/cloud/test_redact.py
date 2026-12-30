@@ -49,3 +49,23 @@ def test_overlapping_values_are_masked_whole():
 def test_ordinary_text_is_untouched():
     text = "step 30 loss=1.25 checkpoint at checkpoints/step-000030"
     assert Redactor([SENTINEL]).text(text) == text
+
+
+HEADER, FOOTER = "-----BEGIN PRIVATE " + "KEY-----", "-----END PRIVATE " + "KEY-----"
+
+
+def test_a_whole_key_is_masked():
+    text = f"key:\n{HEADER}\nMIIEow\nIBAAKC\n{FOOTER}\nstep 1"
+    assert Redactor().text(text) == f"key:\n{MASK}\nstep 1"
+    assert Redactor().text(f"{HEADER}\nMIIEow") == MASK, "the end may be missing"
+    assert Redactor().data([f"{HEADER}\\nMIIEow\\n{FOOTER}"]) == [MASK]
+
+
+def test_a_stream_forgets_a_key_that_never_ends():
+    clean = Redactor().lines()
+    assert clean(HEADER) == MASK
+    lines = [clean("step 1") for _ in range(400)]
+    assert lines[0] == MASK
+    assert lines[-1] == "step 1", "a stray header must not hide the rest of a log"
+    assert clean(f"{HEADER}MII{FOOTER} ok") == f"{MASK} ok"
+    assert clean("step 2") == "step 2"

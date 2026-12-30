@@ -4,7 +4,7 @@
 
 **Status — 02A–02D COMPLETE. 02E complete except for freezing. 02F BLOCKED on the owner setup in [Handoff 01](01-foundation-and-cloud.md#owner-setup).**
 
-**Last updated 2026-12-27 (Asia/Kolkata), Codex**
+**Last updated 2026-12-31 (Asia/Kolkata), Claude Code**
 
 **Next action — once endpoints are available, serve each base with `temper-cloud serve <serve_job>` and probe difficulty on pilot seeds. Then freeze the suite and score the three bases. Plan 03 work with fake generation can start now.**
 
@@ -44,10 +44,10 @@ The third column contains proposed locations. Fill the last column with the actu
 
 | Item | Record these details | Planned location | Actual evidence |
 | --- | --- | --- | --- |
-| Sandbox identity | Code and fixture digests, clock origin, schema version, verified replay command | `packages/sandbox/src/temper_sandbox/` | Sandbox hash `c683b09a59c47104e242f9dc79a3a43a1017e306fde67bec5172918693b029af`, clock origin 2026-01-01T00:00:00Z, schema version 1. `python -m temper_sandbox.golden check` |
+| Sandbox identity | Code and fixture digests, clock origin, schema version, verified replay command | `packages/sandbox/src/temper_sandbox/` | Sandbox hash `5f3d8ba973f4489754527989ee74063580f19e8b557ab68fec370972027194d9`, clock origin 2026-01-01T00:00:00Z, schema version 1. `python -m temper_sandbox.golden check` |
 | Coverage | Tools and templates per domain, goldens passed, wrong cases detected, longest tests and total seconds | `docs/results/m1/coverage.json` | 10 tools and 20 templates per domain, 360 of 360 goldens, 1,641 of 1,641 wrong policies |
 | First fixture | Exact ops seed, expected final hash, counterexample and replay test selector | `tests/sandbox/` | Seed 101, final hash `c197140d716eb4c6dae401aad157f8f899b7702b30b0c314662276d2de666ae2`, `tests/sandbox/test_first_fixture.py` |
-| Evaluation freeze | Dev/test/heldout IDs, 100/300/100 counts, seed ranges and each digest | `configs/eval/suites.yaml` | `m1-6da401818bd9`, provisional. File digests inside. Pilot seeds 1,300,000–1,399,999 |
+| Evaluation freeze | Dev/test/heldout IDs, 100/300/100 counts, seed ranges and each digest | `configs/eval/suites.yaml` | `m1-1d046190b4d4`, provisional. File digests inside. Pilot seeds 1,300,000–1,399,999 |
 | Overlap input | External IDs, instruction index revision, normalizer, benchmark scorer pins | `configs/eval/` | `external.json` pins 7 sources. `instruction_index.jsonl` holds 5,433 instructions. Normalizer: case-folded words, windows of 13 |
 | Base models | Three run IDs, model/tokenizer/parser revisions, precisions, 4,800 internal attempt keys, external counts | `docs/results/m1/baselines.json` | Absent. Revisions, precisions and jobs are pinned in `configs/eval/bases.yaml` |
 
@@ -55,7 +55,7 @@ The third column contains proposed locations. Fill the last column with the actu
 
 Run `uv run pytest tests/sandbox tests/evalkit --durations=10`. Replay the recorded ops case and run `uv run temper-eval validate-suites --config configs/eval/suites.yaml`. Compare digests to the handoff. Do not regenerate frozen tasks to make a mismatch disappear.
 
-- `uv run temper-eval validate-suites` from the repository root prints `m1-6da401818bd9 is valid (provisional): dev 100, test 300, heldout 100`.
+- `uv run temper-eval validate-suites` from the repository root prints `m1-1d046190b4d4 is valid (provisional): dev 100, test 300, heldout 100`.
 - Results go to `outputs/eval/<suite>/<run>.sqlite`; keep `TEMPER_EVAL_STORE` on a local Linux disk. Restart with `uv run temper-eval run --run-id base-gemma4-e4b-bf16 --resume`. The first new result is attempt 1 of 1,600.
 - No provider job was created. The local check containers have been removed.
 - 0 rented GPU hours, $0. Baselines draw on the shared 5–6 hour evaluation allowance. Measure episodes per second on the first base before starting the others.
@@ -79,6 +79,7 @@ Append one entry per session. Keep the summary above current and preserve earlie
 
 | Date and owner | Revision | Steps attempted | Outcomes and evidence | Next action |
 | --- | --- | --- | --- | --- |
+| 2026-12-31, Claude Code | On top of `d8accdd`, see `git log` | 02D, 02E review fixes | **The suite is now `m1-1d046190b4d4`.** `pr_review/inspect_two_checks` had two right answers in 237 of 2,000 seeds, among them the listed task 1200148. Now 0 of 2,000. Three heldout tasks and one golden episode changed, dev and test did not. No model had been scored, so nothing has to be repeated. A seed whose drawn values make no fair task raises `UnusableSeedError`, and whoever chooses seeds takes another. A conversation that outgrows the context now counts as a failed attempt instead of ending the run. Numbers and text that JSON cannot hold are malformed replies. `temper-eval validate-suites`, `python -m temper_sandbox.golden check` and `python -m temper_sandbox.coverage` exited 0 (360 of 360, 1,641 of 1,641). CPU suite: 1,657 passed, 17 skipped. Parity environment, `tests/train tests/export`: 645 passed. `ruff check .`, `ruff format --check .`, `uv lock --check`, `temper-cloud reconcile` and `tests/gpu_preferences.py` (`dpo` and `grpo`, in the training image, same losses as recorded) exited 0. No live jobs or spend. | Unchanged |
 | 2026-12-27, Codex | Uncommitted on `ff28891` | 02F review fixes | The scorer checks the loaded revision directory before starting or resuming. `tests/evalkit/test_runner.py` covers vLLM, llama-server and SFT. `tests/evalkit/test_stages.py` exercises both stage decisions with separate matrices. Real scoring skipped because no model is served. CPU `uv run --no-sync pytest -n auto` exited 0 (1,580 passed, 14 skipped). `uv run --no-sync temper-cloud reconcile` exited 0. No live jobs or spend. | When endpoints are available, run `temper-eval check-server` and `temper-eval probe` for each base. |
 | 2026-12-27, Cursor | Uncommitted review fixes | None. Review repairs | Scoring commands call `validate()` and `endpoint.verify()`. Dev selection checks the frozen task IDs. `decide` binds the candidate run and revision. Local 32-character revisions can enter the matrix. `uv run pytest tests/evalkit`: passed as part of 1556 CPU tests | Unchanged |
 | 2026-12-27, Claude Code | During Plan 06 | None. Note only | vLLM turns text messages into lists for Gemma, and its template then adds a space after the system prompt that training never had. The Gemma serving jobs now pass `--chat-template-content-format string`. No base has been scored, so nothing has to be repeated | Before scoring any base, run `temper-eval check-server --prompts configs/export/prompts/<model>.json` against it |

@@ -13,7 +13,7 @@ from random import Random
 from typing import Any, Literal
 
 from .answers import Answers, AsksFor, Ordered, Rule, Says, render
-from .errors import CONTRACT_ERRORS, InternalToolError, ToolError
+from .errors import CONTRACT_ERRORS, InternalToolError, ToolError, UnusableSeedError
 from .hashing import canonical_json
 from .records import CallPolicy, Message, Split, Task, ToolCall, ToolSpec, Verdict
 from .rng import make_rng
@@ -318,7 +318,7 @@ class SandboxDomain:
             raise InternalToolError(f"{label}: only clarify templates ask for a detail")
         for key, rule in case.rules.items():
             if isinstance(rule, Says | Answers | Ordered) and rule.value == rule.wrong:
-                raise InternalToolError(f"{label}: rule {key} has no near miss")
+                raise UnusableSeedError(f"{label}: rule {key} has no near miss")
 
     def _check_work_remains(self, template: Template, case: Case, state: dict[str, Any]) -> None:
         """Refuse a task that is already solved, or whose target does not differ from the start."""

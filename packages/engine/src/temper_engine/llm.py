@@ -10,6 +10,7 @@ record, an ID or a decision.
 import asyncio
 import json
 import os
+import re
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
@@ -23,6 +24,12 @@ from .parsers import Family, parse_reply
 from .wire import wire_messages, wire_tools
 
 RETRY_STATUS = frozenset({408, 409, 425, 429, 500, 502, 503, 504})
+# How vLLM and llama-server refuse a conversation that is too long. Both answer HTTP 400.
+_TOO_LONG = re.compile(
+    r"maximum context length|maximum model length|exceed_context_size_error"
+    r"|exceeds the available context size",
+    re.I,
+)
 
 
 class EndpointError(RuntimeError):
@@ -116,6 +123,8 @@ class ChatEndpoint:
         limit = served[name].get("max_model_len")
         if self.context and limit and limit < self.context:
             raise EndpointError(f"{name} accepts {limit} tokens, the campaign needs {self.context}")
+        # Only vLLM lists its limit. llama-server says that a prompt is too long when it gets one.
+        self.context = self.context or limit
 
     async def models(self) -> dict[str, dict[str, Any]]:
         """What the server lists. An adapter names its base as `parent` and its files as `root`."""
@@ -206,6 +215,8 @@ class ChatEndpoint:
                 )
             if status == 200:
                 return reply
+            if status == 400 and _TOO_LONG.search(response.text):
+                raise ContextOverflowError(response.text[:300])
             if status and status not in RETRY_STATUS:
                 raise EndpointError(f"{failure}: {response.text[:300]}")
         raise PolicyTransportError(f"{failure} after {self.attempts} attempts")
@@ -251,8 +262,11 @@ class ChatPolicy:
         decoding: Decoding,
         seed: int = 0,
         observe: Observer | None = None,
+        *,
+        overflow_is_a_reply: bool = False,
     ) -> None:
         self._endpoint = endpoint
+        self._overflow_is_a_reply = overflow_is_a_reply
         self._observe = observe
         self._family = family
         self._decoding = decoding
@@ -282,8 +296,13 @@ class ChatPolicy:
 
     async def act(self, messages: list[Message], tools: list[ToolSpec]) -> Message:
         body = self.request(messages, tools)
-        await self._endpoint.ensure_fits(body)
-        reply = await self._endpoint.complete(body, self._observe)
+        try:
+            await self._endpoint.ensure_fits(body)
+            reply = await self._endpoint.complete(body, self._observe)
+        except ContextOverflowError as error:
+            if not self._overflow_is_a_reply:
+                raise
+            raise MalformedReplyError("", f"no room for a reply: {error}") from error
         choice, usage = reply["choices"][0], reply.get("usage") or {}
         text = choice["message"].get("content") or ""
         self.raw_turns.append(text)

@@ -4,7 +4,7 @@ import json
 
 import httpx
 import pytest
-from fake_hub import FakeHub
+from fake_hub import FakeHub, http_error
 from temper_train.checkpoint import (
     MANIFEST,
     CheckpointWriter,
@@ -16,7 +16,7 @@ from temper_train.checkpoint import (
     step_dir,
 )
 from temper_train.identity import IncompatibleRunError
-from temper_train.store import HubStore, LocalStore, StaleWriterError
+from temper_train.store import HubStore, LocalStore, StaleWriterError, StoreError
 
 IDENTITY = {"lr": 0.02, "tokenizer": "tok@1", "data": {"sha256": "aa"}, "effective_batch": 16}
 RNG = ["training_state/rng.bin"]
@@ -201,3 +201,31 @@ def test_retention_keeps_two_and_pins_survive(open_store, payload, tmp_path):
 def test_missing_rng_state_is_rejected(open_store, payload):
     with pytest.raises(ValueError, match="RNG state files are missing"):
         writer(open_store()).save(payload("p"), at(30), ["training_state/absent.bin"])
+
+
+def test_every_request_of_a_save_may_fail_once(payload, tmp_path):
+    """One bad reply at any point used to end a paid run."""
+    hub = FakeHub()
+    methods = ("create_branch", "create_commit", "list_repo_refs", "list_repo_tree")
+    methods += ("snapshot_download", "hf_hub_download")
+    store = HubStore("example/temper-ckpt", "r1", api=hub, sleep=lambda seconds: None)
+    active = writer(store)
+    for step in (30, 40, 50):
+        for method in methods:
+            hub.faults.setdefault(method, []).append((http_error(502), step == 40))
+        active.save(payload(f"p{step}", f"w{step}".encode()), at(step), RNG)
+    assert complete_steps(store) == [40, 50]
+    assert restore_latest(store, tmp_path / "out", IDENTITY).step == 50
+
+
+def test_checkpoints_need_a_private_repository(monkeypatch):
+    from temper_train import hub_ckpt
+
+    hub = FakeHub()
+    monkeypatch.delenv("TEMPER_STORE_DIR", raising=False)
+    monkeypatch.setenv("TEMPER_CKPT_REPO", "example/temper-ckpt")
+    monkeypatch.setattr("huggingface_hub.HfApi", lambda: hub)
+    assert hub_ckpt.open_store("r1").head() is None
+    hub.private = False
+    with pytest.raises(StoreError, match="example/temper-ckpt is public"):
+        hub_ckpt.open_store("r1")

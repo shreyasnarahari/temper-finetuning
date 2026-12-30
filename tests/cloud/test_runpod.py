@@ -8,7 +8,7 @@ import pytest
 from fake_providers import KEY, FakeRunPod
 from support import BATCH, DOLLAR, NOW, SERVE, FakeTime, config, make_plan
 from temper_cloud.exits import INTERRUPTED, LIMIT_REACHED, PLANNED_STOP
-from temper_cloud.launch import launch, refresh
+from temper_cloud.launch import launch, refresh, serve
 from temper_cloud.ledger import Ledger
 from temper_cloud.providers.base import (
     AuthError,
@@ -254,3 +254,98 @@ def test_missing_credentials_stop_before_any_request(tmp_path):
     provider = RunPodProvider(config().runpod)
     with pytest.raises(AuthError, match="RUNPOD_API_KEY is not set"):
         provider.submit(make_plan(tmp_path))
+
+
+def test_a_retry_goes_on_at_the_gpu_whose_reply_was_lost(api, provider, tmp_path):
+    """The first card has capacity again by then. Starting over would place a second pod."""
+    api.unplaceable = {ADA[0]}
+    create, seen = api.create, []
+
+    def lossy(key, body):
+        seen.append(key)
+        reply = create(key, body)
+        if len(seen) == 2:
+            api.unplaceable = set()
+            raise httpx.ReadTimeout("lost")
+        return reply
+
+    api.create = lossy
+    api.hide_from_listing = 3
+    handle = provider.submit(make_plan(tmp_path))
+    assert seen == ["a1-g0", "a1-g1", "a1-g1"]
+    assert list(api.pods) == [handle]
+    assert api.pods[handle]["gpu"]["id"] == ADA[1]
+
+
+def listing_fails(api):
+    """RunPod accepts the pod, loses the reply and then cannot list its pods."""
+    api.create_faults = [httpx.ReadTimeout("lost")]
+    api.listing = lambda: httpx.Response(503, json={})
+
+
+def retry_is_refused(api):
+    """The first request may have been accepted, so a refused second one proves nothing."""
+    api.create_faults = [httpx.ReadTimeout("lost")]
+    api.hide_from_listing = 3
+    create = api.create
+
+    def second(key, body):
+        if api.pods:
+            return httpx.Response(402, json={"detail": "balance"})
+        return create(key, body)
+
+    api.create = second
+
+
+@pytest.mark.parametrize("trouble", [listing_fails, retry_is_refused])
+def test_a_pod_that_may_be_running_is_never_free(api, provider, tmp_path, trouble):
+    trouble(api)
+    ledger = Ledger(tmp_path / "ledger.sqlite")
+    with pytest.raises(UnknownSubmissionError):
+        launch(provider, make_plan(tmp_path), ledger, 150 * DOLLAR)
+    assert [pod["status"] for pod in api.pods.values()] == ["PROVISIONING"]
+    row = ledger.find("a1")
+    assert (row["state"], row["settled"]) == ("unknown", None)
+    with pytest.raises(Exception, match="already has attempt a1"):
+        launch(provider, make_plan(tmp_path, attempt="a2"), ledger, 150 * DOLLAR)
+
+
+def test_an_endpoint_that_cannot_be_checked_keeps_its_reservation(
+    api, provider, tmp_path, monkeypatch
+):
+    def lost(handle):
+        raise ProviderError("GET /v2/pods/pod1 kept failing: HTTP 503")
+
+    def refuse():
+        raise httpx.ConnectError("proxy")
+
+    monkeypatch.setattr("temper_cloud.providers.base.http_probe", lambda url, key: refuse)
+    monkeypatch.setattr(provider, "describe", lost)
+    ledger = Ledger(tmp_path / "ledger.sqlite")
+    with pytest.raises(StopFailedError, match="kept failing"):
+        serve(provider, make_plan(tmp_path, SERVE), ledger, 150 * DOLLAR, "k")
+    row = ledger.find("a1")
+    assert (row["state"], row["handle"], row["settled"]) == ("unknown", "pod1", None)
+
+
+def test_an_endpoint_that_failed_and_was_stopped_is_charged(api, provider, tmp_path, monkeypatch):
+    def refuse():
+        raise httpx.ConnectError("proxy")
+
+    monkeypatch.setattr("temper_cloud.providers.base.http_probe", lambda url, key: refuse)
+    states = iter([ProviderError("one bad reply")])
+    describe = provider.describe
+
+    def once(handle):
+        if error := next(states, None):
+            raise error
+        return describe(handle)
+
+    monkeypatch.setattr(provider, "describe", once)
+    provider.billed = lambda handle: None
+    ledger = Ledger(tmp_path / "ledger.sqlite")
+    with pytest.raises(ProviderError, match="one bad reply"):
+        serve(provider, make_plan(tmp_path, SERVE), ledger, 150 * DOLLAR, "k")
+    row = ledger.find("a1")
+    assert row["state"] == "stopped"
+    assert row["settled"] > 0

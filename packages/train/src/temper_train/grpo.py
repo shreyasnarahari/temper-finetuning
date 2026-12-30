@@ -25,14 +25,22 @@ from .data.curriculum import Plan, distribution
 from .data.families import TextFamily, load_specs, open_family
 from .data.masking import IGNORE
 from .data.prompts import prompt_ids, read_prompts, show_prompt
+from .halting import StopFlag
 from .hub_ckpt import TrainerCallback
 from .models import inventory
 from .parents import Loader
 from .rewards import PARTS, StepScore, replay_prefix, reward_identity, score_turn
-from .runs import Monitor, Run, TrainingHaltedError, common_arguments, execute, precision
+from .runs import (
+    Monitor,
+    Run,
+    StoppedInsideUpdateError,
+    TrainingHaltedError,
+    common_arguments,
+    execute,
+    precision,
+)
 from .scratch.grpo_math import clipped_surrogate, dapo_loss, group_advantages, token_ratios
 from .sft import wrap_tokenizer
-from .smoke import StopFlag
 from .store import CheckpointStore
 
 CURRICULUM = "curriculum.json"
@@ -301,9 +309,15 @@ def make_trainer(
             return [data.tokens[name] for name in prompts], None, {}
 
         def _generate_single_turn(self, prompts: Any, *args: Any, **kwargs: Any) -> Any:
-            """In parts, because all sequences of an update at once need too much memory."""
+            """In parts, because all sequences of an update at once need too much memory.
+
+            A screening takes hundreds of parts, far more time than a job gets for its last
+            checkpoint. No weight has changed since the last update, so stopping here loses nothing.
+            """
             size, found = config.generation_batch, []
             for start in range(0, len(prompts), size):
+                if run.stop.requested:
+                    raise StoppedInsideUpdateError(f"{start} of {len(prompts)} are generated")
                 part, _, _ = super()._generate_single_turn(
                     prompts[start : start + size], *args, **kwargs
                 )

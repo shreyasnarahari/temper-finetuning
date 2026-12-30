@@ -7,6 +7,8 @@ a broken call, because a repaired call would hide the mistake from training and 
 from collections.abc import Callable
 from typing import Literal
 
+from temper_sandbox.core.errors import MalformedReplyError
+from temper_sandbox.core.hashing import canonical_json
 from temper_sandbox.core.records import Message
 
 from . import gemma, mistral
@@ -20,4 +22,16 @@ PARSERS: dict[Family, Callable[[str], Message]] = {
 
 
 def parse_reply(family: Family, text: str) -> Message:
-    return PARSERS[family](text)
+    """A message that can also be sent back and stored. JSON has no infinity, and UTF-8 has no half
+    of a surrogate pair, but a model can write both."""
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        clean = text.encode("utf-8", "replace").decode("utf-8")
+        raise MalformedReplyError(clean, "the text is not valid Unicode") from None
+    message = PARSERS[family](text)
+    try:
+        canonical_json([call.arguments for call in message.tool_calls]).encode("utf-8")
+    except (ValueError, RecursionError) as error:
+        raise MalformedReplyError(text, f"a value that JSON cannot hold: {error}") from None
+    return message

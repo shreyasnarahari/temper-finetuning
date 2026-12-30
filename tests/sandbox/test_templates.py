@@ -163,3 +163,19 @@ def test_a_golden_with_an_invalid_call_is_refused(monkeypatch):
     )
     with pytest.raises(InternalToolError, match="golden call is invalid"):
         ops._compile("service_health", 101)
+
+
+def test_only_one_pull_request_fails_the_named_check():
+    """The other one may fail the same check as its optional failure. Then both would be right."""
+    domain = load_domain("pr_review")
+    for seed in range(1_200_000, 1_200_300):
+        compiled = domain.compiled("inspect_two_checks", seed)
+        backend = domain.make_backend(seed)
+        prs = backend.initial_state()["prs"]
+        asked = [prs[item.args["pr_id"]]["checks"] for item in compiled.case.plan[0]]
+        named = [
+            n for n in set(asked[0]) | set(asked[1]) if f" {n} " in f" {compiled.instruction} "
+        ]
+        (check,) = named
+        failing = [checks.get(check, {}).get("status") == "failed" for checks in asked]
+        assert sorted(failing) == [False, True], seed

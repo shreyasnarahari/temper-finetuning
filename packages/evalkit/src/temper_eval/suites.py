@@ -14,6 +14,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict
 from temper_sandbox.core.domain import MAX_STEPS
 from temper_sandbox.core.episode import replay, run_attempt
+from temper_sandbox.core.errors import UnusableSeedError
 from temper_sandbox.core.hashing import stable_hash
 from temper_sandbox.core.identity import sandbox_hash
 from temper_sandbox.core.records import Split, Task
@@ -95,7 +96,10 @@ def select(split: Split, taken: set[str]) -> list[Task]:
             for seed in candidate_seeds(name, template, split):
                 if found == PER_TEMPLATE[split]:
                     break
-                task = domain.task(template, seed, split)
+                try:
+                    task = domain.task(template, seed, split)
+                except UnusableSeedError:
+                    continue
                 text = normalize(task.instruction)
                 if text not in taken:
                     taken.add(text)

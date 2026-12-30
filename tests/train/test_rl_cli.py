@@ -176,3 +176,21 @@ def test_pairs_refuses_another_schedule_even_for_a_preview(workspace):
     path.write_text(yaml.safe_dump(document))
     assert "holds schedule" in invoke("pairs", *run, code=2).output
     assert not (root / "data/dpo-v1").exists()
+
+
+def test_an_overlong_conversation_is_set_aside_while_sampling(workspace, monkeypatch):
+    """Without the context length, the server's refusal ended the whole session."""
+    root, _ = workspace
+    found = []
+    original = llm.ChatEndpoint.from_environment.__func__
+
+    def recording(cls, **options):
+        found.append(options.get("context"))
+        return original(cls, **options)
+
+    monkeypatch.setattr(llm.ChatEndpoint, "from_environment", classmethod(recording))
+    config = str(root / "sampling.yaml")
+    trace, task = root / "trace.json", "triage/draft_reply/1000003"
+    invoke("record-loading", "--config", config, "--task", task, "--output", trace)
+    invoke("sample", "--config", config, "--store", root / "s", "--trace", trace, "--handle", "h1")
+    assert found[-1] == 60_000
